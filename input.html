@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quest Buddy input</title>
+<meta name="description" content="Two-minute input for her progress log.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .inp { max-width: 560px; }
+  .inp h2 { margin-top: 18px; }
+  .send { width: 100%; min-height: 64px; font-size: 1.3rem; margin-top: 16px; }
+  textarea.one { width: 100%; min-height: 90px; padding: 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: var(--text); font-size: 1.15rem; }
+  .step-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #000; font-weight: 900; margin-right: 8px; }
+</style>
+</head>
+<body>
+<main class="adult inp" id="inp">
+  <h1>Quest Buddy: quick note</h1>
+  <p class="muted">Under 2 minutes. No login. Nothing is stored on any server. Your note goes to her parent as a text message.</p>
+  <h2><span class="step-n">1</span>I am</h2>
+  <div class="chips" id="role"></div>
+  <h2><span class="step-n">2</span>This is</h2>
+  <div class="chips" id="type"></div>
+  <h2><span class="step-n">3</span>Goal <span class="muted small">(optional)</span></h2>
+  <div class="chips" id="goal"></div>
+  <h2><span class="step-n">4</span>One line</h2>
+  <textarea class="one" id="text" maxlength="600" placeholder="What did you see? Tap the 🎤 on your keyboard to talk instead of typing."></textarea>
+  <p class="muted small">Please don't include other children's names or health details.</p>
+  <button class="btn primary send" id="send">Send to her parent</button>
+  <p class="muted small" id="status"></p>
+</main>
+<script type="module" src="js/input.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+// Voice layer. The rest of the app only calls speak(), stopSpeaking() and listen().
+// To add a natural voice later, register a provider with the same speak() shape
+// (e.g. one that fetches audio from a TTS service) and select it in settings.voice.provider.
+
+const providers = {
+  browser: {
+    available: () => 'speechSynthesis' in window,
+    speak(text, opts) {
+      return new Promise(resolve => {
+        const synth = window.speechSynthesis;
+        const wasBusy = synth.speaking || synth.pending;
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-AU';
+        u.rate = opts.rate || 0.9;
+        const v = pickVoice(opts.voiceURI);
+        if (v) u.voice = v;
+        u.onend = u.onerror = () => resolve();
+        if (wasBusy) setTimeout(() => synth.speak(u), 80); else synth.speak(u);
+        // iOS sometimes never fires onend; don't hang the UI
+        setTimeout(resolve, Math.max(4000, text.length * 120));
+      });
+    },
+    stop() { try { window.speechSynthesis.cancel(); } catch (e) {} },
+  },
+};
+
+export function registerProvider(id, p) { providers[id] = p; }
+
+let cfg = { provider: 'browser', rate: 0.9, voiceURI: '' };
+let muted = false;
+export function configure(c) { cfg = { ...cfg, ...c }; }
+export function setMuted(m) { muted = m; if (m) stopSpeaking(); }
+
+export function voices() {
+  if (!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+}
+
+function pickVoice(uri) {
+  const vs = voices();
+  if (uri) { const v = vs.find(x => x.voiceURI === uri); if (v) return v; }
+  return vs.find(v => v.lang === 'en-AU') || vs.find(v => /en-GB/.test(v.lang)) || vs[0] || null;
+}
+
+export function speak(text) {
+  if (muted || !text) return Promise.resolve();
+  const p = providers[cfg.provider] && providers[cfg.provider].available() ? providers[cfg.provider] : providers.browser;
+  if (!p.available()) return Promise.resolve();
+  return p.speak(text, cfg);
+}
+export function stopSpeaking() { Object.values(providers).forEach(p => p.stop && p.stop()); }
+
+// iOS needs the first utterance inside a user gesture.
+export function unlock() {
+  try {
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+// ---------- listening ----------
+// Returns a controller: { stop(), onresult(text, final), onend(result) }.
+// result = { text, audio: Blob|null, method: 'speech'|'recording'|'none', error }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const canTranscribe = !!SR;
+export const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+export function listen({ onPartial, onDone, allowRecording = true, forceRecording = false, maxMs = 60000 }) {
+  let finished = false;
+  const finish = r => { if (finished) return; finished = true; onDone(r); };
+
+  if (forceRecording && allowRecording && canRecord) return record({ onDone, maxMs });
+  if (SR) {
+    const rec = new SR();
+    rec.lang = 'en-AU'; rec.interimResults = true; rec.continuous = true;
+    let finalText = '', interim = '';
+    rec.onresult = e => {
+      interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalText += t + ' '; else interim += t;
+      }
+      onPartial && onPartial((finalText + interim).trim());
+    };
+    rec.onerror = ev => {
+      if (finished) return;
+      const fatal = ['not-allowed', 'service-not-allowed', 'audio-capture', 'network'].includes(ev.error);
+      if (fatal && allowRecording && canRecord && !(finalText + interim).trim()) {
+        finished = true; // hand over to recorder
+        const c = record({ onDone, maxMs }); ctl.stop = c.stop; ctl.method = 'recording';
+        onPartial && onPartial('');
+      } else if (fatal) {
+        finish({ text: (finalText + interim).trim(), audio: null, method: 'none', error: ev.error });
+      }
+    };
+    rec.onend = () => finish({ text: (finalText + interim).trim(), audio: null, method: 'speech' });
+    const ctl = { method: 'speech', stop() { try { rec.stop(); } catch (e) { finish({ text: (finalText + interim).trim(), audio: null, method: 'speech' }); } } };
+    try { rec.start(); } catch (e) { finish({ text: '', audio: null, method: 'none', error: String(e) }); }
+    setTimeout(() => ctl.stop(), maxMs);
+    return ctl;
+  }
+  if (allowRecording && canRecord) return record({ onDone, maxMs });
+  setTimeout(() => finish({ text: '', audio: null, method: 'none', error: 'unsupported' }), 0);
+  return { method: 'none', stop() {} };
+}
+
+function record({ onDone, maxMs }) {
+  let mr, chunks = [], stream, done = false;
+  const ctl = { method: 'recording', stop() { if (mr && mr.state === 'recording') mr.stop(); } };
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(s => {
+    stream = s;
+    mr = new MediaRecorder(s);
+    mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (done) return; done = true;
+      onDone({ text: '', audio: new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }), method: 'recording' });
+    };
+    mr.start();
+    setTimeout(() => ctl.stop(), maxMs);
+  }).catch(err => { if (!done) { done = true; onDone({ text: '', audio: null, method: 'none', error: String(err) }); } });
+  return ctl;
+}
