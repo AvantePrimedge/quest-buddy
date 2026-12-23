@@ -1,0 +1,21 @@
+{
+  "id": "underwater-2", "world": "underwater", "title": "Storm over the reef", "date": "2026-12-30",
+  "about": "3 new sounds, 3 new silly-story pieces and 4 new creatures.",
+  "sounds": [
+    { "sound": "thunder", "pic": "storm", "say": "Thunder! There's a storm up there." },
+    { "sound": "rain", "pic": "rain", "say": "Rain, falling on the sea." },
+    { "sound": "bell", "pic": "bell", "say": "Ding, ding! A ship's bell." }
+  ],
+  "reels": {
+    "who": [ { "pic": "jelly", "say": "The jellyfish" }, { "pic": "ray", "say": "The manta ray" } ],
+    "does": [],
+    "what": [ { "pic": "chest", "say": "a treasure chest!" } ]
+  },
+  "creatures": [
+    { "id": "u2-ray", "pic": "ray", "color": "#38b6ff", "name": "Manta ray", "say": "A manta ray! It can leap right out of the water." },
+    { "id": "u2-crab", "pic": "crab", "color": "#ff5a4d", "name": "Crab", "say": "A crab! Most crabs walk sideways." },
+    { "id": "u2-whale", "pic": "whale", "color": "#5a8dff", "name": "Humpback whale", "say": "A humpback whale! Its song can travel a very long way under the sea." },
+    { "id": "u2-fish", "pic": "fish", "color": "#ff8a3d", "name": "Clownfish", "say": "A clownfish! It lives safely inside a stinging anemone." }
+  ],
+  "quests": []
+}

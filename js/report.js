@@ -13,10 +13,10 @@ function csvCell(v) {
 }
 
 export function toCSV() {
-  const cols = ['date', 'time', 'kind', 'touchpoint', 'title', 'goal', 'support_behind_quest', 'run_by', 'energy', 'help_level', 'outcome', 'stretch', 'asked_to_start', 'recall', 'her_answers', 'note', 'from_role', 'note_type'];
+  const cols = ['date', 'time', 'kind', 'touchpoint', 'title', 'goal', 'support_behind_quest', 'run_by', 'energy', 'help_level', 'buddy_hints', 'outcome', 'stretch', 'asked_to_start', 'recall', 'her_answers', 'note', 'from_role', 'note_type'];
   const rows = S.get().log.filter(e => e.kind !== 'break').map(e => [
     e.date, new Date(e.ts).toTimeString().slice(0, 5), e.kind, e.touchpoint, e.title || e.question || (e.kind === 'checkin' ? 'energy check-in' : ''), goalText(e.goalId), supName(e.supportId),
-    supName(e.deliveredBy), e.kind === 'checkin' ? e.value : e.energy, (HELP.find(x => x.id === e.help) || {}).label, e.outcome, e.stretch ? 'yes' : '',
+    supName(e.deliveredBy), e.kind === 'checkin' ? e.value : e.energy, (HELP.find(x => x.id === e.help) || {}).label, e.buddyHints, e.outcome, e.stretch ? 'yes' : '',
     e.askedToStart, e.recall, (e.answers || []).map(a => (a.prompt ? a.prompt + ': ' : '') + (a.text || (a.audioId ? '[voice recording on iPad]' : ''))).join(' | '),
     e.note || (e.kind === 'input' ? e.text : ''), e.role, e.type,
   ]);

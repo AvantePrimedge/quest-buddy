@@ -25,6 +25,13 @@ export function chooseAfternoon() {
   return { core, trackQ, stretch, track };
 }
 
+// The one quest inside her world adventure. Anything else approved for the afternoon waits under "More".
+export const adventureQuest = () => chooseAfternoon().core;
+const doneToday = q => !!q && S.get().log.some(e => e.kind === 'quest' && e.questId === q.id && e.date === S.today());
+export const moreAfter = () => { const c = chooseAfternoon(); return doneToday(c.core) || (!c.core && !!(c.trackQ || c.stretch)); };
+
+export function screensFor(q, energy) { return questScreens(q, energy); }
+
 export function chooseBig() {
   const d = S.day(); const all = approved('big');
   return (d.pinBig && all.find(q => q.id === d.pinBig)) || rotate(all);
@@ -86,7 +93,8 @@ export function build(tp) {
 
   if (tp === 'afternoon') {
     const { core, trackQ, stretch, track } = chooseAfternoon();
-    if (core) { screens.push(...questScreens(core, energy)); meta.quests.push(core); }
+    if (doneToday(core)) { /* already done in her world today */ }
+    else if (core) { screens.push(...questScreens(core, energy)); meta.quests.push(core); }
     else meta.gaps.push('No approved daily-living quest yet.');
     if (energy !== 'low' && trackQ) { screens.push(...questScreens(trackQ, energy)); meta.quests.push(trackQ); }
     else if (!trackQ) meta.gaps.push(`No approved ${TRACKS.find(t => t.id === track).name} quest for this week's track.`);

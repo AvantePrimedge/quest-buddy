@@ -25,8 +25,9 @@ function fresh() {
     settings: {
       pinHash: null,
       nickname: '',            // what the buddy calls her (optional)
-      buddy: { name: 'Buddy', face: '🦊', placeholder: true },
-      voice: { provider: 'browser', voiceURI: '', rate: 0.9 },
+      buddy: { name: 'Buddy', kind: null, color: '#ff6f61', sound: 'chirp' }, // kind stays null until she creates her buddy
+      voice: { provider: 'clips', voiceURI: '', rate: 0.9 }, // 'clips' = recorded natural voice, 'browser' = iPad voice
+      playMinutes: 10, questMinutes: 10, surpriseMinutes: 3, music: true, endVideo: '',
       thinkSeconds: 8,         // her idea first: options appear only after this
       breakMinutes: 15,
       saveAudio: 'fallback',   // 'fallback' = only when speech-to-text is unavailable, 'never'
@@ -47,6 +48,7 @@ function fresh() {
     log: [],
     inbox: [],
     world: [],
+    adv: { pearls: {}, crew: [], art: [], packs: {}, seen: {}, levels: {} }, // her worlds
   };
 }
 
@@ -69,6 +71,11 @@ function migrate(s) {
   // shallow-merge missing keys so older saves keep working when fields are added
   for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
   for (const k of Object.keys(base.settings)) if (s.settings[k] === undefined) s.settings[k] = base.settings[k];
+  if (!('kind' in s.settings.buddy)) { // saved by v1: she creates her buddy the first time she opens this version
+    Object.assign(s.settings.buddy, { kind: null, color: '#ff6f61', sound: 'chirp' });
+    s.settings.voice.provider = 'clips';
+  }
+  for (const k of Object.keys(base.adv)) if (s.adv[k] === undefined) s.adv[k] = base.adv[k];
   s.schema = SCHEMA;
   return s;
 }

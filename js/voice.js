@@ -1,3 +1,4 @@
+import * as FX from './fx.js';
 // Voice layer. The rest of the app only calls speak(), stopSpeaking() and listen().
 // To add a natural voice later, register a provider with the same speak() shape
 // (e.g. one that fetches audio from a TTS service) and select it in settings.voice.provider.
@@ -25,10 +26,51 @@ const providers = {
   },
 };
 
+// Recorded natural voice. audio/manifest.json maps each line of text to a clip. Any line without a clip
+// (her typed name, a quest a parent wrote) is spoken by the iPad voice instead.
+let manifest = {}, token = 0, playing = null; const buffers = new Map();
+const norm = s => s.trim().replace(/\s+/g, ' ');
+export async function loadManifest() { try { manifest = await (await fetch('audio/manifest.json')).json(); } catch (e) { manifest = {}; } }
+export async function keepClipsOffline() {
+  // Fetch every clip once in the background so she can use it offline. The service worker keeps them.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    await navigator.serviceWorker.ready;
+    for (const f of Object.values(manifest)) { try { await fetch('audio/' + f); } catch (e) { break; } }
+  }
+}
+export const missing = new Set(); // lines with no clip, for the recording tool
+function split(text) { // whole line first, then sentence by sentence
+  const t = norm(text); if (manifest[t]) return [t];
+  return t.match(/[^.!?…]+[.!?…]*/g).map(norm).filter(Boolean);
+}
+async function clip(text) {
+  const f = manifest[text]; if (!f || !FX.ctx()) return null;
+  if (!buffers.has(f)) buffers.set(f, fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => FX.ctx().decodeAudioData(b, ok, no))).catch(() => { buffers.delete(f); return null; }));
+  return buffers.get(f);
+}
+providers.clips = {
+  available: () => true,
+  async speak(text, opts) {
+    const me = ++token; stopClip(); providers.browser.available() && providers.browser.stop();
+    for (const part of split(text)) {
+      const buf = await clip(part); if (me !== token) return;
+      if (!buf) { missing.add(part); if (providers.browser.available()) await providers.browser.speak(part, opts); if (me !== token) return; continue; }
+      await new Promise(done => {
+        const src = FX.ctx().createBufferSource(); src.buffer = buf; src.connect(FX.out()); let over = false; const end = () => { if (!over) { over = true; done(); } };
+        src.onended = end; playing = { src, end }; src.start(); setTimeout(end, buf.duration * 1000 + 400);
+      });
+      if (me !== token) return;
+    }
+  },
+  stop() { token++; stopClip(); },
+};
+function stopClip() { if (playing) { const p = playing; playing = null; try { p.src.stop(); } catch (e) {} p.end(); } }
+
 export function registerProvider(id, p) { providers[id] = p; }
 
 let cfg = { provider: 'browser', rate: 0.9, voiceURI: '' };
-let muted = false;
+let muted = false, speaking = 0, turn = 0;
+export const isSpeaking = () => speaking > 0;
 export function configure(c) { cfg = { ...cfg, ...c }; }
 export function setMuted(m) { muted = m; if (m) stopSpeaking(); }
 
@@ -47,12 +89,14 @@ export function speak(text) {
   if (muted || !text) return Promise.resolve();
   const p = providers[cfg.provider] && providers[cfg.provider].available() ? providers[cfg.provider] : providers.browser;
   if (!p.available()) return Promise.resolve();
-  return p.speak(text, cfg);
+  const me = speaking = ++turn; FX.duck(true);
+  return Promise.resolve(p.speak(text, cfg)).finally(() => { if (me === speaking) { speaking = 0; FX.duck(false); } });
 }
-export function stopSpeaking() { Object.values(providers).forEach(p => p.stop && p.stop()); }
+export function stopSpeaking() { speaking = 0; FX.duck(false); Object.values(providers).forEach(p => p.stop && p.stop()); }
 
 // iOS needs the first utterance inside a user gesture.
 export function unlock() {
+  FX.unlock();
   try {
     if ('speechSynthesis' in window) {
       const u = new SpeechSynthesisUtterance(' ');

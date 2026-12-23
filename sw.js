@@ -1,13 +1,18 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'qb-v1.0.2';
+const VERSION = 'qb-v2.0.0';
+// Voice clips are named after their content and never change, so they outlive app updates.
+const AUDIO = 'qb-audio';
 const FILES = ['./', 'index.html', 'input.html', 'styles.css', 'manifest.webmanifest',
   'js/app.js', 'js/store.js', 'js/voice.js', 'js/content.js', 'js/planner.js', 'js/kid.js', 'js/parent.js', 'js/report.js', 'js/ui.js', 'js/input.js',
+  'js/adventure.js', 'js/art.js', 'js/fx.js', 'js/packs.js', 'js/stage.js',
+  'packs/index.json', 'packs/underwater-1.json', 'packs/underwater-2.json', 'audio/manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Network first (so updates land), cache fallback (so it works offline).
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
+  if (/\/audio\/.+\.mp3$/.test(e.request.url)) { e.respondWith(caches.open(AUDIO).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; })))); return; }
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });

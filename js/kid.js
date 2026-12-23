@@ -1,25 +1,32 @@
 // Her side of the app: audio-first, one action per screen, big targets.
 import * as S from './store.js';
 import * as V from './voice.js';
+import * as FX from './fx.js';
 import * as P from './planner.js';
+import * as A from './adventure.js';
+import { questScene, buddyPic, soundIcon } from './adventure.js';
+import * as Stage from './stage.js';
+import { pic } from './stage.js';
 import { h, mount, toast } from './ui.js';
-import { ENERGY, HELP, TOUCHPOINTS, WORLD_ITEMS, TRACKS } from './content.js';
+import { ENERGY, HELP, TOUCHPOINTS, WORLD_ITEMS } from './content.js';
 
 const buddy = () => S.get().settings.buddy;
 const nick = () => S.get().settings.nickname;
 
 function say(text) { return V.speak(text); }
 
-function buddyFace(size = 'lg', talking = false) {
-  return h('div', { class: `buddy ${size}${talking ? ' talking' : ''}`, 'aria-hidden': 'true' }, buddy().face || '🙂');
-}
+function buddyFace(size = 'lg') { return h('div', { class: 'buddy', 'aria-hidden': 'true' }, buddyPic({ md: 130, lg: 250, xl: 340 }[size])); }
+// Built-in quests use emoji as icon names; draw our own picture where there is one.
+const ART = { '🧼': 'hands', '🥄': 'spread', '🍞': 'bread', '🧺': 'cloth', '🫧': 'bubbles', '🧹': 'broom', '🌅': 'sunrise' };
+const icon = (k, px = 200) => pic(ART[k] || k || 'star', px);
 
 function againBtn(text) {
-  return h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(text) }, '🔊');
+  return h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(text) }, soundIcon());
 }
 
-function frame({ top, body, actions, onHome, speakText }) {
-  return h('main', { class: 'kid' },
+function frame({ top, body, actions, onHome, speakText, over }) {
+  A.leave(); if (!over) A.backdrop();
+  return h('main', { class: 'kid' + (over ? ' over' : ' veil') },
     h('div', { class: 'kid-top' },
       onHome ? h('button', { class: 'home-btn', 'aria-label': 'Stop', onclick: onHome }, '✕') : h('span'),
       h('div', { class: 'kid-top-title' }, top || ''),
@@ -32,19 +39,17 @@ function frame({ top, body, actions, onHome, speakText }) {
 let unlocked = false;
 export function splash(next) {
   if (unlocked) return next();
-  const b = buddy();
-  mount(h('main', { class: 'kid splash', onclick: () => { unlocked = true; V.unlock(); next(true); } },
-    buddyFace('xl'),
-    h('div', { class: 'big-word' }, 'Tap me!'),
-    b.placeholder ? h('div', { class: 'muted small' }, 'Placeholder buddy until she designs hers') : null));
+  A.backdrop();
+  mount(h('main', { class: 'kid splash over', onclick: () => { if (unlocked) return; unlocked = true; V.unlock(); next(true); } },
+    buddyFace('xl'), h('div', { class: 'big-word' }, 'Tap me!')));
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 // ---------- first launch: a grown-up sets it up before she sees it ----------
 function welcome() {
+  Stage.show(false);
   mount(h('main', { class: 'adult gate' },
-    h('div', { class: 'home-buddy' }, buddyFace('md')),
     h('h1', {}, 'Welcome to Quest Buddy'),
     !standalone() ? h('div', { class: 'card' },
       h('h2', {}, 'Step 1: add it to the Home Screen first'),
@@ -60,19 +65,20 @@ export function home() {
   if (!S.get().settings.pinHash) return welcome();
   splash(first => {
     const d = S.day();
+    if (!buddy().kind) return A.maker(() => home());
     if (!d.energy) return checkin(first);
-    renderHome(first);
+    A.map(first);
   });
 }
 
-function checkin(first) {
+export function checkin(first) {
   const text = `Hi${nick() ? ' ' + nick() : ''}! How is your energy today?`;
   mount(frame({
     top: buddy().name, speakText: text,
     body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'My energy?')],
     actions: h('div', { class: 'energy-row' }, ENERGY.map(e =>
       h('button', { class: `energy e-${e.id}`, onclick: () => pickEnergy(e) },
-        h('span', { class: 'face' }, e.face), h('span', {}, e.label)))),
+        pic({ good: 'laughing', ok: 'happy', low: 'sleepy' }[e.id], 150), h('span', {}, e.label)))),
   }));
   if (first !== false) say(text);
 }
@@ -82,34 +88,10 @@ function pickEnergy(e) {
   S.addLog({ kind: 'checkin', value: e.id });
   const reply = { good: 'Great! A full quest day, with a stretch quest!', ok: 'Okay! A full quest day.', low: 'Thanks for telling me. Let\'s keep today light.' }[e.id];
   say(reply);
-  renderHome(false);
+  A.map(false);
 }
 
-function renderHome(first) {
-  const d = S.day();
-  const sug = P.suggestedTouchpoint();
-  const tps = TOUCHPOINTS.filter(t => t.id !== 'big' || P.isBigDay());
-  const e = ENERGY.find(x => x.id === d.energy);
-  const greet = `Hi${nick() ? ' ' + nick() : ''}! Tap ${TOUCHPOINTS.find(t => t.id === sug).name} to start.`;
-  mount(h('main', { class: 'kid' },
-    h('div', { class: 'kid-top' },
-      h('button', { class: 'energy-chip', 'aria-label': 'Change energy', onclick: () => checkin(true) }, e ? e.face : '❔'),
-      h('div', { class: 'kid-top-title' }, buddy().name),
-      againBtn(greet)),
-    h('div', { class: 'home-buddy' }, buddyFace('md')),
-    h('div', { class: 'tiles' },
-      tps.map(t => {
-        const done = P.sessionDone(t.id);
-        return h('button', { class: `tile${t.id === sug ? ' suggested' : ''}${done ? ' done' : ''}`, onclick: () => play(t.id) },
-          h('span', { class: 'tile-icon' }, t.icon), h('span', { class: 'tile-label' }, t.name), done ? h('span', { class: 'tick' }, '✓') : null);
-      }),
-      h('button', { class: 'tile', onclick: () => chores() }, h('span', { class: 'tile-icon' }, '🧹'), h('span', { class: 'tile-label' }, 'Chores')),
-      h('button', { class: 'tile', onclick: () => world() }, h('span', { class: 'tile-icon' }, '🌍'), h('span', { class: 'tile-label' }, 'My world'))),
-    h('button', { class: 'grownup', 'aria-label': 'Grown-ups: press and hold', ...holdHandlers(() => { location.hash = '#/parent'; }) }, '🔒 Hold')));
-  if (first) say(greet);
-}
-
-function holdHandlers(fn) {
+export function holdHandlers(fn) {
   let t;
   const start = e => { e.preventDefault(); t = setTimeout(fn, 1200); };
   const end = () => clearTimeout(t);
@@ -128,7 +110,7 @@ export function chores() {
     body: h('div', { class: 'chore-list' }, mine.map(c => h('button', {
       class: `chore${ticks[c.id] ? ' ticked' : ''}`,
       onclick: () => { tickChore(c, !ticks[c.id]); chores(); if (!ticks[c.id]) say('Ticked! ' + c.title); }
-    }, h('span', { class: 'chore-icon' }, c.icon || '✅'), h('span', { class: 'chore-title' }, c.title), h('span', { class: 'box' }, ticks[c.id] ? '✓' : '')))),
+    }, h('span', { class: 'chore-icon' }, icon(c.icon || 'broom', 84)), h('span', { class: 'chore-title' }, c.title), h('span', { class: 'box' }, ticks[c.id] ? '✓' : '')))),
   }));
   say(text);
 }
@@ -141,26 +123,16 @@ export function tickChore(c, on) {
   if (c.kidId === 'her') S.addLog({ kind: 'chore', choreId: c.id, title: c.title, goalId: c.goalId || null, outcome: on ? 'done' : 'unticked' });
 }
 
-// ---------- my world ----------
-export function world() {
-  const items = S.get().world;
-  const text = items.length ? `Your world has ${items.length} thing${items.length > 1 ? 's' : ''} in it!` : 'Your world is waiting. Finish a quest to grow it.';
-  mount(frame({
-    top: 'My world', onHome: () => home(), speakText: text,
-    body: [buddyFace('md'), h('div', { class: 'world' }, items.length ? items.map(i => h('span', { class: `w-item${i.star ? ' star' : ''}` }, i.e)) : h('div', { class: 'big-word' }, '🌱'))],
-  }));
-  say(text);
-}
-
-function growWorld(star) {
-  const s = S.get();
-  const e = star ? '⭐' : WORLD_ITEMS[s.world.length % (WORLD_ITEMS.length - 1)];
-  S.update(st => st.world.push({ e, star: !!star, date: S.today() }));
-  return e;
-}
+function growWorld(star) { S.update(st => st.world.push({ e: star ? 'star' : 'pearl', star: !!star, date: S.today() })); }
 
 // ---------- session player ----------
 let run = null;
+
+// One quest from her world. before(next) runs before the grown-up check, after() once it is saved.
+export function runQuest(q, { minutes, before, after }) {
+  run = { tp: 'afternoon', screens: P.screensFor(q, S.day().energy), i: 0, meta: { quests: [q] }, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), minutes, before, after };
+  show();
+}
 
 export function play(tp) {
   const d = S.day();
@@ -176,13 +148,14 @@ export function play(tp) {
 }
 
 function result(q) {
-  if (!run.results.has(q.id)) run.results.set(q.id, { quest: q, outcome: null, answers: [], skipped: 0, steps: 0, stretch: false });
+  if (!run.results.has(q.id)) run.results.set(q.id, { quest: q, outcome: null, answers: [], skipped: 0, steps: 0, hints: 0, stretch: false });
   return run.results.get(q.id);
 }
 
 function next() {
   V.stopSpeaking();
   run.i++;
+  if (run.minutes && !run.timeAsked && run.i < run.screens.length - 1 && (Date.now() - run.start) / 60000 >= run.minutes) { run.timeAsked = true; run.screens.splice(run.i, 0, { type: 'timeCheck' }); }
   const mins = (Date.now() - run.lastBreak) / 60000;
   if (run.i < run.screens.length && mins >= S.get().settings.breakMinutes && run.screens[run.i].type !== 'break') {
     run.screens.splice(run.i, 0, { type: 'break' });
@@ -204,7 +177,7 @@ function stopAsk() {
     top: 'Stop?', speakText: text,
     body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Stop for now?')],
     actions: [h('button', { class: 'btn-big', onclick: () => show() }, '▶ Keep going'),
-      h('button', { class: 'btn-big secondary', onclick: () => finish(true) }, '⏹ Stop')],
+      h('button', { class: 'btn-big secondary', onclick: () => finish(true) }, 'Stop')],
   }));
   say(text);
 }
@@ -217,9 +190,9 @@ const SCREENS = {
     const text = q.intro || q.title;
     mount(frame({
       top: q.title, onHome: stopAsk, speakText: text,
-      body: [progress(), buddyFace('lg', true), h('div', { class: 'quest-icon' }, q.icon || '⭐'), h('div', { class: 'big-word' }, q.title),
-        sc.stretch ? h('div', { class: 'badge-stretch' }, '⭐ Stretch: trying wins') : null,
-        q.safety === 'adult-kitchen' ? h('div', { class: 'badge-safety' }, '👩‍🍳 Grown-up with me') : null],
+      body: [progress(), h('div', { class: 'pair' }, buddyFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, q.title),
+        sc.stretch ? h('div', { class: 'badge-stretch' }, 'Stretch: trying wins') : null,
+        q.safety === 'adult-kitchen' ? h('div', { class: 'badge-safety' }, 'Grown-up with me') : null],
       actions: h('button', { class: 'btn-big', onclick: () => { result(q).stretch = sc.stretch; next(); } }, "Let's go ▶"),
     }));
     say(text);
@@ -228,13 +201,28 @@ const SCREENS = {
   step(sc) {
     const st = sc.step;
     const r = result(sc.quest);
+    let timer = null, helped = false;
+    const quit = f => () => { clearTimeout(timer); f(); };
+    const scene = st.scene ? questScene(sc) : null;
+    const help = () => { clearTimeout(timer); r.hints++; if (scene) scene.demo = 3; say(st.hint || st.say); };
+    // If she goes quiet, the buddy offers a hand before she gives up.
+    const wait = () => { timer = setTimeout(() => { if (!body.isConnected || helped) return; helped = true; help(); }, 45000); };
+    const body = h('div', { class: 'big-word' }, st.show);
     mount(frame({
-      top: sc.quest.title, onHome: stopAsk, speakText: st.say,
-      body: [progress(), h('div', { class: 'step-icon' }, st.icon || '👉'), h('div', { class: 'big-word' }, st.show)],
-      actions: [h('button', { class: 'btn-big', onclick: () => { r.steps++; say(pick(['Nice!', 'Great job!', 'You did it!', 'Awesome!'])); next(); } }, '✓ Done'),
-        h('button', { class: 'btn-small', onclick: () => { r.skipped++; next(); } }, 'Skip')],
+      over: !!scene, top: '', onHome: quit(stopAsk), speakText: st.say,
+      body: [progress(), scene ? h('div', { class: 'spacer' }) : icon(st.icon, 240), body],
+      actions: [st.hint ? h('button', { class: 'btn-big secondary', onclick: help }, 'Help me') : null,
+        h('button', { class: 'btn-big', onclick: quit(() => { r.steps++; FX.play('win'); say(pick(['Nice!', 'Great job!', 'You did it!', 'Awesome!'])).then(() => { if (body.isConnected) next(); }); }) }, '✓ I did it'),
+        h('button', { class: 'btn-small', onclick: quit(() => { r.skipped++; next(); }) }, 'Skip')],
     }));
-    say(st.say);
+    say(st.say); wait();
+  },
+
+  timeCheck() {
+    const text = 'You have worked hard. Keep going, or finish here?';
+    mount(frame({ top: '', speakText: text, body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Keep going?')],
+      actions: [h('button', { class: 'btn-big', onclick: next }, '▶ Keep going'), h('button', { class: 'btn-big secondary', onclick: () => finish(true) }, 'Finish')] }));
+    say(text);
   },
 
   ask(sc) { askScreen({ title: sc.quest.title, prompt: sc.step.say, show: sc.step.show, icon: sc.step.icon, ideas: sc.step.ideas,
@@ -254,8 +242,8 @@ const SCREENS = {
       const text = 'Stretch quest! Did you do it, or did you try? Trying is the win!';
       mount(frame({ top: q.title, speakText: text,
         body: [buddyFace('lg', true), h('div', { class: 'big-word' }, 'You tried it!')],
-        actions: [h('button', { class: 'btn-big', onclick: () => { r.outcome = 'done'; celebrate(q, true); } }, '🏆 I did it'),
-          h('button', { class: 'btn-big', onclick: () => { r.outcome = 'tried'; celebrate(q, true); } }, '⭐ I tried')] }));
+        actions: [h('button', { class: 'btn-big', onclick: () => { r.outcome = 'done'; celebrate(q, true); } }, 'I did it'),
+          h('button', { class: 'btn-big', onclick: () => { r.outcome = 'tried'; celebrate(q, true); } }, 'I tried')] }));
       return say(text);
     }
     r.outcome = r.steps === 0 ? 'partial' : 'done';
@@ -265,8 +253,8 @@ const SCREENS = {
   stretchOffer(sc) {
     const text = 'Want to try a stretch quest? ' + sc.quest.title + '. Trying is the win.';
     mount(frame({ top: 'Stretch?', onHome: stopAsk, speakText: text,
-      body: [buddyFace('lg'), h('div', { class: 'quest-icon' }, sc.quest.icon || '⭐'), h('div', { class: 'big-word' }, 'Try a stretch?')],
-      actions: [h('button', { class: 'btn-big', onclick: () => { run.screens.splice(run.i + 1, 0, ...sc.then); next(); } }, '⭐ Yes!'),
+      body: [buddyFace('lg'), icon(sc.quest.icon), h('div', { class: 'big-word' }, 'Try a stretch?')],
+      actions: [h('button', { class: 'btn-big', onclick: () => { run.screens.splice(run.i + 1, 0, ...sc.then); next(); } }, 'Yes!'),
         h('button', { class: 'btn-big secondary', onclick: () => { run.meta.quests = run.meta.quests.filter(x => x !== sc.quest); next(); } }, 'Not today')] }));
     say(text);
   },
@@ -274,7 +262,7 @@ const SCREENS = {
   chore(sc) {
     const c = sc.chore; const text = 'Chore time. ' + c.title;
     mount(frame({ top: 'Chore', onHome: stopAsk, speakText: text,
-      body: [progress(), h('div', { class: 'step-icon' }, c.icon || '🧹'), h('div', { class: 'big-word' }, c.title)],
+      body: [progress(), icon(c.icon || 'broom'), h('div', { class: 'big-word' }, c.title)],
       actions: [h('button', { class: 'btn-big', onclick: () => { tickChore(c, true); say('Ticked!'); next(); } }, '✓ Done'),
         h('button', { class: 'btn-small', onclick: () => next() }, 'Later')] }));
     say(text);
@@ -285,7 +273,7 @@ const SCREENS = {
     S.addLog({ kind: 'break', touchpoint: run.tp });
     mount(frame({ top: 'Break', speakText: text,
       body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Break time')],
-      actions: [h('button', { class: 'btn-big', onclick: () => { openAudible(); } }, '🎧 Listen'),
+      actions: [h('button', { class: 'btn-big', onclick: () => { openAudible(); } }, 'Listen'),
         h('button', { class: 'btn-big', onclick: () => { run.lastBreak = Date.now(); next(); } }, '▶ Back to quest')] }));
     say(text);
   },
@@ -296,11 +284,11 @@ const SCREENS = {
     const choresToday = Object.keys(s.choreTicks[S.today()] || {}).filter(id => (s.chores.find(c => c.id === id) || {}).kidId === 'her').length;
     const wins = [...new Set(doneToday.map(e => e.title))];
     const text = wins.length || choresToday
-      ? `What a day! You did ${wins.join(', ')}${wins.length && choresToday ? ', and ' : ''}${choresToday ? choresToday + ' chore' + (choresToday > 1 ? 's' : '') : ''}. I'm proud of you.`
+      ? `What a day! You did it! ${wins.map(w => w + '.').join(' ')} ${choresToday ? `And ${choresToday} chore${choresToday > 1 ? 's' : ''}.` : ''} I'm proud of you.`
       : 'Every day counts, even quiet ones. I\'m proud of you.';
     mount(frame({ top: 'My day', onHome: stopAsk, speakText: text,
-      body: [buddyFace('lg', true), h('div', { class: 'wins' }, wins.length ? wins.map(w => h('div', { class: 'win' }, '✓ ' + w)) : h('div', { class: 'big-word' }, '💛')),
-        choresToday ? h('div', { class: 'win' }, `🧹 ${choresToday} chore${choresToday > 1 ? 's' : ''}`) : null],
+      body: [buddyFace('lg', true), h('div', { class: 'wins' }, wins.length ? wins.map(w => h('div', { class: 'win' }, '✓ ' + w)) : null),
+        choresToday ? h('div', { class: 'win' }, `✓ ${choresToday} chore${choresToday > 1 ? 's' : ''}`) : null],
       actions: h('button', { class: 'btn-big', onclick: next }, 'Story time ▶') }));
     say(text);
   },
@@ -309,9 +297,9 @@ const SCREENS = {
     const s = S.get();
     const since = new Date(); since.setDate(since.getDate() - 6);
     const wk = s.log.filter(e => e.kind === 'quest' && (e.outcome === 'done' || e.outcome === 'tried') && e.date >= S.today(since));
-    const text = `It's show the family night! This week you did ${wk.length} quest${wk.length === 1 ? '' : 's'}. Show everyone your world!`;
+    const text = `It's show the family night! This week you did ${wk.length} quest${wk.length === 1 ? '' : 's'}. Show everyone your crew!`;
     mount(frame({ top: 'Show the family', onHome: stopAsk, speakText: text,
-      body: [h('div', { class: 'big-word' }, '🎉 Show the family'), h('div', { class: 'world' }, s.world.slice(-24).map(i => h('span', { class: 'w-item' }, i.e)))],
+      body: [h('div', { class: 'big-word' }, 'Show the family'), h('div', { class: 'row gap wrap center' }, s.adv.crew.slice(-6).map(c => pic(c.pic, 130, { color: c.color })), s.adv.art.slice(-2).map(a => h('img', { class: 'art', src: a, alt: 'Art she made' })))],
       actions: h('button', { class: 'btn-big', onclick: next }, 'Next ▶') }));
     say(text);
   },
@@ -322,7 +310,7 @@ const SCREENS = {
     mount(frame({ top: 'Story', onHome: stopAsk, speakText: text,
       body: [buddyFace('lg'), h('div', { class: 'big-word' }, b.title || 'Story time'), b.chapter ? h('div', { class: 'mid-word' }, b.chapter) : null,
         h('div', { class: 'muted small' }, 'Grown-up: set the Audible sleep timer')],
-      actions: [h('button', { class: 'btn-big', onclick: openAudible }, '🎧 Listen'),
+      actions: [h('button', { class: 'btn-big', onclick: openAudible }, 'Listen'),
         h('button', { class: 'btn-big', onclick: () => {
           S.update(() => { S.day().audible = { at: new Date().toISOString(), title: b.title, chapter: b.chapter }; });
           S.addLog({ kind: 'story', title: b.title, chapter: b.chapter, touchpoint: 'evening' });
@@ -342,11 +330,11 @@ export function openAudible() {
 }
 
 // ---------- ask: her idea first ----------
-function askScreen({ title, prompt, show, icon, ideas, onAnswer, onSkip }) {
+function askScreen({ title, prompt, show, icon: glyph, ideas, onAnswer, onSkip }) {
   const st = S.get().settings;
   let ctl = null, text = '', audio = null, method = null, empties = 0;
   const live = h('div', { class: 'live' });
-  const mic = h('button', { class: 'mic', 'aria-label': 'Tap and talk' }, '🎤');
+  const mic = h('button', { class: 'mic', 'aria-label': 'Tap and talk', html: '<svg viewBox="0 0 24 24" width="92" height="92" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>' });
   const hint = h('div', { class: 'mid-word' }, 'Tap and talk');
   const extra = h('div', { class: 'ask-extra' });
   const doneRow = h('div', { class: 'kid-actions hidden' });
@@ -364,7 +352,7 @@ function askScreen({ title, prompt, show, icon, ideas, onAnswer, onSkip }) {
       onDone: r => {
         ctl = null; mic.classList.remove('listening');
         method = r.method; text = r.text || ''; audio = r.audio;
-        if (r.method === 'recording' && audio) { hint.textContent = 'Saved your voice ✓'; live.textContent = '🎙️'; }
+        if (r.method === 'recording' && audio) { hint.textContent = 'Saved your voice ✓'; live.textContent = 'Got your voice'; }
         else if (text) { hint.textContent = 'You said:'; live.textContent = text; }
         else if (r.method === 'none') { hint.textContent = 'Tell your helper'; showHelperBox(); }
         else {
@@ -401,22 +389,23 @@ function askScreen({ title, prompt, show, icon, ideas, onAnswer, onSkip }) {
     if (ideas && ideas.length) items.push(h('button', { class: 'btn-small', onclick: () => {
       extra.replaceChildren(...ideas.map(i => h('button', { class: 'idea', onclick: () => { stopListening(); onAnswer({ text: i, chosenIdea: true, method: 'tap' }); } }, i)));
       say('Here are some ideas. ' + ideas.join('. '));
-    } }, '💡 Ideas'));
+    } }, 'Ideas'));
     items.push(h('button', { class: 'btn-small', onclick: () => { stopListening(); onSkip(); } }, 'Skip'));
     extra.replaceChildren(...items);
   }, st.thinkSeconds * 1000);
 
   mount(frame({ top: title, onHome: () => { stopListening(); stopAsk(); }, speakText: prompt,
-    body: [run ? progress() : null, h('div', { class: 'step-icon sm' }, icon || '🤔'), h('div', { class: 'big-word' }, show), hint, mic, live, extra],
+    body: [run ? progress() : null, pic(ART[glyph] || (glyph && glyph !== '🤔' ? glyph : 'ear'), 130), h('div', { class: 'big-word' }, show), hint, mic, live, extra],
     actions: doneRow }));
   say(prompt);
 }
 
 function celebrate(q, star) {
-  const e = growWorld(star);
-  const text = star ? 'A star for your world! Trying is brave.' : pick(['Quest complete! Something new grew in your world.', 'You did it! Your world is growing.']);
-  mount(frame({ top: q.title, speakText: text,
-    body: [h('div', { class: 'celebrate' }, e), h('div', { class: 'big-word' }, star ? 'Star!' : 'Quest done!')],
+  growWorld(star);
+  const text = star ? 'You were brave to try!' : pick(['You did it!', 'Quest complete!']);
+  FX.play('open');
+  mount(frame({ top: '', speakText: text,
+    body: [h('div', { class: 'pair celebrate' }, buddyFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, star ? 'You tried!' : 'Quest done!')],
     actions: h('button', { class: 'btn-big', onclick: next }, 'Next ▶') }));
   say(text);
 }
@@ -429,21 +418,24 @@ function finish(stopped) {
   for (const r of run.results.values()) if (!r.outcome) r.outcome = r.steps ? 'partial' : 'skipped';
   // drop quests she never reached
   for (const [id, r] of run.results) if (r.outcome === 'skipped' && r.steps === 0 && r.answers.length === 0 && !stopped) run.results.delete(id);
-  if (run.results.size || run.recall.length) return adultLog();
-  closeSession();
+  const wrap = () => (run.results.size || run.recall.length ? adultLog() : closeSession());
+  if (run.before) return run.before(wrap);
+  wrap();
 }
 
 function closeSession() {
   S.update(() => { S.day().sessions[run.tp] = new Date().toISOString(); });
   const text = run.tp === 'evening' ? 'Goodnight!' : 'All done! See you soon.';
-  mount(frame({ top: buddy().name, speakText: text, body: [buddyFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight 🌙' : 'All done!')],
-    actions: h('button', { class: 'btn-big', onclick: () => home() }, '🏠 Home') }));
+  mount(frame({ top: buddy().name, speakText: text, body: [buddyFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight' : 'All done!')],
+    actions: h('button', { class: 'btn-big', onclick: () => home() }, 'Home') }));
   say(text);
+  if (run.after) run.after();
   run = null;
 }
 
 // 2-tap grown-up log. Help level per quest is the core NDIS evidence.
 function adultLog() {
+  A.leave(); FX.music(false); Stage.show(false);
   say('Pass me to your helper, please.');
   const tp = TOUCHPOINTS.find(t => t.id === run.tp);
   const answers = { help: {}, recall: {}, asked: null, by: tp.by, note: '' };
@@ -457,7 +449,7 @@ function adultLog() {
     return wrap;
   };
   for (const r of run.results.values()) {
-    rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, `${r.quest.icon || ''} ${r.quest.title}`, h('span', { class: 'muted small' }, ` · ${r.outcome}${r.stretch ? ' (stretch)' : ''}`)),
+    rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, r.quest.title, h('span', { class: 'muted small' }, ` · ${r.outcome}${r.stretch ? ' (stretch)' : ''}`)),
       h('div', { class: 'muted small' }, 'How much help did she need?'), chips(HELP, 'help', r.quest.id)));
   }
   run.recall.forEach((rc, i) => rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, '📖 Recall: ', rc.question),
@@ -483,7 +475,7 @@ function saveLog(a) {
     const q = r.quest;
     S.addLog({ kind: 'quest', questId: q.id, title: q.title, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
       deliveredBy: a.by, help: a.help[q.id] || null, outcome: r.outcome, stretch: r.stretch, askedToStart: a.asked,
-      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note });
+      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note });
   }
   run.recall.forEach((rc, i) => S.addLog({ kind: 'recall', goalId: rc.goalId, touchpoint: run.tp, title: S.get().book.title, question: rc.question,
     answers: [{ text: rc.text || '', audioId: rc.audioId || null }], recall: a.recall[i] || null, outcome: rc.skipped ? 'skipped' : 'done', deliveredBy: a.by, askedToStart: a.asked }));

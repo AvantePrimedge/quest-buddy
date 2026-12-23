@@ -1,0 +1,35 @@
+// Content packs. Each world is filled by packs/*.json. A new pack arrives by itself the next time
+// the iPad is online, waits in the parent view, and reaches her only once a parent approves it.
+import * as S from './store.js';
+
+export const WORLDS = [
+  { id: 'underwater', name: 'Underwater', ready: true }, { id: 'space', name: 'Space' }, { id: 'earth', name: 'Awesome Earth' },
+  { id: 'animals', name: 'Animal Kingdom' }, { id: 'nature', name: 'Nature' }, { id: 'history', name: 'Ancient History' }, { id: 'money', name: 'World of Money' },
+];
+export const PEARLS_TO_OPEN = 5;
+let packs = [];
+export const all = () => packs;
+export const statusOf = p => p.starter ? 'approved' : (S.get().adv.packs[p.id] || 'new');
+export const approved = world => packs.filter(p => p.world === world && statusOf(p) === 'approved');
+export const waiting = () => packs.filter(p => statusOf(p) === 'new');
+// Everything of one kind in a world. Newest pack first, so new things show up soonest.
+export const content = (world, kind) => approved(world).slice().reverse().flatMap(p => (p[kind] || []).map(x => ({ ...x, pack: p.id })));
+export const isNew = world => approved(world).some(p => !p.starter && !S.get().adv.seen[p.id]);
+export function markSeen(world) { const ps = approved(world).filter(p => !S.get().adv.seen[p.id]); if (ps.length) S.update(s => ps.forEach(p => { s.adv.seen[p.id] = true; })); }
+
+export function isOpen(id) { const i = WORLDS.findIndex(w => w.id === id); return i === 0 || pearls(WORLDS[i - 1].id) >= PEARLS_TO_OPEN; }
+export const pearls = id => S.get().adv.pearls[id] || 0;
+export function addPearl(id) { S.update(s => { s.adv.pearls[id] = (s.adv.pearls[id] || 0) + 1; }); return pearls(id); }
+
+export async function load() {
+  try {
+    const list = await (await fetch('packs/index.json')).json();
+    packs = await Promise.all(list.packs.map(async f => (await fetch('packs/' + f)).json()));
+  } catch (e) { console.warn('packs', e); }
+  addQuests();
+}
+// Quests in an approved pack join the normal quest list as drafts, so the usual quest approval still applies.
+export function addQuests() {
+  const s = S.get(); const fresh = packs.filter(p => statusOf(p) === 'approved').flatMap(p => p.quests || []).filter(q => !s.quests.some(x => x.id === q.id));
+  if (fresh.length) S.update(st => fresh.forEach(q => st.quests.push({ status: 'draft', source: 'pack', stretch: false, track: 'core', safety: 'none', ...JSON.parse(JSON.stringify(q)) })));
+}
