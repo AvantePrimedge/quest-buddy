@@ -8,7 +8,7 @@ audio/manifest.json. Lines that already have a clip are skipped, so a new pack t
 """
 import glob, hashlib, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-VOICE, SPEED = "bf_emma", 0.93
+VOICE, SPEED = "bf_emma", 0.98
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def split(t): return [x.strip() for x in re.findall(r"[^.!?…]+[.!?…]*", t) if x.strip()]

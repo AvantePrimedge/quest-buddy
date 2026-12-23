@@ -1,44 +1,252 @@
 {
-  "id": "underwater-1", "world": "underwater", "title": "The reef wakes up", "date": "2026-12-23", "starter": true,
-  "sounds": [
-    { "sound": "whale", "pic": "whale", "say": "It's a whale, singing!" },
-    { "sound": "bubbles", "pic": "bubbles", "say": "Bubbles! Pop, pop, pop." },
-    { "sound": "boat", "pic": "boat", "say": "That's a boat horn." },
-    { "sound": "crab", "pic": "crab", "say": "Click, click. It's a crab!" },
-    { "sound": "waves", "pic": "wave", "say": "Waves, rolling in." },
-    { "sound": "tap", "pic": "tap", "say": "Running water, from a tap." },
-    { "sound": "crunch", "pic": "apple", "say": "Crunch! Someone's eating an apple." }
-  ],
-  "foods": [
-    { "pic": "shrimp", "say": "shrimp" }, { "pic": "seaweed", "say": "seaweed" },
-    { "pic": "cheese", "say": "cheese" }, { "pic": "apple", "say": "an apple" }, { "pic": "sandwich", "say": "a sandwich" }
-  ],
-  "reels": {
-    "who": [ { "pic": "octopus", "say": "The octopus" }, { "pic": "whale", "say": "The whale" }, { "pic": "crab", "say": "The crab" }, { "pic": "seahorse", "say": "The seahorse" } ],
-    "does": [ { "move": "dance", "pic": "star", "show": "dances", "say": "is dancing with" }, { "move": "spin", "pic": "shell", "show": "spins", "say": "is spinning around with" }, { "move": "hide", "pic": "seaweed", "show": "hides", "say": "is hiding from" }, { "move": "fly", "pic": "ray", "show": "flies", "say": "is flying over" } ],
-    "what": [ { "pic": "sandwich", "say": "a giant sandwich!" }, { "pic": "boot", "say": "a smelly old boot!" }, { "pic": "hat", "say": "a magic hat!" }, { "pic": "bell", "say": "a very loud bell!" } ]
+ "id": "underwater-1",
+ "world": "underwater",
+ "title": "First dive",
+ "date": "2026-12-23",
+ "starter": true,
+ "sounds": [
+  {
+   "sound": "whale",
+   "pic": "whale",
+   "say": "A whale, singing."
   },
-  "creatures": [
-    { "id": "u1-octopus", "pic": "octopus", "color": "#a97bff", "name": "Octopus", "say": "An octopus! It has three hearts, and blue blood." },
-    { "id": "u1-seahorse", "pic": "seahorse", "color": "#ffc928", "name": "Seahorse", "say": "A seahorse! With seahorses, the dads carry the babies." },
-    { "id": "u1-puffer", "pic": "puffer", "color": "#ff8a3d", "name": "Pufferfish", "say": "A pufferfish! When it's scared, it gulps water and blows up like a ball." },
-    { "id": "u1-turtle", "pic": "turtle", "color": "#2fe0a5", "name": "Sea turtle", "say": "A sea turtle! When it rests, it can hold its breath for hours." },
-    { "id": "u1-jelly", "pic": "jelly", "color": "#ff7ac8", "name": "Jellyfish", "say": "A jellyfish! It has no brain, and no bones." },
-    { "id": "u1-star", "pic": "star", "color": "#ff6f61", "name": "Sea star", "say": "A sea star! If it loses an arm, it can grow a new one." }
+  {
+   "sound": "bubbles",
+   "pic": "bubbles",
+   "say": "Bubbles, rising up."
+  },
+  {
+   "sound": "boat",
+   "pic": "boat",
+   "say": "That's a ship's horn."
+  },
+  {
+   "sound": "crab",
+   "pic": "crab",
+   "say": "A crab, clicking its claws."
+  },
+  {
+   "sound": "waves",
+   "pic": "wave",
+   "say": "Waves, rolling in."
+  },
+  {
+   "sound": "tap",
+   "pic": "tap",
+   "say": "Running water, from a tap."
+  },
+  {
+   "sound": "crunch",
+   "pic": "crunch",
+   "say": "Someone biting an apple."
+  }
+ ],
+ "foods": [
+  {
+   "pic": "squid",
+   "say": "a squid"
+  },
+  {
+   "pic": "crab",
+   "say": "a crab"
+  },
+  {
+   "pic": "fish",
+   "say": "a fish"
+  },
+  {
+   "pic": "jelly",
+   "say": "a jellyfish"
+  },
+  {
+   "pic": "star",
+   "say": "a sea star"
+  }
+ ],
+ "reels": {
+  "who": [
+   {
+    "pic": "octopus",
+    "say": "The octopus"
+   },
+   {
+    "pic": "whale",
+    "say": "The whale"
+   },
+   {
+    "pic": "angler",
+    "say": "The anglerfish"
+   },
+   {
+    "pic": "squid",
+    "say": "The squid"
+   }
   ],
-  "quests": [
-    { "id": "q-sandwich", "touchpoint": "afternoon", "goalId": "g1", "supportId": "ot", "icon": "sandwich", "safety": "adult-kitchen",
-      "title": "Cheese sandwich", "intro": "The reef crew is hungry! Let's make a real cheese sandwich. A grown-up stays with you.",
-      "steps": [
-        { "say": "First, let's wash our hands. Tap the hands to start my song. Keep washing until it stops.", "hint": "Soap first. Rub the tops, then in between your fingers.", "show": "Wash hands", "icon": "hands", "scene": "wash", "core": true },
-        { "say": "Now find the bread, the cheese and the spread. Put them on the bench.", "hint": "The cheese is in the fridge. You can ask your helper where things are.", "show": "Find the food", "icon": "gather", "scene": "gather", "core": true },
-        { "say": "What goes on the bread first? Tell me your idea.", "show": "What goes first?", "icon": "bread", "ask": true, "ideas": ["Spread", "Cheese"], "core": false },
-        { "say": "Now spread it, right to the edges.", "hint": "Hold the bread still with one hand. Slide the spreader with the other.", "show": "Spread it", "icon": "spread", "scene": "spread", "core": true },
-        { "say": "Put the cheese on top.", "hint": "One slice, flat in the middle.", "show": "Add cheese", "icon": "cheese", "scene": "cheese", "core": true },
-        { "say": "Now put the lid on. Press it down gently.", "hint": "The lid is your second piece of bread.", "show": "Lid on", "icon": "sandwich", "scene": "lid", "core": true },
-        { "say": "Put it on a plate, and take it to the table. You made that!", "hint": "Use two hands to carry the plate.", "show": "To the table", "icon": "table", "scene": "table", "core": true },
-        { "say": "Last one. Put the food away, and wipe the bench.", "hint": "Cheese back in the fridge first.", "show": "Tidy up", "icon": "cloth", "scene": "tidy", "core": false }
-      ],
-      "gap": "Adult: read the labels first. Use halal cheese (check the rennet), and a nut-free spread and bread. Use pre-sliced cheese and a blunt spreader. OT to confirm the spreading tool and grip." }
+  "does": [
+   {
+    "move": "light",
+    "pic": "more",
+    "show": "lights up",
+    "say": "lights up"
+   },
+   {
+    "move": "spin",
+    "pic": "create",
+    "show": "circles",
+    "say": "swims around"
+   },
+   {
+    "move": "hide",
+    "pic": "moon",
+    "show": "hides",
+    "say": "hides near"
+   },
+   {
+    "move": "fly",
+    "pic": "wave",
+    "show": "glides",
+    "say": "glides over"
+   }
+  ],
+  "what": [
+   {
+    "pic": "ship",
+    "say": "a sunken ship."
+   },
+   {
+    "pic": "helmet",
+    "say": "an old diving helmet."
+   },
+   {
+    "pic": "bottle",
+    "say": "a message in a bottle."
+   }
   ]
+ },
+ "creatures": [
+  {
+   "id": "u1-octopus",
+   "pic": "octopus",
+   "color": "#ff8a5c",
+   "name": "Octopus",
+   "say": "An octopus. It has three hearts, and blue blood."
+  },
+  {
+   "id": "u1-angler",
+   "pic": "angler",
+   "color": "#9d8bff",
+   "name": "Anglerfish",
+   "say": "An anglerfish. The light on her head is made by glowing bacteria."
+  },
+  {
+   "id": "u1-seahorse",
+   "pic": "seahorse",
+   "color": "#ffd75e",
+   "name": "Seahorse",
+   "say": "A seahorse. The dads carry the babies."
+  },
+  {
+   "id": "u1-turtle",
+   "pic": "turtle",
+   "color": "#3ff0b0",
+   "name": "Sea turtle",
+   "say": "A sea turtle. When it rests, it can hold its breath for hours."
+  },
+  {
+   "id": "u1-jelly",
+   "pic": "jelly",
+   "color": "#ff78c4",
+   "name": "Jellyfish",
+   "say": "A jellyfish. It has no brain, and no bones."
+  },
+  {
+   "id": "u1-star",
+   "pic": "star",
+   "color": "#ff9a4d",
+   "name": "Sea star",
+   "say": "A sea star. If it loses an arm, it can grow a new one."
+  }
+ ],
+ "quests": [
+  {
+   "id": "q-sandwich",
+   "touchpoint": "afternoon",
+   "goalId": "g1",
+   "supportId": "ot",
+   "icon": "sandwich",
+   "safety": "adult-kitchen",
+   "title": "Cheese sandwich",
+   "intro": "Today's quest is real food. You're making a cheese sandwich. A grown-up stays with you.",
+   "steps": [
+    {
+     "say": "First, wash your hands. Tap the hands to start the music. Keep washing until it stops.",
+     "hint": "Soap first. Rub the tops, then in between your fingers.",
+     "show": "Wash hands",
+     "icon": "hands",
+     "scene": "wash",
+     "core": true
+    },
+    {
+     "say": "Now find the bread, the cheese and the spread. Put them on the bench.",
+     "hint": "The cheese is in the fridge. You can ask your helper where things are.",
+     "show": "Find the food",
+     "icon": "gather",
+     "scene": "gather",
+     "core": true
+    },
+    {
+     "say": "What goes on the bread first? Tell me your idea.",
+     "show": "What goes first?",
+     "icon": "bread",
+     "ask": true,
+     "ideas": [
+      "Spread",
+      "Cheese"
+     ],
+     "core": false
+    },
+    {
+     "say": "Now spread it, right to the edges.",
+     "hint": "Hold the bread still with one hand. Slide the spreader with the other.",
+     "show": "Spread it",
+     "icon": "spread",
+     "scene": "spread",
+     "core": true
+    },
+    {
+     "say": "Put the cheese on top.",
+     "hint": "One slice, flat in the middle.",
+     "show": "Add cheese",
+     "icon": "cheese",
+     "scene": "cheese",
+     "core": true
+    },
+    {
+     "say": "Now put the lid on. Press it down gently.",
+     "hint": "The lid is your second piece of bread.",
+     "show": "Lid on",
+     "icon": "sandwich",
+     "scene": "lid",
+     "core": true
+    },
+    {
+     "say": "Put it on a plate, and take it to the table. You made that.",
+     "hint": "Use two hands to carry the plate.",
+     "show": "To the table",
+     "icon": "table",
+     "scene": "table",
+     "core": true
+    },
+    {
+     "say": "Last one. Put the food away, and wipe the bench.",
+     "hint": "Cheese back in the fridge first.",
+     "show": "Tidy up",
+     "icon": "cloth",
+     "scene": "tidy",
+     "core": false
+    }
+   ],
+   "gap": "Adult: read the labels first. Use halal cheese (check the rennet), and a nut-free spread and bread. Use pre-sliced cheese and a blunt spreader. OT to confirm the spreading tool and grip."
+  }
+ ]
 }

@@ -30,7 +30,7 @@ The first time she opens it, she makes her buddy: creature, colour, sound and na
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
 | **Big quest** | Weekends, or every day when School holidays is on. |
 
-**Games in Underwater:** Listen (guess the sound), Feed me (remember an order), Make art (mirror drawing that plays notes) and Silly story (spin, watch, say how it feels). Listen and Feed me get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
+**Games in Underwater:** Listen (guess the sound), Feed (remember an order for the anglerfish), Create (mirror drawing in light that plays notes) and Story (spin a deep-sea scene, watch it, say how it feels). Listen and Feed me get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
 
 **The buddy steps in.** After about 9 seconds of quiet in a game, or 45 seconds in a real task, the buddy offers a hint.
 
@@ -40,7 +40,7 @@ Rules on every quest:
 
 - **Her idea first.** She answers by voice before any options appear. Options show only after the thinking time, 8 seconds by default.
 - **Breaks.** A break prompt appears every 15 minutes.
-- **The world grows.** Each session adds a creature to her reef, and more coral with every pearl.
+- **The world grows.** Each session adds a creature to her ocean, and more coral with every pearl.
 
 After each session the adult running it fills a **2-tap grown-up check**:
 
@@ -115,7 +115,7 @@ Food quests: halal, no nuts, no fish, and the adult checks the labels.
 - `kid.js`: her screens
 - `parent.js`
 - `report.js`
-- `adventure.js`: her map, reef, games, quest scenes and surprise
+- `adventure.js`: her map, ocean, games, quest scenes and surprise
 - `art.js`: every picture, drawn in code
 - `fx.js`: sound effects and music, made on the iPad
 - `stage.js`: the animated background

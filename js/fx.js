@@ -1,5 +1,5 @@
 // Sound engine. Every effect is made on the iPad with Web Audio, so there are no files and it works offline.
-let ac = null, master = null, musicBus = null, musicTimer = null, noiseBuf = null;
+let ac = null, master = null, space = null, musicBus = null, musicTimer = null, noiseBuf = null;
 export function ctx() { return ac; }
 export function unlock() {
   if (!ac) {
@@ -8,6 +8,9 @@ export function unlock() {
     const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination); // no sudden loud peaks
     master = ac.createGain(); master.gain.value = .8; master.connect(comp);
     musicBus = ac.createGain(); musicBus.gain.value = .5; musicBus.connect(master);
+    // A long, dark echo, so everything sounds like it is under water.
+    const ir = ac.createBuffer(2, ac.sampleRate * 2.8, ac.sampleRate); for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < x.length; i++) { const k = i / x.length; lp += ((Math.random() * 2 - 1) - lp) * (.5 - .42 * k); x[i] = lp * Math.pow(1 - k, 3); } }
+    space = ac.createGain(); space.gain.value = .9; const rv = ac.createConvolver(); rv.buffer = ir; space.connect(rv).connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   if (ac.state !== 'running') ac.resume().catch(() => {});
@@ -16,31 +19,30 @@ export function unlock() {
 export function out() { return master; }
 export function duck(on) { if (ac) musicBus.gain.setTargetAtTime(on ? .15 : .5, ac.currentTime, .15); }
 
-function env(peak, a, hold, r, at = 0, bus) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + r); g.connect(bus || master); return { g, t, end: t + a + hold + r + .05 }; }
-function tone(freqs, { type = 'sine', peak = .2, a = .01, hold = .05, r = .2, at = 0, vib = 0, bus } = {}) { // freqs: [[secs, hz]...]
-  const e = env(peak, a, hold, r, at, bus), o = ac.createOscillator(); o.type = type; freqs.forEach(([s, f], i) => i ? o.frequency.exponentialRampToValueAtTime(f, e.t + s) : o.frequency.setValueAtTime(f, e.t));
+function env(peak, a, hold, r, at = 0, bus, wet = 0) { const g = ac.createGain(), t = ac.currentTime + at; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + r); g.connect(bus || master); if (wet) { const w = ac.createGain(); w.gain.value = wet; g.connect(w).connect(space); } return { g, t, end: t + a + hold + r + .05 }; }
+function tone(freqs, { type = 'sine', peak = .2, a = .01, hold = .05, r = .2, at = 0, vib = 0, bus, wet = 0 } = {}) { // freqs: [[secs, hz]...]
+  const e = env(peak, a, hold, r, at, bus, wet), o = ac.createOscillator(); o.type = type; freqs.forEach(([s, f], i) => i ? o.frequency.exponentialRampToValueAtTime(f, e.t + s) : o.frequency.setValueAtTime(f, e.t));
   if (vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(e.t); l.stop(e.end); }
   o.connect(e.g); o.start(e.t); o.stop(e.end);
 }
-function noise({ type = 'lowpass', f = 800, f2, q = 1, peak = .2, a = .05, hold = .2, r = .3, at = 0 } = {}) {
-  const e = env(peak, a, hold, r, at), s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, e.t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, e.end); s.connect(b).connect(e.g); s.start(e.t, Math.random()); s.stop(e.end);
+function noise({ type = 'lowpass', f = 800, f2, q = 1, peak = .2, a = .05, hold = .2, r = .3, at = 0, wet = 0 } = {}) {
+  const e = env(peak, a, hold, r, at, null, wet), s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, e.t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, e.end); s.connect(b).connect(e.g); s.start(e.t, Math.random()); s.stop(e.end);
 }
 const SCALE = [0, 2, 4, 7, 9];
-export const pitch = i => 262 * Math.pow(2, (SCALE[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+export const pitch = i => 196 * Math.pow(2, (SCALE[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
 
 const S = {
-  pop() { tone([[0, 500 + Math.random() * 400], [.08, 1300]], { peak: .16, r: .07, hold: .01 }); },
-  note(i = 0) { const f = pitch(i); tone([[0, f]], { type: 'triangle', peak: .2, r: .6 }); tone([[0, f * 2]], { peak: .07, r: .4 }); },
-  win() { [0, 2, 4, 5, 7].forEach((n, i) => tone([[0, pitch(n + 5)]], { type: 'triangle', peak: .17, r: .5, at: i * .09 })); },
-  soft() { tone([[0, 330], [.2, 262]], { type: 'triangle', peak: .14, r: .25 }); },
-  tick() { tone([[0, 900]], { type: 'triangle', peak: .09, r: .04, hold: 0 }); },
-  open() { [0, 1, 2, 3, 4, 5, 6, 7, 9].forEach((n, i) => tone([[0, pitch(n + 5)]], { peak: .11, r: .9, at: i * .11 })); },
-  burp() { tone([[0, 130], [.25, 95], [.6, 60]], { type: 'sawtooth', peak: .2, a: .03, hold: .45, r: .15, vib: 22 }); },
-  spit() { noise({ type: 'bandpass', f: 1800, f2: 500, peak: .22, a: .01, hold: .12, r: .15 }); },
-  gulp() { tone([[0, 180], [.12, 420]], { peak: .3, hold: .06, r: .08 }); },
-  boing() { tone([[0, 180], [.1, 520], [.25, 240], [.4, 400]], { type: 'triangle', peak: .22, hold: .3, r: .2 }); },
+  pop() { tone([[0, 300], [.05, 420]], { peak: .16, a: .004, hold: .01, r: .09, wet: .3 }); },
+  note(i = 0) { const f = pitch(i); tone([[0, f]], { peak: .19, a: .012, r: .9, wet: .5 }); tone([[0, f * 3.01]], { peak: .025, r: .3, wet: .4 }); },
+  win() { [0, 2, 4].forEach((n, i) => tone([[0, pitch(n)]], { peak: .1, a: .05, hold: .25, r: .9, at: i * .05, wet: .6 })); tone([[0, pitch(10)]], { peak: .13, r: 1.1, at: .16, wet: .8 }); tone([[0, pitch(12)]], { peak: .09, r: 1.3, at: .3, wet: .8 }); },
+  soft() { tone([[0, 196], [.2, 165]], { peak: .18, r: .3, wet: .3 }); },
+  tick() { tone([[0, 520]], { peak: .08, a: .003, r: .05, hold: 0 }); },
+  open() { [0, 2, 4, 5, 7, 9].forEach((n, i) => tone([[0, pitch(n)]], { peak: .09, a: .08, hold: .3, r: 1.4, at: i * .14, wet: .7 })); tone([[0, 55], [1.4, 98]], { peak: .3, a: .4, hold: .7, r: .8 }); },
+  swoosh() { noise({ type: 'bandpass', f: 260, f2: 1100, q: .8, peak: .3, a: .12, hold: .05, r: .35, wet: .4 }); },
+  snap() { noise({ type: 'lowpass', f: 1600, f2: 200, peak: .5, a: .003, hold: .02, r: .09, wet: .3 }); tone([[0, 150], [.12, 60]], { peak: .4, a: .004, hold: .04, r: .14 }); },
+  glow() { [82, 123, 165].forEach((f, i) => tone([[0, f], [1.2, f * 1.5]], { peak: .15 - i * .03, a: .3, hold: .6, r: .8, wet: .5 })); },
   // things to listen for
-  whale() { tone([[0, 150], [.9, 330], [1.8, 190]], { peak: .34, a: .3, hold: 1.2, r: .7, vib: 7 }); tone([[0, 220], [.8, 160], [1.4, 300]], { peak: .3, a: .3, hold: .9, r: .7, at: 2.1, vib: 7 }); },
+  whale() { tone([[0, 150], [.9, 330], [1.8, 190]], { peak: .34, a: .3, hold: 1.2, r: .7, vib: 7, wet: .6 }); tone([[0, 220], [.8, 160], [1.4, 300]], { peak: .3, a: .3, hold: .9, r: .7, at: 2.1, vib: 7, wet: .6 }); },
   dolphin() { for (let i = 0; i < 9; i++) tone([[0, 3200]], { type: 'square', peak: .05, hold: .005, r: .02, at: i * .055 }); [.65, 1.05].forEach(at => tone([[0, 1400], [.15, 2900], [.3, 1900]], { peak: .17, hold: .2, r: .1, at })); },
   bubbles() { for (let i = 0; i < 16; i++) { const f = 300 + Math.random() * 500; tone([[0, f], [.09, f * 2.1]], { peak: .17, hold: .03, r: .05, at: i * .13 + Math.random() * .06 }); } },
   waves() { for (const at of [0, 1.7]) noise({ f: 300, f2: 1500, peak: .4, a: .8, hold: .1, r: .9, at }); },
@@ -57,20 +59,20 @@ export function play(name, arg) { if (!unlock() || ac.state !== 'running' || !S[
 
 // The buddy's own voice: she picks one of these.
 export const BUDDY_SOUNDS = [
-  { id: 'chirp', name: 'Chirp', run: () => [0, .12, .24].forEach((at, i) => tone([[0, 900 + i * 220], [.08, 1500 + i * 200]], { peak: .15, r: .06, at })) },
-  { id: 'boing', name: 'Boing', run: () => S.boing() },
-  { id: 'blub', name: 'Blub', run: () => [0, .15, .3].forEach(at => tone([[0, 260], [.1, 560]], { peak: .26, r: .07, at })) },
-  { id: 'twinkle', name: 'Twinkle', run: () => [5, 7, 9, 10].forEach((n, i) => tone([[0, pitch(n + 2)]], { type: 'triangle', peak: .14, r: .4, at: i * .08 })) },
+  { id: 'sonar', name: 'Sonar', run: () => tone([[0, 740], [.5, 725]], { peak: .2, a: .004, hold: .05, r: .9, wet: 1 }) },
+  { id: 'call', name: 'Call', run: () => tone([[0, 190], [.35, 370], [.8, 240]], { peak: .26, a: .1, hold: .5, r: .4, vib: 5, wet: .6 }) },
+  { id: 'chime', name: 'Chime', run: () => [4, 7, 9].forEach((n, i) => tone([[0, pitch(n + 2)]], { peak: .12, r: .9, at: i * .1, wet: .7 })) },
+  { id: 'pulse', name: 'Pulse', run: () => [0, .22].forEach(at => tone([[0, 110], [.15, 82]], { type: 'triangle', peak: .42, a: .01, hold: .06, r: .16, at, wet: .5 })) },
 ];
 export function buddySound(id) { if (unlock() && ac.state === 'running') (BUDDY_SOUNDS.find(b => b.id === id) || BUDDY_SOUNDS[0]).run(); }
 
-// Slow, quiet, never-repeating background notes.
+// Slow, quiet background: long low chords, with a far-off note now and then.
 export function music(on) {
   clearInterval(musicTimer); musicTimer = null; if (!on || !unlock()) return;
   let step = 0; const beat = () => { if (!ac || ac.state !== 'running' || document.hidden) return;
-    if (step % 8 === 0) for (const n of [[-5, -3], [-4, -1], [-6, -3], [-5, -2]][(step / 8) % 4]) tone([[0, pitch(n)]], { peak: .07, a: 1, hold: 2, r: 2, bus: musicBus });
-    if (Math.random() < .45) tone([[0, pitch(Math.floor(Math.random() * 8))]], { type: 'triangle', peak: .06, r: 1.2, bus: musicBus }); step++; };
-  beat(); musicTimer = setInterval(beat, 620);
+    const c = [[98, 147, 233], [87, 131, 220], [78, 117, 196], [87, 131, 196]][step % 4]; c.forEach((f, i) => { for (const d of [-1.2, 1.2]) tone([[0, f + d * (i + 1) * .3]], { type: i ? 'sine' : 'triangle', peak: .055, a: 2.4, hold: 2.4, r: 3.2, bus: musicBus }); });
+    if (step % 2) tone([[0, pitch([4, 7, 5, 9][Math.floor(Math.random() * 4)])]], { peak: .035, a: .02, r: 2.4, at: 1 + Math.random() * 3, bus: musicBus, wet: .5 }); step++; };
+  beat(); musicTimer = setInterval(beat, 6000);
 }
 // 20-second hand-washing tune.
-export function washSong() { if (!unlock()) return; const m = [0, 2, 4, 2, 5, 4, 2, 0, 1, 3, 5, 3, 4, 2, 1, 0]; for (let i = 0; i < 48; i++) tone([[0, pitch(m[i % 16] + (i >= 32 ? 5 : 0))]], { type: 'triangle', peak: .18, r: .3, at: i * .41 }); }
+export function washSong() { if (!unlock()) return; const m = [0, 2, 4, 2, 5, 4, 2, 0, 1, 3, 5, 3, 4, 2, 1, 0]; for (let i = 0; i < 48; i++) tone([[0, pitch(m[i % 16] + (i >= 32 ? 5 : 0))]], { peak: .18, a: .02, r: .5, at: i * .41, wet: .4 }); }

@@ -25,7 +25,7 @@ function fresh() {
     settings: {
       pinHash: null,
       nickname: '',            // what the buddy calls her (optional)
-      buddy: { name: 'Buddy', kind: null, color: '#ff6f61', sound: 'chirp' }, // kind stays null until she creates her buddy
+      buddy: { name: 'Buddy', kind: null, color: '#3fdcff', sound: 'sonar' }, // kind stays null until she creates her buddy
       voice: { provider: 'clips', voiceURI: '', rate: 0.9 }, // 'clips' = recorded natural voice, 'browser' = iPad voice
       playMinutes: 10, questMinutes: 10, surpriseMinutes: 3, music: true, endVideo: '',
       thinkSeconds: 8,         // her idea first: options appear only after this
@@ -72,7 +72,7 @@ function migrate(s) {
   for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
   for (const k of Object.keys(base.settings)) if (s.settings[k] === undefined) s.settings[k] = base.settings[k];
   if (!('kind' in s.settings.buddy)) { // saved by v1: she creates her buddy the first time she opens this version
-    Object.assign(s.settings.buddy, { kind: null, color: '#ff6f61', sound: 'chirp' });
+    Object.assign(s.settings.buddy, { kind: null, color: '#3fdcff', sound: 'sonar' });
     s.settings.voice.provider = 'clips';
   }
   for (const k of Object.keys(base.adv)) if (s.adv[k] === undefined) s.adv[k] = base.adv[k];
