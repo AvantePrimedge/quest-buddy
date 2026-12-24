@@ -27,8 +27,9 @@ function fresh() {
       nickname: '',            // what the buddy calls her (optional)
       buddy: { name: 'Buddy', kind: null, color: '#3fdcff', sound: 'sonar' }, // kind stays null until she creates her buddy
       voice: { provider: 'clips', voiceURI: '', rate: 0.9 }, // 'clips' = recorded natural voice, 'browser' = iPad voice
-      playMinutes: 10, questMinutes: 10, surpriseMinutes: 3, music: true, endVideo: '',
-      splitDay: true, afternoonFrom: 12, morningMinutes: 5, // one day in two sittings: before school, then after school
+      playMinutes: 10, questMinutes: 12, surpriseMinutes: 5, bigMinutes: 25, music: true, endVideo: '',
+      splitDay: true, afternoonFrom: 12, morningMinutes: 7, // two sittings: about 15 minutes in the morning (7 of play), about 35 after school
+      place: '',               // area for the weather forecast, picked by a parent
       thinkSeconds: 8,         // her idea first: options appear only after this
       breakMinutes: 15,
       saveAudio: 'fallback',   // 'fallback' = only when speech-to-text is unavailable, 'never'

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { starterQuests, TOUCHPOINTS } from '../js/content.js';
 const root = new URL('..', import.meta.url).pathname, set = new Set(), src = f => fs.readFileSync(root + 'js/' + f, 'utf8');
-for (const f of ['adventure.js', 'kid.js', 'topics.js']) for (const m of src(f).replace(/(^|\s)\/\/.*$/gm, '').matchAll(/'((?:[^'\\]|\\.)*)'|"([^"]*)"/g)) {
+for (const f of ['adventure.js', 'kid.js', 'topics.js', 'today.js']) for (const m of src(f).replace(/(^|\s)\/\/.*$/gm, '').matchAll(/'((?:[^'\\]|\\.)*)'|"([^"]*)"/g)) {
   const t = (m[1] ?? m[2]).replace(/\\'/g, "'").trim(); if (/^[A-Z][^{}<>=;]*[.!?]$/.test(t) && t.length > 2 && !/iPad|parent PIN/.test(t)) set.add(t);
 }
 const names = src('adventure.js').match(/const NAMES = \[(.*?)\]/)[1].match(/[A-Z]\w+/g); names.forEach(n => set.add(`I'm ${n}.`));
@@ -10,6 +10,10 @@ for (const w of src('packs.js').match(/name: '([^']+)'/g).map(x => x.slice(7, -1
 for (const q of starterQuests()) { set.add(q.intro); set.add(q.title + '.'); q.steps.forEach(s => set.add(s.say)); }
 for (let i = 1; i <= 7; i++) set.add(`You know ${i} thing${i > 1 ? 's' : ''} so far.`);
 for (const f of fs.readdirSync(root + 'packs').filter(f => f !== 'index.json')) { const p = JSON.parse(fs.readFileSync(root + 'packs/' + f, 'utf8')); if (p.topic) { set.add(`This week is ${p.topic.name.toLowerCase()}.`); if (p.topic.sheets) set.add(p.topic.sheets.tell); } for (const q of p.quests || []) set.add(`Your quest is ${q.title.toLowerCase()}.`); if (p.world) for (const w of [src('packs.js').match(new RegExp(`id: '${p.world}', name: '([^']+)'`))[1]]) set.add(`${w}. Carry on where you stopped.`); }
+const all = (a, f) => a.forEach(x => f(x).forEach(t => set.add(t))), lst = k => eval(src('today.js').match(new RegExp(`const ${k} = (\\[[^\\]]*\\])`))[1]), FIRSTS = lst('FIRSTS');
+all(lst('DAYS'), d => [`Today is ${d}.`, `Yesterday was ${d}.`]); all(lst('MONTHS'), m => [`It's ${m}.`]);
+for (let n = 1; n <= 31; n++) { const o = n < 20 ? FIRSTS[n] : n % 10 ? `${n < 30 ? 'twenty' : 'thirty'}-${FIRSTS[n % 10]}` : n === 20 ? 'twentieth' : 'thirtieth'; set.add(`It's the ${o}.`); set.add(`Yesterday was the ${o}.`); }
+all(['sunny', 'cloudy', 'rainy', 'stormy', 'windy', 'snowy'], k => [`It will be ${k}.`]); all(['hot', 'warm', 'mild', 'cold'], k => [`And it will be ${k}.`]); ['What day is it today?', 'What is the date?', 'Try again.', "I didn't catch that.", 'Try again, or pick one.', 'Look at the picture.', 'Look outside.', 'What is the weather like?', 'Thanks for looking.', 'What will you need today?', 'Storms today.', 'Stay inside when you hear thunder.', 'Rain today.', 'Take an umbrella.', "It's cold.", 'Wear something warm.', 'Take a hat and some water.', 'Take some water with you.', "Here is today's forecast.", 'What will the weather be?'].forEach(t => set.add(t));
 for (const q of starterQuests()) set.add(`Your quest is ${q.title.toLowerCase()}.`);
 for (let i = 1; i <= 21; i++) set.add(`This week you did ${i} quest${i > 1 ? 's' : ''}.`);
 for (let i = 1; i <= 6; i++) { set.add(`You have ${i} chore${i > 1 ? 's' : ''} left.`); set.add(`And ${i} chore${i > 1 ? 's' : ''}.`); }

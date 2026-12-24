@@ -152,10 +152,10 @@ export function map(first) {
     },
     down(x, y) { spark(x, y, 7); ring(x, y); const { w } = Stage.size(); if (x < w * .28) return go(-1); if (x > w * .72) return go(1); enter(); },
   });
-  const waits = () => P.sitting() === 'am' && !!(S.day().sit || {}).am, half = () => P.sitting() === 'pm' && !S.day().pearl && (S.day().played > .2 || !!S.day().q); // half-way through the day
+  const waits = () => P.sitting() === 'am' && !!(S.day().sit || {}).am, half = () => P.sitting() === 'pm' && !S.day().pearl && (S.day().played > .2 || !!S.day().q || P.justFinished()); // half-way through the day
   const go = d => { if (!W[mapAt + d]) return FX.play('soft'); mapAt += d; shift = d; FX.play('note', mapAt + 2); render(); say(line()); };
   const line = () => { const s = state(mapAt); return waits() ? 'Morning done. The rest is after school.' : s.ready && half() ? `${s.w.name}. Carry on where you stopped.` : s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}.${PLACES[s.w.id].enter}`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
-  const enter = () => { const s = state(mapAt); if (!s.ready || waits()) { FX.play('soft'); return say(line()); } FX.play('open'); live++; hub(s.w.id); };
+  const enter = () => { const s = state(mapAt); if (!s.ready || waits()) { FX.play('soft'); return say(line()); } if (P.justFinished()) { live++; return Topics.start('pm', () => map(true)); } FX.play('open'); live++; hub(s.w.id); };
   const render = () => {
     const s = state(mapAt), n = s.open ? K.pearls(s.w.id) : K.pearls(s.prev.id);
     const showPearls = !s.open || (W[mapAt + 1] && !K.isOpen(W[mapAt + 1].id));
@@ -170,7 +170,7 @@ export function map(first) {
         s.ready && waits() ? h('div', { class: 'mid-word' }, 'More after school') : s.ready ? big(half() ? 'Carry on' : K.isNew(s.w.id) ? 'See what\'s new' : PLACES[s.w.id].go, enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
       h('div', { class: 'dock-row' },
         nowHr < 12 || !more ? dock('morning', 'sunrise', 'Morning', () => Kid.play('morning')) : dock(null, 'more', 'More', () => Kid.play('afternoon')),
-        P.isBigDay() && P.approved('big').length ? dock('big', 'anchor', 'Big quest', () => Kid.play('big')) : null,
+        P.isBigDay() && P.approved('big').length && (P.adventureQuest() || {}).touchpoint !== 'big' ? dock('big', 'anchor', 'Big quest', () => Kid.play('big')) : null,
         dock(null, 'broom', 'Chores', () => Kid.chores()), dock('evening', 'moon', 'Story', () => Kid.play('evening')),
         h('button', { class: 'grownup', 'aria-label': 'Grown-ups: press and hold', ...Kid.holdHandlers(() => { live++; location.hash = '#/parent'; }) }, 'Hold: grown-ups'))));
   };
@@ -184,20 +184,20 @@ const GAMES = [
   { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: reelGame },
 ];
 const minutes = since => (Date.now() - since) / 60000;
-// Play time adds up over the day, so the after-school sitting carries on from the morning. A long gap doesn't count.
-function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = S.day(); d.played = (d.played || 0) + Math.min(5, (now - ses.mark) / 60000); }); ses.mark = now; } }
+// Play time adds up within each sitting, so closing the app changes nothing. A long gap doesn't count.
+function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = S.day(), k = ses.am ? 'playedAm' : 'played'; d[k] = (d[k] || 0) + Math.min(5, (now - ses.mark) / 60000); }); ses.mark = now; } }
 const playOver = () => { if (!ses) return false; bank(); return !S.day().pearl && S.day().played >= S.get().settings.playMinutes; };
-const morningOver = () => P.sitting() === 'am' && (ses.full > 0 || S.day().played >= S.get().settings.morningMinutes);
+const morningOver = () => P.sitting() === 'am' && (bank(), S.day().playedAm >= S.get().settings.morningMinutes);
 export function hub(world, back) {
-  const me = ++live; if (!ses) { at = world; ses = { world, start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
+  const me = ++live; if (!ses) { at = world; ses = { world, am: P.sitting() === 'am', start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
   const over = playOver(); if (morningOver()) return morningDone();
   const am = P.sitting() === 'am', left = P.adventureQuest() && !P.questDone();
   const fresh = K.isNew(world); K.markSeen(world);
   const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .34, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
-  const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose one game for this morning.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
+  const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose a game.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
     mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
-    foot: [am ? null : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest() : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null] });
+    foot: [am ? (ses.full || S.day().playedAm > 3 ? big('Finish ✓', morningDone) : null) : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest(quest, 'Quest') : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null, P.isBigDay() && !am && topicFor() ? h('button', { class: 'btn-small', onclick: () => { live++; Topics.write(topicFor(), () => hub(ses.world, true)); } }, 'Write') : null] });
   say(text); return me;
 }
 function exitAsk() {
@@ -207,8 +207,8 @@ function exitAsk() {
 // The end of the morning: what's next, and what waits for after school.
 function morningDone() {
   const me = ++live, d = S.day(); endPlayLog(); FX.music(false); FX.play('win'); S.update(() => { d.sit = { ...d.sit, am: new Date().toISOString() }; d.world = ses.world; }); ses = null; backdrop();
-  const ready = P.approved('morning').length && !P.sessionDone('morning'), q = P.adventureQuest(), text = `Good start. The rest is after school.${q ? ' Your quest is ' + q.title.toLowerCase() + '.' : ''}`;
-  layer({ title: 'Morning done', cls: 'veil', again: () => say(text), mid: [h('div', { class: 'pair' }, buddyPic(230), q ? pic(q.icon, 190) : null), h('div', { class: 'big-word' }, 'More after school')],
+  const ready = P.approved('morning').length && !P.sessionDone('morning'), q = P.adventureQuest(), text = `${P.later() === 'later' ? 'Good start. Come back later for the rest.' : 'Good start. The rest is after school.'}${q ? ' Your quest is ' + q.title.toLowerCase() + '.' : ''}`;
+  layer({ title: P.later() === 'later' ? 'Part one done' : 'Morning done', cls: 'veil', again: () => say(text), mid: [h('div', { class: 'pair' }, buddyPic(230), q ? pic(q.icon, 190) : null), h('div', { class: 'big-word' }, 'More ' + P.later())],
     foot: [big(ready ? 'Get ready' : 'Done', () => { live++; ready ? Kid.play('morning') : map(false); }), ready ? big('Done', () => map(false), 'secondary') : null] });
   say(text); return me;
 }
@@ -322,14 +322,15 @@ async function reelGame(round = 0) {
 }
 
 // ---------- calm break ----------
-async function rest() {
+// The brief asks for a short break about every 15 minutes: one before the quest and one after it.
+async function rest(then, label) {
   const me = ++live; endPlayLog(); FX.music(false); const T0 = Stage.now(); S.addLog({ kind: 'break', touchpoint: 'afternoon' });
   const sc = reefScene({ calm: true }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const k = .5 - .5 * Math.cos((t - T0) / 8 * TAU); g.beginPath(); g.arc(W / 2, H * .4, H * (.17 + k * .15), 0, TAU); g.fillStyle = 'rgba(127,220,255,.2)'; g.fill(); draw(g, 'jelly', W / 2, H * .43, H * (.34 + k * .2), { t: t * .5, color: buddy().color }); }; Stage.setScene(sc);
-  const go = big('Quest', () => quest(), 'hidden'); setTimeout(() => go.classList.remove('hidden'), 24000);
+  const go = big(label, () => then(), 'hidden'); setTimeout(() => go.classList.remove('hidden'), 24000);
   layer({ title: 'Rest', mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, 'Breathe with me')], foot: go });
   await say('Rest time. Breathe with me.');
   for (let i = 0; i < 7 && alive(me); i++) { const next = Math.ceil((Stage.now() - T0 - .2) / 8) * 8; await wait((next - (Stage.now() - T0)) * 1000); if (alive(me)) say('Breathe in.'); await wait(4000); if (alive(me)) say('And out.'); }
-  if (alive(me)) { go.classList.remove('hidden'); say('Ready for your quest? Tap the button.'); }
+  if (alive(me)) { go.classList.remove('hidden'); say(label === 'Quest' ? 'Ready for your quest? Tap the button.' : 'Ready? Tap the button.'); }
 }
 
 // ---------- quest ----------
@@ -337,7 +338,7 @@ function quest() {
   live++; bank(); endPlayLog(); FX.music(false); const q = P.adventureQuest(); const world = ses.world;
   if (!q || P.questDone()) { if (!q) say('No quest today.'); return surprise(world, () => { ses = null; map(false); }); }
   ses.quest = q.id; backdrop();
-  Kid.runQuest(q, { minutes: S.get().settings.questMinutes, before: next => surprise(world, next), after: () => { ses = null; } });
+  Kid.runQuest(q, { minutes: S.get().settings[q.touchpoint === 'big' ? 'bigMinutes' : 'questMinutes'], before: next => (S.day().pearl ? next() : rest(() => surprise(world, next), 'Next')), after: () => { ses = null; } });
 }
 // Picture for each quest step. She can touch it: it copies the real job in front of her.
 export function questScene(sc, onWash) {
@@ -348,7 +349,7 @@ export function questScene(sc, onWash) {
     down(x, y) { if (key === 'wash' && !washing) { washing = 20; FX.washSong(); onWash && onWash(); } spark(x, y, 7); ring(x, y); FX.play('pop'); p = Math.min(1, p + .12); },
     move(x, y, on) { if (on) { p = Math.min(1, p + .012); if (Math.random() < .3) spark(x, y, 1); } }, up() {},
     draw(g, W, H, t, dt) {
-      sea(g, W, H, t, { calm: true, growth: growth() }); if (this.demo > 0) { this.demo -= dt; p = 1 - Math.max(0, this.demo) / 3; }
+      scenery(g, W, H, t, { calm: true, growth: growth() }); if (this.demo > 0) { this.demo -= dt; p = 1 - Math.max(0, this.demo) / 3; }
       const x = W / 2, y = H * .4, s = H * .4; g.beginPath(); g.ellipse(x, y + s * .02, s * .82, s * .6, 0, 0, TAU); g.fillStyle = 'rgba(1,14,26,.8)'; g.fill(); g.lineWidth = 3; g.strokeStyle = 'rgba(140,225,255,.75)'; g.stroke();
       if (key === 'wash') { draw(g, 'hands', x, y, s, { t: washing ? t : t * .3 }); if (washing) { washing = Math.max(0, washing - dt); if (Math.random() < .2) spark(x + rnd(-90, 90), y + rnd(-60, 60), 1); g.beginPath(); g.arc(x, y, s * .57, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - washing / 20)); g.lineWidth = 14; g.lineCap = 'round'; g.strokeStyle = '#aef6ff'; g.stroke(); if (!washing) { cheer(); say('All clean.'); } } }
       else if (layers < 0 || key === 'tidy') draw(g, st.icon, x, y + Math.sin(t * 1.5) * 6, s * .9, { t });

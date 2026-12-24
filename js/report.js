@@ -40,7 +40,7 @@ export function report() {
   const quests = log.filter(e => e.kind === 'quest');
   const dates = log.map(e => e.date).sort();
   const from = dates[0], to = dates[dates.length - 1];
-  const daysLogged = new Set(log.filter(e => e.kind !== 'checkin' && e.kind !== 'break').map(e => e.date)).size;
+  const daysLogged = new Set(log.filter(e => !['checkin', 'break', 'today'].includes(e.kind)).map(e => e.date)).size;
   const weeks = from ? weeksBetween(from, to) : [];
   const goals = s.goals.filter(g => g.status !== 'archived');
   const hist = s.goals.filter(g => g.status === 'history');
@@ -79,7 +79,7 @@ export function report() {
       notes.length ? h('div', { class: 'small' }, h('b', {}, 'Team notes: '), h('ul', {}, notes.map(n => h('li', {}, `${fmtDate(n.date)}, ${n.role ? roleLabel(n.role) : ''} (${n.type}): “${n.text}”`)))) : null);
   };
 
-  const topicQ = log.filter(e => e.kind === 'topic' && !e.skipped && !e.open), pagesDone = log.filter(e => e.kind === 'writing');
+  const topicQ = log.filter(e => e.kind === 'topic' && !e.skipped && !e.open), pagesDone = log.filter(e => e.kind === 'writing'), opened = log.filter(e => e.kind === 'today');
   const checkins = log.filter(e => e.kind === 'checkin');
   const lastCheck = {}; checkins.forEach(c => { lastCheck[c.date] = c.value; });
   const energyCounts = ENERGY.map(en => [en.label, Object.values(lastCheck).filter(v => v === en.id).length]);
@@ -103,6 +103,7 @@ export function report() {
         return h('tr', {}, h('td', {}, x.name + (n ? ` (+${n} notes)` : '')), h('td', {}, a.length), h('td', {}, b.length), h('td', {}, gs.size));
       }))),
     topicQ.length ? [h('h2', {}, 'Weekly topics'), h('p', {}, `${new Set(topicQ.map(e => e.topicId)).size} topic(s). ${topicQ.length} spoken answers to questions about that day's idea: remembered ${topicQ.filter(e => e.recall === 'yes').length}, with a hint ${topicQ.filter(e => e.recall === 'hint').length}, not yet ${topicQ.filter(e => e.recall === 'no').length}, not rated ${topicQ.filter(e => !e.recall).length}. Rated by the adult with her.`)] : null,
+    opened.length ? [h('h2', {}, 'Day and date'), h('p', {}, `Asked on ${opened.length} day(s). ${[['Day', 'dayHelp'], ['Date', 'dateHelp']].map(([l, k]) => `${l}: said it without choices ${opened.filter(e => e[k] === 'own').length}, picked from three ${opened.filter(e => e[k] === 'choices').length}, after a clue ${opened.filter(e => e[k] === 'hint').length}, told ${opened.filter(e => e[k] === 'told').length}, skipped ${opened.filter(e => e[k] === 'skipped').length}.`).join(' ')} Recorded automatically by the app. Speech recognition can mishear, and it doesn't show whether an adult helped.`)] : null,
     pagesDone.length ? [h('h2', {}, 'Writing pages'), h('p', {}, `${pagesDone.length} marked done: traced ${pagesDone.filter(e => e.level === 1).length}, copied ${pagesDone.filter(e => e.level === 2).length}, on her own ${pagesDone.filter(e => e.level === 3).length}. ${HELP.map(x => [x.label, pagesDone.filter(e => e.help === x.id).length]).filter(r => r[1]).map(r => `${r[0]} ${r[1]}`).join(', ')}`)] : null,
     h('h2', {}, 'Good days and hard days'),
     h('p', {}, energyCounts.map(([l, n]) => `${l}: ${n} day${n === 1 ? '' : 's'}`).join(' · ')),

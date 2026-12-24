@@ -85,7 +85,7 @@ export function printPages(pages) { // the browser's own print window
   Promise.all([...box.children].map(i => i.decode())).then(() => { document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); box.remove(); }, { once: true }); window.print(); });
 }
 export function markWritten(t, k, extra) { S.addLog({ kind: 'writing', topicId: t.id, sheet: k.id, level: k.level || S.get().plan.writing.level, goalId: S.get().plan.writing.goalId || null, title: `${t.name}: ${k.name}`, outcome: 'done', ...extra }); }
-async function write(t, onBack) {
+export async function write(t, onBack) {
   await Sheets.fonts(); const pages = pagesFor(t), done = k => L.written(t.id).some(e => e.sheet === k.id), again = () => write(t, onBack), text = 'Say it to me. Then print it, and write it.';
   screen('Write', text, onBack,
     h('div', { class: 'picks' }, pages.map(p => h('div', { class: 'paper' }, p.canvas,

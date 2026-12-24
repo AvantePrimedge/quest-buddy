@@ -5,6 +5,7 @@ import * as FX from './fx.js';
 import * as P from './planner.js';
 import * as A from './adventure.js';
 import * as T from './topics.js';
+import * as Today from './today.js';
 import * as L from './plan.js';
 import { questScene, buddyPic, soundIcon } from './adventure.js';
 import * as Stage from './stage.js';
@@ -56,7 +57,7 @@ function welcome() {
       h('p', {}, 'On the iPad, tap the Share button in Safari, then "Add to Home Screen". Open Quest Buddy from the new icon and set it up there.'),
       h('p', { class: 'muted small' }, 'Why: on iPad the Home Screen app keeps its own data, separate from Safari. Anything you set up here in Safari won\'t carry across, and Safari may clear it after a week without use.')) : null,
     h('p', {}, 'A grown-up sets this up first: choose a parent PIN, approve her first quests, and test the voice and microphone. It takes about 10 minutes.'),
-    h('p', { class: 'muted small' }, 'Everything stays on this iPad. Nothing is sent anywhere unless you export it.'),
+    h('p', { class: 'muted small' }, 'Her data stays on this iPad. Nothing about her is sent anywhere unless you export it.'),
     h('a', { class: 'btn primary', href: '#/parent' }, 'Start setup')));
 }
 
@@ -66,8 +67,8 @@ export function home() {
   splash(first => {
     const d = S.day();
     if (!buddy().kind) return A.maker(() => home());
-    // Each sitting opens with the week's topic, then her energy if she hasn't said it yet.
-    A.latePearl(() => { const sit = P.sitting(); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (!d.energy) return checkin(first); A.map(first); });
+    // The day opens with the day, date and weather. Each sitting then opens with the week's topic, and her energy if she hasn't said it yet.
+    A.latePearl(() => { if (!d.today) return Today.start(() => home()); const sit = P.sitting(); if (sit === 'pm' && P.justFinished()) return A.map(first); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (!d.energy) return checkin(first); A.map(first); });
   });
 }
 
@@ -130,7 +131,7 @@ let run = null;
 
 // One quest from her world. before(next) runs before the grown-up check, after() once it is saved.
 export function runQuest(q, { minutes, before, after }) {
-  run = { tp: 'afternoon', screens: P.screensFor(q, S.day().energy), i: 0, meta: { quests: [q] }, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), minutes, before, after };
+  run = { tp: q.touchpoint === 'big' ? 'big' : 'afternoon', screens: P.screensFor(q, S.day().energy), i: 0, meta: { quests: [q] }, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), minutes, before, after };
   // Stopped part-way earlier today? Carry on from that step, with the same record.
   const was = S.day().q; run.adventure = true;
   if (was && was.id === q.id && !was.done) {
@@ -349,11 +350,12 @@ export function openAudible() {
 
 // ---------- ask: her idea first ----------
 // alone: used outside a quest, so there is no quest to stop
+export const MIC = '<svg viewBox="0 0 24 24" width="92" height="92" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 export function askScreen({ title, prompt, show, icon: glyph, ideas, onAnswer, onSkip, alone }) {
   const st = S.get().settings;
   let ctl = null, text = '', audio = null, method = null, empties = 0;
   const live = h('div', { class: 'live' });
-  const mic = h('button', { class: 'mic', 'aria-label': 'Tap and talk', html: '<svg viewBox="0 0 24 24" width="92" height="92" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>' });
+  const mic = h('button', { class: 'mic', 'aria-label': 'Tap and talk', html: MIC });
   const hint = h('div', { class: 'mid-word' }, 'Tap and talk');
   const extra = h('div', { class: 'ask-extra' });
   const doneRow = h('div', { class: 'kid-actions hidden' });

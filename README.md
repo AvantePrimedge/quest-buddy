@@ -23,13 +23,14 @@ The first time she opens it, she makes her buddy: creature, colour, sound and na
 
 | Part | What happens |
 | --- | --- |
-| **Before school** | This week's topic, one idea, the energy check, then one game (or 5 minutes). |
-| **After school** | What does she remember? The idea again, the rest of the 10 minutes of play, a one-minute calm break, one real-life quest, then a 3-minute surprise. She can go straight to the quest. All times are in Settings, and the day can be set back to one sitting. |
+| **Opening** (first time each day) | What day is it? What's the date? What's the weather? What will you need? She answers out loud first. Choices appear after some thinking time, and a miss gets a clue. |
+| **Before school** (about 15 minutes) | The opening, this week's topic, one idea, the energy check, about 7 minutes of games, then getting ready. |
+| **After school** (about 35 minutes) | What does she remember? The idea again, 10 minutes of play, a calm break, one real-life quest (about 12 minutes), a second break, then a 5-minute surprise. She can go straight to the quest. All times are in Settings, and the day can be set back to one sitting. |
 | **Morning** | Recall questions on last night's chapter, the morning routine quest and her morning chores. |
 | **Chores** | Her part of the family roster. |
 | **Story** (evening) | Recap of her wins, "Show the family" on Sundays, then Audible. |
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
-| **Big quest** | Weekends, or every day when School holidays is on. |
+| **Weekends and holidays** | The same two sittings at any time of day. On Saturday and Sunday the big quest takes the quest spot once one is approved, and a Write button opens the pages to print. In the holidays the big quest has its own button. |
 
 **A world a week.** The week's topic is a world, with five ideas, one a day. Underwater is week one and Space is week two. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
@@ -58,6 +59,10 @@ That check is the NDIS evidence. The log also records how many times the buddy g
 ## Input from the team (under 2 minutes, no login)
 
 The input page runs on the person's phone. They tap their role, the type of note and a goal, then type or dictate one line and hit Send. Their phone sends you a text with a short code. Copy that text into **Parent view → Inbox** to add it. A "Quest idea" becomes a draft quest for you to finish and approve.
+
+## Weather
+
+A parent picks the nearest area in Settings. Once a day the iPad asks [Open-Meteo](https://open-meteo.com/) for that area's forecast: free for non-commercial use, no account or key, data under CC BY 4.0. The request holds only the area's rounded position. With no area or no internet, she looks outside and says what she sees.
 
 ## Parent view
 
@@ -128,6 +133,8 @@ Food quests: halal, no nuts, no fish, and the adult checks the labels.
 - `art.js`: every picture, drawn in code
 - `fx.js`: sound effects and music, made on the iPad
 - `stage.js`: the animated background
+- `today.js`: the day, date and weather opening
+- `weather.js`, `places.js`: the forecast and the list of areas
 - `plan.js`: weekly topic, ideas, usage and the weekly summary, as plain data
 - `topics.js`: topic screens, My topics and the writing pages
 - `sheets.js`: draws the A4 pages and the PDF

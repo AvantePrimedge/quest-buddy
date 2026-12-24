@@ -5,6 +5,8 @@ import * as P from './planner.js';
 import * as K from './packs.js';
 import * as Stage from './stage.js';
 import { topicFor } from './plan.js';
+import { PLACES } from './places.js';
+import { forecast } from './weather.js';
 import { videoId } from './adventure.js';
 import { COLOURS } from './art.js';
 import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui.js';
@@ -270,7 +272,7 @@ const VIEWS = {
   // ---------------- LOG ----------------
   log() {
     const s = S.get();
-    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing'].includes(e.kind) && !e.skipped).slice(-60).reverse();
+    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing', 'today'].includes(e.kind) && !e.skipped).slice(-60).reverse();
     return [
       card(h('h2', {}, 'Export'),
         h('div', { class: 'row gap wrap' },
@@ -315,11 +317,15 @@ const VIEWS = {
           } }, '🎤 Test microphone')),
         micOut,
         field('Voice recordings', select([['fallback', 'Only if speech-to-text isn\'t available'], ['never', 'Never (text only)']], st.saveAudio, v => S.update(x => { x.settings.saveAudio = v; })), `Recordings stay on this iPad, are never exported, and are deleted after ${st.audioKeepDays} days.`)),
+      card(h('h2', {}, 'Weather'),
+        field('Your area', select([['', 'None: she looks outside'], ...Object.keys(PLACES).map(p => [p, p])], st.place, v => { S.update(x => { x.settings.place = v; }); delete S.day().forecast; forecast().then(f => { if (v) toast(f ? `Working: ${f.max}° today` : 'No forecast right now. She will look outside instead.'); }); })),
+        h('p', { class: 'muted small' }, 'Pick the nearest. Once a day the iPad asks ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Open-Meteo.com'), ' for that area\'s forecast. It sends only the area\'s rounded position, never her name or anything she did. Like any website, Open-Meteo sees the internet address of your connection. It says it deletes its logs after 90 days.')),
       card(h('h2', {}, 'Pacing'),
+        h('p', { class: 'muted' }, 'Set for about 15 minutes before school and 35 after, with two short breaks after school. On weekends and in the holidays, the same two sittings work at any time of day.'),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.splitDay ? true : null, onchange: e => S.update(x => { x.settings.splitDay = e.target.checked; }) }), ' Two sittings: a short morning, then the rest after school'),
         field('After-school sitting opens at', select([10, 11, 12, 13, 14, 15].map(n => [String(n), `${n % 12 || 12} ${n < 12 ? 'am' : 'pm'}`]), String(st.afternoonFrom), v => S.update(x => { x.settings.afternoonFrom = +v; }))),
-        field('Longest morning play (minutes)', h('input', { type: 'number', min: 2, max: 15, value: st.morningMinutes, onchange: e => S.update(x => { x.settings.morningMinutes = Math.min(15, Math.max(2, +e.target.value || 5)); }) }), 'The morning is one game, or this many minutes, whichever comes first.'),
-        field('Play over the whole day (minutes)', h('input', { type: 'number', min: 1, max: 30, value: st.playMinutes, onchange: e => S.update(x => { x.settings.playMinutes = Math.min(30, Math.max(1, +e.target.value || 10)); }) })),
+        field('Morning play (minutes)', h('input', { type: 'number', min: 2, max: 15, value: st.morningMinutes, onchange: e => S.update(x => { x.settings.morningMinutes = Math.min(15, Math.max(2, +e.target.value || 7)); }) }), 'The rest of the 15 is the day, date and weather, the topic and getting ready.'),
+        field('After-school play (minutes)', h('input', { type: 'number', min: 1, max: 30, value: st.playMinutes, onchange: e => S.update(x => { x.settings.playMinutes = Math.min(30, Math.max(1, +e.target.value || 10)); }) })),
         field('Quest before the buddy offers to finish (minutes)', h('input', { type: 'number', min: 3, max: 60, value: st.questMinutes, onchange: e => S.update(x => { x.settings.questMinutes = Math.min(60, Math.max(3, +e.target.value || 10)); }) })),
         field('Surprise at the end (minutes)', h('input', { type: 'number', min: 1, max: 10, value: st.surpriseMinutes, onchange: e => S.update(x => { x.settings.surpriseMinutes = Math.min(10, Math.max(1, +e.target.value || 3)); }) })),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.music ? true : null, onchange: e => S.update(x => { x.settings.music = e.target.checked; }) }), ' Quiet background music'),
@@ -335,7 +341,7 @@ const VIEWS = {
             try { const obj = JSON.parse(await f.text()); if (!confirm('Replace everything on this iPad with this backup?')) return; S.replaceAll(obj); toast('Restored'); route('settings'); } catch (err) { toast('That file isn\'t a Quest Buddy backup'); }
           } })),
           h('button', { class: 'btn danger', onclick: async () => { if (confirm('Delete ALL Quest Buddy data on this iPad? Export a backup first.') && confirm('Really delete everything?')) { S.resetAll(); await S.clearAudio(); location.hash = '#/'; location.reload(); } } }, 'Delete all data')),
-        h('p', { class: 'muted small' }, 'What\'s stored: goals, quests, chores, first names (optional), energy check-ins, help levels, her answers as text, and notes from the team. No date of birth, NDIS number, diagnosis or location. Her art and buddy are kept here too. Nothing leaves this iPad unless you export it. If you add an end video, YouTube sees that it was played.')),
+        h('p', { class: 'muted small' }, 'What\'s stored: goals, quests, chores, first names (optional), energy check-ins, help levels, her answers as text, and notes from the team. No date of birth, NDIS number, diagnosis or address. Her art and buddy are kept here too. Nothing about her leaves this iPad unless you export it. The weather request sends only the area you picked. If you add an end video, YouTube sees that it was played.')),
     ];
   },
 };
@@ -349,6 +355,7 @@ function setupChecklist() {
     ['Replace placeholder goals with current goals', !s.goals.some(g => g.status === 'placeholder'), '#/parent/goals'],
     ['Record a December baseline for each goal', s.goals.filter(g => g.status === 'current').length > 0 && s.goals.filter(g => g.status === 'current').every(g => g.baseline), '#/parent/goals'],
     ['Set her 2–3 chores (OT-approved)', !s.chores.some(c => /OT to choose/.test(c.title)), '#/parent/roster'],
+    ['Choose your area for the weather', !!s.settings.place, '#/parent/settings'],
     ['Set tonight\'s book', !!s.book.title, '#/parent/story'],
     ['Test the voice and microphone', !!s.settings.micTested, '#/parent/settings'],
     ['Add Quest Buddy to the Home Screen (Share → Add to Home Screen)', matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, null],

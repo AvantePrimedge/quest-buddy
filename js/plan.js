@@ -70,16 +70,17 @@ export function usage(from, to) {
     const day = s.days[d] || {}, log = s.log.filter(e => e.date === d), use = day.use || {}, sit = day.sit || {};
     const quests = log.filter(e => e.kind === 'quest');
     rows.push({ date: d, am: use.am || 0, pm: use.pm || 0, total: (use.am || 0) + (use.pm || 0), amDone: !!sit.am, pmDone: !!day.pearl && !day.pearlLate, energy: day.energy || null,
-      games: day.games || {}, quests, topic: log.filter(e => e.kind === 'topic' && !e.skipped && !e.open), writing: log.filter(e => e.kind === 'writing'), asked: quests.some(q => q.askedToStart === 'yes') });
+      games: day.games || {}, quests, topic: log.filter(e => e.kind === 'topic' && !e.skipped && !e.open), writing: log.filter(e => e.kind === 'writing'), today: log.find(e => e.kind === 'today') || null, asked: quests.some(q => q.askedToStart === 'yes') });
   }
   return rows;
 }
 export function totals(rows) {
   const used = rows.filter(r => r.total >= .5 || r.amDone || r.pmDone), games = {};
   rows.forEach(r => Object.entries(r.games).forEach(([k, n]) => { games[k] = (games[k] || 0) + n; }));
+  const opened = rows.map(r => r.today).filter(Boolean), helped = k => Object.fromEntries(['own', 'choices', 'hint', 'told', 'skipped'].map(v => [v, opened.filter(e => e[k] === v).length]));
   const t = rows.flatMap(r => r.topic), q = rows.flatMap(r => r.quests);
   return { days: used.length, minutes: rows.reduce((n, r) => n + r.total, 0), perDay: used.length ? rows.reduce((n, r) => n + r.total, 0) / used.length : 0, mornings: rows.filter(r => r.amDone).length, afternoons: rows.filter(r => r.pmDone).length,
-    quests: q.length, questsDone: q.filter(e => e.outcome === 'done').length, writing: rows.flatMap(r => r.writing).length, games, asked: rows.filter(r => r.asked).length,
+    opened: opened.length, day: helped('dayHelp'), date: helped('dateHelp'), quests: q.length, questsDone: q.filter(e => e.outcome === 'done').length, writing: rows.flatMap(r => r.writing).length, games, asked: rows.filter(r => r.asked).length,
     topic: { all: t.length, yes: t.filter(e => e.recall === 'yes').length, hint: t.filter(e => e.recall === 'hint').length, no: t.filter(e => e.recall === 'no').length, unrated: t.filter(e => !e.recall).length } };
 }
 
@@ -91,7 +92,7 @@ export function summary(week, { help = [], track, todo = [] } = {}) {
   rows.flatMap(r => r.quests).forEach(q => { const k = q.title; quests.set(k, [...(quests.get(k) || []), (help.find(x => x.id === q.help) || {}).label || 'help not logged']); });
   const count = xs => [...new Set(xs)].map(x => `${x.toLowerCase()} ${xs.filter(y => y === x).length}`).join(', ');
   return [`Quest Buddy, ${d(week)} to ${d(to)}`, '', topic ? `Topic: ${topic.name}. Heard ${p.filter(x => x.heardOn.some(inWeek)).length} of ${topic.ideas.length} ideas.` : 'Topic: none', track ? `Life skill: ${track}.` : null,
-    `Used on ${t.days} of 7 days. Mornings finished: ${t.mornings}. After school: ${t.afternoons}.`, t.days ? `About ${Math.round(t.perDay)} min a day on screen.` : null, `Asked to start: ${plural(t.asked, 'day')}.`, '',
+    `Used on ${t.days} of 7 days. Mornings finished: ${t.mornings}. After school: ${t.afternoons}.`, t.days ? `About ${Math.round(t.perDay)} min a day on screen.` : null, `Asked to start: ${plural(t.asked, 'day')}.`, t.opened ? `Said the day herself: ${t.day.own} of ${t.opened}. Said the date herself: ${t.date.own} of ${t.opened}.` : null, '',
     quests.size ? 'Quests and help needed' : 'Quests: none logged', ...[...quests].map(([k, v]) => `- ${k}: ${count(v)}`), '',
     t.topic.all ? `Topic questions answered: ${t.topic.all}. Remembered ${t.topic.yes}, with a hint ${t.topic.hint}, not yet ${t.topic.no}, not rated ${t.topic.unrated}.` : 'Topic questions answered: none', `Writing pages done: ${t.writing}.`,
     next && (!topic || next.id !== topic.id) ? `\nNext week: ${next.name}.` : null, ...(todo.length ? ['', 'To do on the iPad', ...todo.map(x => '- ' + x)] : [])].filter(x => x !== null).join('\n');

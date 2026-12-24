@@ -7,6 +7,7 @@ import * as P from './planner.js';
 import * as FX from './fx.js';
 import * as Stage from './stage.js';
 import { leave } from './adventure.js';
+import { forecast } from './weather.js';
 import { report, fridge } from './report.js';
 
 S.load();
@@ -29,6 +30,7 @@ let active = 0; addEventListener('pointerdown', () => { active = Date.now(); }, 
 setInterval(() => { if (document.hidden || location.hash.length > 2 || !S.get().settings.pinHash) return; if (V.isSpeaking()) active = Date.now(); if (Date.now() - active > 120000) return; S.update(() => { const d = S.day(), k = P.sitting(); d.use = { ...d.use, [k]: ((d.use || {})[k] || 0) + .25 }; }); }, 15000);
 // iOS loads voices asynchronously
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+forecast(); // ask early, so it's there when she gets to the weather
 await Promise.all([K.load(), V.loadManifest()]);
 router();
 // iOS pauses audio when the app goes to the background; wake it on her next touch.
