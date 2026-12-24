@@ -6,6 +6,7 @@
    "Backups are now locked with a password you choose once, under Log & export. If you forget it, the backup can't be opened, so save it somewhere safe.",
    "Backups you made before still open. Delete old copies once you have a locked one.",
    "Five wrong PINs start a short pause, up to 15 minutes. It always ends by itself.",
+   "The parent view locks as soon as you go back to her app.",
    "Your PIN, her log and everything else on this iPad stay as they are."
   ]
  },

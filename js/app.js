@@ -26,6 +26,7 @@ function router() {
   if (a === 'parent') return Parent.route(b || 'today', c);
   if (a === 'report') return Parent.guard(report);
   if (a === 'roster') return Parent.guard(fridge);
+  Parent.lock(); // leaving the parent view locks it straight away
   return Kid.home();
 }
 

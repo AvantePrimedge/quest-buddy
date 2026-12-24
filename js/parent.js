@@ -20,6 +20,7 @@ import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan
 
 let unlockedAt = 0;
 const UNLOCK_MS = 10 * 60 * 1000;
+export function lock() { unlockedAt = 0; } // called whenever her side opens
 
 const goalName = id => { const g = S.get().goals.find(x => x.id === id); return g ? g.text : '— no goal —'; };
 const supName = id => (SUPPORTS.find(x => x.id === id) || {}).name || '—';

@@ -96,7 +96,7 @@ The report and the CSV are made to share, so they aren't locked.
 
 ## Parent PIN
 
-Five wrong PINs start a pause: 1 minute, then 5, then 15 after each further miss (`js/lock.js`). It survives a reload, always ends by itself, and is forgotten after a day. The PIN keeps a child or a passer-by out of the parent view. It doesn't encrypt what's on the iPad, so set an iPad passcode as well.
+Five wrong PINs start a pause: 1 minute, then 5, then 15 after each further miss (`js/lock.js`). It survives a reload, always ends by itself, and is forgotten after a day. The parent view locks as soon as you go back to her app, and after 10 minutes without changing screens. The PIN keeps a child or a passer-by out of the parent view. It doesn't encrypt what's on the iPad, so set an iPad passcode as well.
 
 ## Assumptions and gaps (flagged, not invented)
 
