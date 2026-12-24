@@ -10,6 +10,12 @@ def coinat(x,y,z,r=.2,t=.05,rot=(0,0,0),silver=False):
 def plate(name,pts,t,m,loc=(0,0,0),rot=(0,0,0),bev=.015): # a flat shape in x,z with thickness
     n=len(pts); V=[(x,-t/2,z) for x,z in pts]+[(x,t/2,z) for x,z in pts]; F=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]; o=obj(name,V,F,m); o.location=loc; o.rotation_euler=rot
     b=o.modifiers.new('b','BEVEL'); b.width=bev; b.segments=3; b.limit_method='ANGLE'; bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth_by_angle(angle=.7); return o
+def many(L,r,t): # lots of coins that share two meshes: L is (x,y,z,rot,silver)
+    src={}
+    for x,y,z,rot,sv in L:
+        if sv not in src: src[sv]=coinat(0,0,0,r,t,(0,0,0),sv); src[sv].location=(x,y,z); src[sv].rotation_euler=rot; continue
+        e=bpy.data.objects.new('e',None); bpy.context.collection.objects.link(e); e.location=(x,y,z); e.rotation_euler=rot
+        for o in src[sv].children: c=o.copy(); bpy.context.collection.objects.link(c); c.parent=e
 # ---- nature
 @prop
 def bee():
@@ -157,14 +163,10 @@ def mask(): # a golden face, calm, with a striped headcloth
     march('face',f,(-.42,-.42,-.52),(.42,.30,.62),.012,g,smooth=5)
     for s_ in (-1,1):
         sph(.075,(s_*.14,-.185,.14),w,(1.05,.55,.52)); sph(.036,(s_*.14,-.222,.142),k,(1,.4,1)); sweep([(s_*.055,-.225,.13),(s_*.10,-.24,.178),(s_*.17,-.225,.182),(s_*.23,-.185,.145),(s_*.31,-.12,.14)],[.008,.011,.012,.013,.006],bl,n=30,seg=8); sweep([(s_*.065,-.225,.12),(s_*.14,-.225,.095),(s_*.23,-.185,.14)],[.007,.009,.009],bl,n=20,seg=8); sweep([(s_*.05,-.262,.232),(s_*.15,-.225,.262),(s_*.27,-.13,.225)],[.012,.014,.006],bl,n=20,seg=8)
-    N=17
-    for i in range(N): # headcloth: bands from crown down to the shoulders
-        for s_ in (-1,1):
-            q=i/(N-1); P=[]
-            for u in np.linspace(0,1,7):
-                a=math.pi/2-u*1.62; R=.40+.42*q
-                P.append((s_*math.cos(a)*(R*.92+.10*q*u),-.10+.10*q+.10*u*(1-q)-.02,.18+math.sin(a)*(.42+.06*q)-(.86*q+.05)*u**1.5))
-            P=[p for p in P]; sweep(P,[(.030,.045)]*7,bl if i%2 else g,n=40,seg=12,up=(0,1,0))
+    N=30
+    for i in range(N): # striped headcloth: rounded over the crown, wide at the ears, hanging to the shoulders
+        z=.70-1.50*i/(N-1); W=float(np.interp(z,[-.8,-.45,-.1,.2,.42,.56,.66,.70],[.50,.58,.66,.60,.50,.38,.22,.10])); D=W*(.62 if z>.2 else .50); cut=0 if z>.47 else math.radians(float(np.interp(z,[-.8,-.3,.1,.47],[24,36,46,40])))
+        P=[(W*math.sin(t),-.02-(D*math.cos(t))*(1.0 if z>.1 else 1.0),z) for t in np.linspace(cut+.001,TAU-cut-.001,17)]; sweep(P,[(.040,.030)]*17,bl if i%2 else g,n=70,seg=12)
     sweep([(-.385,-.06,.22),(-.30,-.20,.40),(0,-.27,.50),(.30,-.20,.40),(.385,-.06,.22)],[(.045,.03)]*5,g,n=50,up=(0,1,0)); cyl(.045,.34,(0,-.27,-.50),bl,(.12,0,0),r2=.058); 
     for i in range(6): tor(.052,.010,(0,-.27+(i-2.5)*.006,-.63+i*.052),g,(.12,0,0))
     sph(.055,(0,-.31,.52),bl,(1,.7,1.3))
@@ -195,7 +197,7 @@ def fire():
     for i in range(12): a=i/12*TAU; sph(random.uniform(.13,.17),(math.cos(a)*.62,math.sin(a)*.62,-.80),st,(1,.85,.75),(0,0,a))
     for i in range(6): a=i/6*TAU+.3; sweep([(math.cos(a)*.55,math.sin(a)*.55,-.78),(math.cos(a)*.26,math.sin(a)*.26,-.52),(math.cos(a)*-.05,math.sin(a)*-.05,-.22)],[.075,.07,.055],w,n=16,seg=14)
     def fl(x,y,h,r,m,ph): sweep([(x,y,-.74),(x+.05*math.sin(ph),y,-.74+h*.22),(x-.09*math.sin(ph+.8),y,-.74+h*.55),(x+.08*math.sin(ph+1.9),y,-.74+h)],[r*.7,r,r*.55,.004],m,n=50,seg=28,up=(0,1,0))
-    o_=M('#ff5208','#e82a00',emit=.9,bump=0,alpha=.55); y_=M('#ffa010','#ff7a08',emit=1.1,bump=0,alpha=.7); c_=M('#ffe27a',emit=1.3,bump=0)
+    o_=M('#d83000','#b01800',emit=.9,bump=0,alpha=.6); y_=M('#f07800','#e05000',emit=1.1,bump=0,alpha=.7); c_=M('#ffc83a',emit=1.2,bump=0)
     for x,y,h,r,p in ((0,.02,1.62,.31,.4),(-.28,.05,1.10,.21,2.2),(.28,.04,1.22,.22,4.0),(-.13,-.16,.92,.18,5.1),(.15,-.18,.80,.17,1.2)): fl(x,y,h,r,o_,p); fl(x,y-.05,h*.70,r*.70,y_,p+.2); fl(x,y-.09,h*.42,r*.42,c_,p+.3)
     for _ in range(10): sph(random.uniform(.010,.018),(random.uniform(-.4,.4),-.1,random.uniform(.4,.95)),y_)
 @prop
@@ -216,7 +218,9 @@ def jar():
     gl=M('#dff2f6',rough=.03,bump=0,coat=1,alpha=.20); lid=T(1.1,rough=.35,metal=.6,bump=.15); lathe([(0,-.84),(.46,-.84),(.56,-.78),(.58,-.66),(.58,.26),(.52,.42),(.42,.50),(.42,.60)],gl); random.seed(12)
     lathe([(0,.76),(.44,.76),(.47,.73),(.47,.58),(.43,.565)],lid); box((.30,.035,.01),(0,-.05,.762),M('#1a1512',rough=1,bump=0),bev=0)
     for i in range(20): tor(.468,.004,(0,0,.60),lid) if i==0 else None
-    for i in range(86): lay=i//9; a=random.uniform(0,TAU); r=.34*math.sqrt(random.random()); coinat(math.cos(a)*r,math.sin(a)*r,-.78+lay*.075,.165,.04,(random.uniform(-.45,.45),random.uniform(-.45,.45),a),random.random()<.35)
+    L=[]
+    for i in range(86): lay=i//9; a=random.uniform(0,TAU); r=.34*math.sqrt(random.random()); L.append((math.cos(a)*r,math.sin(a)*r,-.78+lay*.075,(random.uniform(-.45,.45),random.uniform(-.45,.45),a),random.random()<.35))
+    many(L,.165,.04)
     pp=M('#f6efdc',rough=.8,bump=.1); 
     V=[];F=[]
     for i in range(21): a=-math.pi/2-.42+.84*i/20; [V.append((math.cos(a)*.592,math.sin(a)*.592,z)) for z in (.02,.30)]
@@ -260,7 +264,7 @@ def note(): # an invented banknote
         for k in range(7): L.append(line([(-.84+i*.075,-.30+k*.026+.035*math.sin(i*1.3+k*.35)) for i in range(9)],.004))
         L.append(sheet(.58,.80,-.34,.34,cl,.006,.006)); 
         for q in (-.20,0,.20): L.append(line([(.69+.05*math.cos(a/8*TAU),q+.05*math.sin(a/8*TAU)) for a in range(9)],.007))
-        bpy.ops.object.text_add(location=(-.80,f(-.62)-.016,.06),rotation=(math.pi/2,0,.10)); o=bpy.context.object; o.data.body='10'; o.data.size=.40; o.data.extrude=.004; o.data.materials.append(w if False else d); L.append(o)
+        bpy.ops.object.text_add(location=(-.80,f(-.62)-.05,.04),rotation=(math.pi/2,0,.10)); o=bpy.context.object; o.data.body='10'; o.data.size=.40; o.data.extrude=.004; o.data.materials.append(w if False else d); L.append(o)
         e=grp(L); e.location=(0,dy,z); e.rotation_euler=(-.12,rz,-.10); return e
     one(.16,.20,.10); one(-.02,-.10,-.06)
 @prop

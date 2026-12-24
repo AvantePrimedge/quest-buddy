@@ -2,7 +2,9 @@
  "packs": [
   "underwater-1.json",
   "space-1.json",
+  "earth-1.json",
   "underwater-2.json",
-  "space-2.json"
+  "space-2.json",
+  "earth-2.json"
  ]
 }

@@ -2,7 +2,7 @@
 import glob,os,json,re; from PIL import Image; import numpy as np; R='/home/user/quest-buddy/'; D=R+'art/'; os.makedirs(D+'pics',exist_ok=True); os.makedirs(D+'worlds',exist_ok=True)
 COL=dict(octopus='#e8784f',turtle='#4f9a6a',angler='#6f7fd6',jelly='#f08ac8',crab='#e2603f',whale='#5c8fc0',fish='#f2b632',seahorse='#eeb23c',star='#f59a3e',manta='#4aa8c8',squid='#e286b8',rocket='#e2694a',comet='#8fdcff',station='#e0b040',telescope='#6a63d6',flag='#c4487a',tank='#2fa88a',rover='#e08a3c',ship='#efe6d0',boat='#d8483c',helmet='#c98a3c',bottle='#5fc9a8',knife='#c4487a',cloth='#3f8fd0',table='#5fb8c8')
 SKY=dict(underwater=['#58d8e8','#1684a8','#0a5470','#8aa79a'],space=['#0a0820','#120a38','#3a3546','#6f6872'],earth=['#f0c8a0','#a8705a','#4a3438'],animals=['#f6d49a','#d89a5a','#7a5a34'],nature=['#9fc8a0','#3f7a4f','#17341f'],history=['#f3d2a0','#d9a468','#8a6238'],money=['#243a5c','#7a5a4a','#3a2a28'])
-CK={}
+CK=dict(tree='#4f8a35',leaf='#5a9a3a',sprout='#6aa83e',crystal='#a58ae8',magnet='#d8382e',elephant='#9a9088',giraffe='#dc9a48',lion='#d8a052',kangaroo='#b97a4e',snake='#5f9a4a',frog='#5fae3e',bee='#f2b632',butterfly='#f08a2a',flower='#e86a98',mushroom='#d8402e',pyramid='#e0b878',mask='#f0b838',scroll='#ead2a0',vase='#d8733e',wheel='#9a6a3e',temple='#ead9bc',drum='#c85a30',harp='#e8b444',horn='#d8a05a',jar='#3fa0a8',shop='#2fa890',wallet='#a8653a',tag='#f2b040',note='#6fa8d8',cart='#e2694a',safe='#6f8aa8')
 P={}
 for f in sorted(glob.glob('prf/*.png')+glob.glob('prl/*.png')):
     k=os.path.basename(f)[:-4]
@@ -21,7 +21,9 @@ B={}
 for f in glob.glob('bg/*.png'):
     k=os.path.basename(f)[:-4]
     if '.raw' in k: continue
-    w,s=k.rsplit('-',1); B.setdefault(w,{'stages':0,'sky':SKY[w]})
+    w,s=k.rsplit('-',1)
+    if not all(os.path.exists(f'bg/{w}-{q}.png') for q in '012p'): continue
+    B.setdefault(w,{'stages':0,'sky':SKY[w]})
     if s=='p': B[w]['tall']=1
     else: B[w]['stages']=max(B[w]['stages'],int(s)+1)
     o=D+'worlds/'+k+'.webp'

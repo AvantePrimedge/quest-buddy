@@ -3,6 +3,7 @@
 import sys; sys.path.insert(0,'/tmp/b3d'); from common import *; import numpy as np, os
 from person import march,ell,cap,smin,smax,rbox
 A=np.array; MASK=False; TAU=math.tau
+from mathutils import Matrix
 def flat(c):
     m,n,l,b=mat('f'); e=node(n,'ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); l.new(e.outputs[0],n['Material Output'].inputs['Surface']); return m
 def M(col,col2=None,rough=.45,scale=4,bump=.25,bd=.03,metal=0,coat=0,sss=0,fine=18,emit=0,stripes=None,contrast=(.35,.65),alpha=1,trans=0,vor=None):
@@ -23,7 +24,14 @@ def T(k=1.0,**kw): # takes her colour
     g=.36*k; return M((g,g,g),(g*.62,)*3,**kw)
 def belly(top,bottom,axis=2,at=0,soft=.12): # two materials blended by height
     if MASK: return None
-def sph(r,loc,m,s=(1,1,1),rot=(0,0,0)): bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=64,radius=r,location=loc,rotation=rot); o=bpy.context.object; o.scale=s; bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+SPH={}
+def sph(r,loc,m,s=(1,1,1),rot=(0,0,0)): # one shared ball shape, copied: far quicker than making each one with an operator
+    q=(96,64) if r>.05 else (28,18); k=(q,id(m))
+    try: me=SPH[q]; me.name
+    except (KeyError,ReferenceError):
+        a,b=q; V=[(math.sin(i/b*math.pi)*math.cos(j/a*TAU),math.sin(i/b*math.pi)*math.sin(j/a*TAU),math.cos(i/b*math.pi)) for i in range(1,b) for j in range(a)]+[(0,0,1),(0,0,-1)]; t=(b-1)*a
+        F=[(i*a+j,(i+1)*a+j,(i+1)*a+(j+1)%a,i*a+(j+1)%a) for i in range(b-2) for j in range(a)]+[(t,j,(j+1)%a) for j in range(a)]+[(t+1,(b-2)*a+(j+1)%a,(b-2)*a+j) for j in range(a)]; me=bpy.data.meshes.new('ball'); me.from_pydata(V,[],F); me.polygons.foreach_set('use_smooth',[True]*len(F)); me.use_fake_user=True; SPH[q]=me
+    n=me.copy(); n.transform(Matrix.Scale(r,4)); n.materials.append(m); o=bpy.data.objects.new('sph',n); bpy.context.collection.objects.link(o); o.location=loc; o.rotation_euler=rot; o.scale=s; return o
 def cyl(r,h,loc,m,rot=(0,0,0),r2=None,bev=.01,v=96): bpy.ops.mesh.primitive_cone_add(vertices=v,radius1=r,radius2=r if r2 is None else r2,depth=h,location=loc,rotation=rot); o=bpy.context.object; bpy.ops.object.shade_smooth_by_angle(angle=.6); o.data.materials.append(m); bv(o,bev); return o
 def bv(o,w,seg=3):
     if w: b=o.modifiers.new('b','BEVEL'); b.width=w; b.segments=seg; b.limit_method='ANGLE'
