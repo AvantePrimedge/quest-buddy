@@ -1,0 +1,16 @@
+{
+  "id": "history-2",
+  "world": "history",
+  "title": "Long ago at home",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 6 new Explore facts.",
+  "explore": [
+    {"id": "h2-candle", "pic": "fire", "show": "Light before lamps", "say": "Before electric lights, people used oil lamps and candles.", "ask": "What did people use for light at night?", "opts": [["", "Oil lamps"], ["", "Torches with batteries"], ["", "Phones"], ["", "Televisions"]]},
+    {"id": "h2-pigeon", "pic": "note", "show": "Mail by bird", "say": "Long ago, pigeons carried messages home.", "ask": "Which animal carried messages?", "opts": [["", "A pigeon"], ["", "A frog"], ["", "A snake"], ["", "A crab"]]},
+    {"id": "h2-silk", "pic": "butterfly", "show": "Silk from worms", "say": "Silk is made by silkworms. People in China kept it a secret for a very long time.", "ask": "What makes silk?", "opts": [["", "Silkworms"], ["", "Sheep"], ["", "Cotton plants"], ["", "Spiders"]]},
+    {"id": "h2-bread", "pic": "bread", "show": "Old bread", "say": "People have been making bread for more than ten thousand years.", "ask": "Which food have people made for ten thousand years?", "opts": [["bread", "Bread"], ["", "Chips"], ["", "Lollies"], ["", "Ice cream"]]},
+    {"id": "h2-bath", "pic": "tap", "show": "Roman baths", "say": "Romans met their friends at big public baths.", "ask": "Where did Romans meet their friends?", "opts": [["tap", "At the baths"], ["shop", "At the mall"], ["boat", "On a boat"], ["tree", "In a tree"]]},
+    {"id": "h2-zero", "pic": "coin", "show": "Numbers we use", "say": "The numbers we use today came from India, and were shared by Arab scholars.", "ask": "Where did our numbers come from?", "opts": [["", "India"], ["", "Rome"], ["", "Greece"], ["", "Australia"]]}
+  ],
+  "topic": {"id": "t-daily", "name": "Life long ago", "pic": "vase", "intro": "This week we go back in time, to see how people lived.", "ideas": [{"id": "home", "show": "Homes of mud", "pic": "shop", "say": "Many homes in old Egypt were made of mud bricks, dried in the Sun.", "ask": "What were homes in old Egypt made of?"}, {"id": "food", "show": "Food long ago", "pic": "bread", "say": "People in old Egypt ate bread, onions, fruit and beans.", "ask": "What did people eat in old Egypt?"}, {"id": "clothes", "show": "Clothes long ago", "pic": "shirt", "say": "Romans wore a long cloth, wrapped around them, called a toga.", "ask": "What was a toga?"}, {"id": "school", "show": "Learning to write", "pic": "scroll", "say": "In old Rome, children wrote on wax with a pointed stick. They could rub it out and start again.", "ask": "What did children in old Rome write on?"}, {"id": "water", "show": "Moving water", "pic": "wave", "say": "The Romans built bridges that carried water into their cities.", "ask": "How did the Romans get water to their cities?"}], "sheets": {"tell": "What would you miss if you lived long ago?", "pictures": [{"pic": "vase", "word": "vase"}, {"pic": "bread", "word": "bread"}, {"pic": "scroll", "word": "scroll"}, {"pic": "wheel", "word": "wheel"}]}}
+}

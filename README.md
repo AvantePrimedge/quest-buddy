@@ -32,7 +32,7 @@ The first time she opens it, she makes her buddy: creature, colour, sound and na
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
 | **Weekends and holidays** | The same two sittings at any time of day. On Saturday and Sunday the big quest takes the quest spot once one is approved, and a Write button opens the pages to print. In the holidays the big quest has its own button. |
 
-**A world a week.** The week's topic is a world, with five ideas, one a day. Underwater is week one and Space is week two. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
+**A world a week.** The week's topic is a world, with five ideas, one a day. All seven worlds are built, each with two topics; parents choose the order in the learning plan. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
 **Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. Agree it with her OT.
 
@@ -54,7 +54,7 @@ Rules on every quest:
 
 - **Her idea first.** She answers by voice before any options appear. Options show only after the thinking time, 8 seconds by default.
 - **Breaks.** A break prompt appears every 15 minutes.
-- **The world grows.** Each session adds a creature to her ocean, and more coral with every pearl.
+- **The world grows.** Each session adds a find to that world, and every pearl adds to its scenery.
 
 After each session the adult running it fills a **2-tap grown-up check**:
 
@@ -150,6 +150,7 @@ Food quests: halal, no nuts, no fish, and the adult checks the labels.
 - `levels.js`: every activity's levels
 - `everyday.js`, `record.js`: everyday topics and lines in a parent's voice
 - `preview.js`: a parent tries her side on a copy
+- `art-worlds.js`: pictures and backdrops for the five land worlds, as outline data
 - `packs.js`: worlds, pearls and content packs
 - `ui.js`
 - `input.js`

@@ -6,7 +6,7 @@ for (const f of ['adventure.js', 'kid.js', 'topics.js', 'today.js', 'everyday.js
   const t = (m[1] ?? m[2]).replace(/\\'/g, "'").trim(); if (/^[A-Z][^{}<>=;]*[.!?]$/.test(t) && t.length > 2 && !/iPad|parent PIN/.test(t)) set.add(t);
 }
 const names = src('adventure.js').match(/const NAMES = \[(.*?)\]/)[1].match(/[A-Z]\w+/g); names.forEach(n => set.add(`I'm ${n}.`));
-for (const w of src('packs.js').match(/name: '([^']+)'/g).map(x => x.slice(7, -1))) for (const e of ['', ' Something new is here.', ' Tap to dive in.', ' Tap to blast off.', ' This world is nearly ready.', ' Collect pearls to open it.']) set.add(w + '.' + e);
+for (const w of src('packs.js').match(/name: '([^']+)'/g).map(x => x.slice(7, -1))) for (const e of ['', ' Something new is here.', ...src('adventure.js').match(/enter: '[^']+'/g).map(x => x.slice(8, -1)), ' This world is nearly ready.', ' Collect pearls to open it.']) set.add(w + '.' + e);
 for (const q of starterQuests()) { set.add(q.intro); set.add(q.title + '.'); q.steps.forEach(s => set.add(s.say)); }
 for (let i = 1; i <= 7; i++) set.add(`You know ${i} thing${i > 1 ? 's' : ''} so far.`);
 for (const f of fs.readdirSync(root + 'packs').filter(f => f !== 'index.json')) { const p = JSON.parse(fs.readFileSync(root + 'packs/' + f, 'utf8')); if (p.topic) { set.add(`This week is ${p.topic.name.toLowerCase()}.`); if (p.topic.sheets) set.add(p.topic.sheets.tell); } for (const q of p.quests || []) set.add(`Your quest is ${q.title.toLowerCase()}.`); if (p.world) for (const w of [src('packs.js').match(new RegExp(`id: '${p.world}', name: '([^']+)'`))[1]]) set.add(`${w}. Carry on where you stopped.`); }

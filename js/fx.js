@@ -58,10 +58,38 @@ const S = {
   breath() { for (const at of [0, 1.7]) { noise({ type: 'bandpass', f: 500, f2: 1500, q: 1.1, peak: .5, a: .35, hold: .1, r: .25, at }); noise({ type: 'bandpass', f: 1100, f2: 320, q: 1.1, peak: .42, a: .15, hold: .15, r: .5, at: at + .8 }); } },
   marswind() { for (const [at, f] of [[0, 260], [1.2, 340]]) noise({ type: 'bandpass', f, f2: f * 1.9, q: 2.4, peak: .7, a: .8, hold: .3, r: .9, at }); },
   clang1() { for (const [f, p] of [[210, .2], [437, .13], [691, .08], [1130, .05]]) tone([[0, f]], { peak: p, a: .003, hold: 0, r: .7, wet: .5 }); noise({ type: 'lowpass', f: 1800, f2: 300, peak: .4, a: .002, hold: .01, r: .08 }); },
+  crunch1() { for (let i = 0; i < 6; i++) noise({ type: 'bandpass', f: 1200 + Math.random() * 2200, q: 1.5, peak: .4, a: .002, hold: .012, r: .03, at: i * .035 }); },
   clang() { this.clang1(); setTimeout(() => this.clang1(), 900); },
+  // earth
+  volcano() { noise({ f: 70, f2: 240, q: 1.2, peak: .8, a: .5, hold: 1, r: 1.2 }); tone([[0, 34], [1.4, 52]], { type: 'sawtooth', peak: .2, a: .4, hold: 1, r: .9 }); for (const at of [.7, 1.2, 1.6, 2.1]) noise({ f: 900, f2: 120, peak: .45, a: .01, hold: .05, r: .35, at, wet: .3 }); },
+  icecrack() { for (const at of [0, .5, .68, 1.3, 1.42, 1.5]) { noise({ type: 'highpass', f: 1800, peak: .34, a: .001, hold: .008, r: .07, at, wet: .5 }); tone([[0, 1900], [.12, 420]], { peak: .1, a: .002, hold: .02, r: .16, at, wet: .7 }); } noise({ f: 260, f2: 90, peak: .5, a: .05, hold: .3, r: .8, at: 1.5 }); },
+  river() { noise({ type: 'bandpass', f: 700, f2: 950, q: .5, peak: .26, a: .4, hold: 1.9, r: .5 }); for (let i = 0; i < 30; i++) { const f = 350 + Math.random() * 700; tone([[0, f], [.05, f * 1.5]], { peak: .06, a: .008, hold: .02, r: .05, at: .1 + Math.random() * 2.3 }); } },
+  // animals
+  lion() { for (const [at, k] of [[0, 1], [1.5, .75]]) { tone([[0, 95], [.35, 165], [1.1, 70]], { type: 'sawtooth', peak: .24 * k, a: .15, hold: .6, r: .5, at, vib: 14 }); noise({ f: 300, f2: 700, q: 1.6, peak: .55 * k, a: .18, hold: .5, r: .6, at }); } },
+  elephant() { for (const at of [0, 1.2]) for (const [m, p] of [[1, .13], [1.5, .07], [2.02, .05]]) tone([[0, 330 * m], [.18, 620 * m], [.6, 560 * m], [.85, 380 * m]], { type: 'sawtooth', peak: p, a: .05, hold: .55, r: .25, at, vib: 26 }); },
+  frog() { for (const at of [0, .6, 1.2, 1.8]) for (let i = 0; i < 7; i++) tone([[0, 150 + i * 14], [.03, 110 + i * 14]], { type: 'square', peak: .13, a: .003, hold: .012, r: .018, at: at + i * .034 }); },
+  eagle() { for (const at of [0, 1.1]) { tone([[0, 2100], [.12, 2900], [.7, 1750]], { peak: .15, a: .03, hold: .45, r: .2, at, vib: 60, wet: .6 }); tone([[0, 2130], [.12, 2960], [.7, 1770]], { type: 'triangle', peak: .06, a: .03, hold: .45, r: .2, at, wet: .6 }); } },
+  snake() { for (const at of [0, 1.2]) noise({ type: 'highpass', f: 4200, peak: .2, a: .12, hold: .6, r: .25, at }); },
+  // nature
+  bee() { for (const [at, f] of [[0, 205], [1.1, 235]]) for (const d of [0, 3]) tone([[0, f + d], [.5, f * 1.16 + d], [1, f * .94 + d]], { type: 'sawtooth', peak: .1, a: .2, hold: .6, r: .3, at, vib: 9 }); },
+  birds() { for (const [at, f, n] of [[0, 2300, 4], [.8, 3000, 3], [1.4, 2000, 5]]) for (let i = 0; i < n; i++) tone([[0, f], [.05, f * 1.35], [.1, f * 1.05]], { peak: .1, a: .008, hold: .06, r: .04, at: at + i * .14, wet: .4 }); },
+  rustle() { for (let i = 0; i < 16; i++) noise({ type: 'bandpass', f: 2400 + Math.random() * 2600, q: .7, peak: .1 + Math.random() * .14, a: .03, hold: .03, r: .1, at: i * .13 + Math.random() * .05 }); },
+  cricket() { for (const at of [0, .55, 1.1, 1.65]) for (let i = 0; i < 4; i++) tone([[0, 4300]], { peak: .08, a: .006, hold: .015, r: .015, at: at + i * .055 }); },
+  // long ago
+  drum() { for (const [at, k] of [[0, 1], [.5, .6], [.75, .6], [1, 1], [1.5, .6], [1.75, .6], [2, 1]]) { tone([[0, 130], [.12, 62]], { peak: .5 * k, a: .003, hold: .05, r: .28, at, wet: .2 }); noise({ f: 900, f2: 200, peak: .2 * k, a: .002, hold: .01, r: .06, at }); } },
+  harp() { [0, 2, 4, 5, 7, 9, 7, 5].forEach((n, i) => { const f = pitch(n + 3); tone([[0, f]], { type: 'triangle', peak: .2, a: .003, hold: 0, r: .8, at: i * .24, wet: .4 }); tone([[0, f * 2]], { peak: .06, a: .003, hold: 0, r: .3, at: i * .24 }); }); },
+  chisel() { for (const at of [0, .45, .9, 1.35, 1.8]) { tone([[0, 2650]], { peak: .14, a: .001, hold: 0, r: .12, at }); tone([[0, 1720]], { peak: .1, a: .001, hold: 0, r: .07, at }); noise({ type: 'bandpass', f: 1500, q: 1, peak: .3, a: .001, hold: .01, r: .04, at }); } },
+  horn() { for (const [at, f] of [[0, 147], [1, 220]]) for (const [m, p] of [[1, .16], [2, .07], [3, .04]]) tone([[0, f * m * .94], [.12, f * m]], { type: 'sawtooth', peak: p, a: .09, hold: .65, r: .3, at, wet: .4 }); },
+  fire() { noise({ f: 420, peak: .22, a: .3, hold: 1.8, r: .4 }); for (let i = 0; i < 24; i++) noise({ type: 'bandpass', f: 900 + Math.random() * 2600, q: 2, peak: .2 + Math.random() * .3, a: .001, hold: .006, r: .03, at: Math.random() * 2.3 }); },
+  // money
+  coins() { for (const at of [0, .32, .6, .84, 1.05, 1.2]) for (const [f, p] of [[3100, .09], [4350, .06], [5900, .03]]) tone([[0, f + at * 180]], { peak: p, a: .001, hold: 0, r: .28, at }); },
+  beep() { for (const at of [0, .7, 1.4]) tone([[0, 1950]], { type: 'square', peak: .06, a: .003, hold: .09, r: .02, at }); },
+  till() { for (const at of [0, .16]) noise({ type: 'bandpass', f: 1300, q: 1, peak: .4, a: .002, hold: .02, r: .05, at }); for (const [f, p] of [[2100, .16], [3150, .08], [4210, .05]]) tone([[0, f]], { peak: p, a: .002, hold: 0, r: 1, at: .4 }); noise({ f: 700, f2: 300, peak: .4, a: .04, hold: .14, r: .12, at: .5 }); },
+  paper() { for (let i = 0; i < 9; i++) noise({ type: 'highpass', f: 2600, f2: 5200, peak: .2, a: .02, hold: .04, r: .07, at: i * .23 }); },
+  doorbell() { for (const [at, f] of [[0, 1568], [.35, 1245]]) for (const [m, p] of [[1, .16], [2.4, .05]]) tone([[0, f * m]], { peak: p, a: .003, hold: 0, r: 1.1, at }); },
   crunch() { for (const at of [0, .6, 1.2]) for (let i = 0; i < 6; i++) noise({ type: 'bandpass', f: 1200 + Math.random() * 2200, q: 1.5, peak: .4, a: .002, hold: .012, r: .03, at: at + i * .035 + Math.random() * .01 }); },
 };
-export const LENGTH = { whale: 4400, dolphin: 1500, bubbles: 2300, waves: 3500, thunder: 2700, boat: 2400, bell: 2700, crab: 1800, rain: 2700, tap: 2200, crunch: 1600, rocket: 3200, radio: 2000, breath: 3200, marswind: 3300, clang: 1900 };
+export const LENGTH = { whale: 4400, dolphin: 1500, bubbles: 2300, waves: 3500, thunder: 2700, boat: 2400, bell: 2700, crab: 1800, rain: 2700, tap: 2200, crunch: 1600, rocket: 3200, radio: 2000, breath: 3200, marswind: 3300, clang: 1900, volcano: 3100, icecrack: 2700, river: 2900, lion: 2900, elephant: 2100, frog: 2200, eagle: 1900, snake: 2200, bee: 2200, birds: 2300, rustle: 2300, cricket: 2000, drum: 2400, harp: 2600, chisel: 2000, horn: 2100, fire: 2600, coins: 1600, beep: 1600, till: 1500, paper: 2100, doorbell: 1500 };
 export function play(name, arg) { if (!unlock() || ac.state !== 'running' || !S[name]) return; S[name](arg); }
 
 // The buddy's own voice: she picks one of these.

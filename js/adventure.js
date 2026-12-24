@@ -7,7 +7,8 @@ import * as P from './planner.js';
 import * as K from './packs.js';
 import * as Lv from './levels.js';
 import * as Stage from './stage.js';
-import { draw, globe, ocean, cosmos, rays, COLOURS } from './art.js';
+import { draw, globe, ocean, cosmos, land, rays, COLOURS } from './art.js';
+import { LAND, motesOf } from './art-worlds.js';
 import { h, mount } from './ui.js';
 import * as Kid from './kid.js';
 import * as Topics from './topics.js';
@@ -46,6 +47,16 @@ const PLACES = {
     feed: { name: 'Feed', pic: 'feed', who: 'angler', sound: 'snap', done: 'glow', ask: 'The anglerfish is hungry. Remember the order.', end: ['All gone. Look at it glow.', 'That was the right order.'] } },
   space: { mine: 'Your space', grows: 'Your space is growing. Touch anything.', touch: 'Choose one, or touch the stars.', rest: 'Good trip. Time for a rest, then our quest.', enter: ' Tap to blast off.', go: 'Blast off', spin: "Let's see what's out here. Tap spin.", extras: [{ pic: 'comet' }, { pic: 'station' }], reels: ['astronaut', 'create', 'mars'],
     feed: { name: 'Pack', pic: 'bag', who: 'rocket', sound: 'clang1', done: 'rocket', ask: 'The rocket is packing. Remember the order.', end: ['All packed. Engines on.', 'That was the right order.'] } },
+  earth: { mine: 'Your Earth', grows: 'Your Earth is growing. Touch anything.', touch: 'Choose one, or touch the sky.', rest: 'Good climb. Time for a rest, then our quest.', enter: ' Tap to climb in.', go: 'Climb in', spin: "Let's see what's up here. Tap spin.", extras: [{ pic: 'eagle' }], reels: ['volcano', 'create', 'mountain'],
+    feed: { name: 'Pack', pic: 'bag', who: 'bag', sound: 'snap', done: 'glow', ask: "We're packing for a climb. Remember the order.", end: ['All packed. Up we go.', 'That was the right order.'] } },
+  animals: { mine: 'Your kingdom', grows: 'Your kingdom is growing. Touch anything.', touch: 'Choose one, or touch an animal.', rest: 'Good safari. Time for a rest, then our quest.', enter: ' Tap to head out.', go: 'Head out', spin: "Let's see who is here. Tap spin.", extras: [{ pic: 'lion' }, { pic: 'eagle' }], reels: ['lion', 'create', 'tree'],
+    feed: { name: 'Feed', pic: 'leaf', who: 'elephant', sound: 'crunch1', done: 'elephant', ask: 'The elephant is hungry. Remember the order.', end: ['All gone. One happy elephant.', 'That was the right order.'] } },
+  nature: { mine: 'Your forest', grows: 'Your forest is growing. Touch anything.', touch: 'Choose one, or touch the lights.', rest: 'Good walk. Time for a rest, then our quest.', enter: ' Tap to walk in.', go: 'Walk in', spin: "Let's see what's growing. Tap spin.", extras: [{ pic: 'butterfly' }, { pic: 'bee' }], reels: ['bee', 'create', 'flower'],
+    feed: { name: 'Spot', pic: 'eye', who: 'list', sound: 'snap', done: 'birds', ask: "We're making a nature list. Remember the order.", end: ['The list is done. Good spotting.', 'That was the right order.'] } },
+  history: { mine: 'Your dig', grows: 'Your dig is growing. Touch anything.', touch: 'Choose one, or touch the stars.', rest: 'Good dig. Time for a rest, then our quest.', enter: ' Tap to go back in time.', go: 'Go back', spin: "Let's see what happened here. Tap spin.", extras: [{ pic: 'wheel' }, { pic: 'vase' }], reels: ['wheel', 'create', 'pyramid'],
+    feed: { name: 'Dig', pic: 'treasure', who: 'treasure', sound: 'snap', done: 'harp', ask: "We're filling the chest. Remember the order.", end: ['The chest is full. What a find.', 'That was the right order.'] } },
+  money: { mine: 'Your market', grows: 'Your market is growing. Touch anything.', touch: 'Choose one, or touch the lights.', rest: 'Good trip to the market. Time for a rest, then our quest.', enter: ' Tap to go in.', go: 'Go in', spin: "Let's see what's at the market. Tap spin.", extras: [{ pic: 'cart' }, { pic: 'jar' }], reels: ['coin', 'create', 'shop'],
+    feed: { name: 'Shop', pic: 'cart', who: 'cart', sound: 'snap', done: 'coins', ask: "We're shopping. Remember the order.", end: ['All in the trolley. Good shopping.', 'That was the right order.'] } },
 };
 let at = null; // the world she is in, or this week's world on every other screen
 const here = () => { if (ses) return ses.world; if (at) return at; const t = topicFor(), w = t && K.WORLDS.find(x => x.id === t.world); return w && PLACES[w.id] && K.isOpen(w.id) ? w.id : 'underwater'; };
@@ -79,7 +90,17 @@ function sky(g, W, H, t, { calm = false, growth = 0 } = {}) {
   g.fillStyle = '#fff'; for (const [x, y, r, p] of stars.dots) { g.globalAlpha = .3 + .5 * Math.sin(t * .7 + p) ** 2; g.beginPath(); g.arc((x + t * (calm ? 1 : 2) * r) % W, y, r, 0, TAU); g.fill(); } g.globalAlpha = 1;
   const k = (t % 11) / 1.6; if (k < 1 && !calm) { const n = Math.floor(t / 11), x = W * (.15 + (n * .37 % .5)) + k * W * .3, y = H * (.06 + (n * .23 % .18)) + k * H * .12, q = g.createLinearGradient(x, y, x - W * .1, y - H * .04); q.addColorStop(0, `rgba(255,255,255,${1 - k})`); q.addColorStop(1, 'rgba(160,140,255,0)'); g.strokeStyle = q; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - W * .1, y - H * .04); g.stroke(); }
 }
-const scenery = (g, W, H, t, o) => (here() === 'space' ? sky : sea)(g, W, H, t, o);
+// On land: still scenery, with embers, fireflies or dust drifting through it.
+let dust = null;
+function ground(g, W, H, t, { calm = false, growth = 0 } = {}, id) {
+  Stage.cached(id + growth, (q, w, hh) => land(q, w, hh, id, growth)); const [rgb, up] = motesOf(id);
+  if (!dust || dust.W !== W || dust.H !== H) dust = { W, H, dots: Array.from({ length: 46 }, () => [rnd(0, W), rnd(0, H), rnd(1, 2.8), rnd(0, 9)]) };
+  g.save(); g.globalCompositeOperation = 'lighter'; for (const [x, y, r, p] of dust.dots) { const px = (x + Math.sin(t * .3 + p) * 26 + W) % W, py = (((y + t * up * (calm ? .5 : 1) * (.5 + r / 3)) % H) + H) % H, a = .25 + .55 * Math.sin(t * .6 + p) ** 2; for (const [k, b] of [[4, .14], [1, .9]]) { g.beginPath(); g.arc(px, py, r * k, 0, TAU); g.fillStyle = `rgba(${rgb},${a * b})`; g.fill(); } } g.restore();
+}
+const scenery = (g, W, H, t, o) => { const w = here(); if (LAND.includes(w)) ground(g, W, H, t, o, w); else (w === 'space' ? sky : sea)(g, W, H, t, o); };
+// Water and space let everything float. On land, flyers fly, animals and wheels move along the ground, and the rest stays put.
+const FLY = ['eagle', 'bee', 'butterfly'], WALK = ['elephant', 'giraffe', 'lion', 'kangaroo', 'snake', 'penguin', 'frog', 'wheel', 'cart'];
+const moves = pic => (!LAND.includes(here()) || FLY.includes(pic) ? 'float' : WALK.includes(pic) ? 'walk' : 'still');
 const growth = () => Math.min(9, K.pearls(here()));
 
 // Living ocean: she can tap, hold and drag anywhere and something always answers.
@@ -88,7 +109,7 @@ function reefScene({ calm = false, fish = true } = {}) {
   const crew = S.get().adv.crew.filter(c => (c.world || 'underwater') === here());
   const kinds = !fish ? [] : crew.length ? crew.slice(-6) : place().extras;
   return {
-    resize(W, H) { swim = kinds.map((c, i) => ({ ...c, x: rnd(.1, .9) * W, y: rnd(.16, .56) * H, vx: (i % 2 ? 1 : -1) * rnd(16, 34), ph: i * 2, sz: c.pic === 'whale' ? H * .28 : H * .17, rush: 0 })); },
+    resize(W, H) { swim = kinds.map((c, i) => ({ ...c, x: rnd(.1, .9) * W, y: rnd(.16, .56) * H, vx: (i % 2 ? 1 : -1) * rnd(16, 34), ph: i * 2, sz: c.pic === 'whale' ? H * .28 : H * .17, rush: 0, go: moves(c.pic) })); const set = swim.filter(s => s.go !== 'float'); set.forEach((s, i) => { s.y = H * .79; s.x = W * (i % 2 ? .93 - (i >> 1) * .15 : .07 + (i >> 1) * .15); if (s.pic === 'rainbow') s.y = H * .24; }); },
     down(x, y) {
       finger = { x, y }; spark(x, y, 7); ring(x, y); const hit = swim.find(s => Math.hypot(s.x - x, s.y - y) < s.sz * .6), b = this.buddyAt;
       if (hit) { hit.rush = 1; FX.play(hit.pic in FX.LENGTH ? hit.pic : 'swoosh'); } else if (b && Math.hypot(b.x - x, b.y - y) < b.s * .55) { pulse = 1; ring(b.x, b.y, b.s); FX.buddySound(buddy().sound); } else FX.play('note', Math.floor((1 - y / Stage.size().h) * 9));
@@ -98,9 +119,11 @@ function reefScene({ calm = false, fish = true } = {}) {
     draw(g, W, H, t, dt) {
       scenery(g, W, H, t, { calm, growth: growth() });
       for (const s of swim) {
-        if (finger) { s.x += (finger.x - s.x) * dt * .7; s.y += (finger.y - s.y) * dt * .7; if (Math.abs(finger.x - s.x) > 8) s.vx = Math.sign(finger.x - s.x) * Math.abs(s.vx); }
+        if (s.go === 'still') { s.rush = Math.max(0, s.rush - dt * .8); draw(g, s.pic, s.x, s.y, s.sz * (1 + Math.sin(s.rush * Math.PI) * .1), { t, color: s.color }); continue; }
+        const walk = s.go === 'walk';
+        if (finger) { s.x += (finger.x - s.x) * dt * .7; if (!walk) s.y += (finger.y - s.y) * dt * .7; if (Math.abs(finger.x - s.x) > 8) s.vx = Math.sign(finger.x - s.x) * Math.abs(s.vx); }
         s.x += s.vx * dt * (calm ? .5 : 1) * (1 + s.rush * 9); if (s.x < s.sz * .4) s.vx = Math.abs(s.vx); if (s.x > W - s.sz * .4) s.vx = -Math.abs(s.vx); s.rush = Math.max(0, s.rush - dt * .8);
-        draw(g, s.pic, s.x, s.y + Math.sin(t * .8 + s.ph) * 10, s.sz, { t: t * (1 + s.rush * .2) + s.ph, color: s.color, flip: s.vx < 0, talk: s.rush > 0 });
+        draw(g, s.pic, s.x, s.y + (walk ? -Math.abs(Math.sin(t * (s.rush ? 9 : 2.6) + s.ph)) * (s.pic === 'kangaroo' || s.pic === 'frog' ? 16 : 3) : Math.sin(t * .8 + s.ph) * 10), s.sz, { ...(s.pic === 'wheel' ? { rot: s.x / (s.sz * .45) * Math.sign(s.vx) } : null), t: t * (1 + s.rush * .2) + s.ph, color: s.color, flip: s.vx < 0, talk: s.rush > 0 });
       }
       if (this.buddyAt) { const b = this.buddyAt; pulse = Math.max(0, pulse - dt); draw(g, buddy().kind || 'manta', b.x + Math.sin(t * .5) * 14, b.y + Math.sin(t * .9) * 9, b.s * (1 + Math.sin(pulse * Math.PI) * .06), { t, color: buddy().color, talk: V.isSpeaking() || pulse > 0 }); }
       drawSparks(g, dt);

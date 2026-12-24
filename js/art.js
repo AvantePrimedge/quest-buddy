@@ -4,6 +4,8 @@
 const TAU = Math.PI * 2;
 const ICE = '#dffaff', CYAN = '#7ff0ff', DEEP = '#031626';
 
+import { make, land as paintLand } from './art-worlds.js';
+
 export const COLOURS = [
   { id: 'cyan', c: '#3fdcff', name: 'Ice' }, { id: 'violet', c: '#9d8bff', name: 'Violet' }, { id: 'rose', c: '#ff78c4', name: 'Rose' },
   { id: 'ember', c: '#ff9a4d', name: 'Ember' }, { id: 'gold', c: '#ffd75e', name: 'Gold' }, { id: 'jade', c: '#3ff0b0', name: 'Jade' },
@@ -200,12 +202,14 @@ const DEFAULT = { octopus: '#ff8a5c', turtle: '#3ff0b0', angler: '#8f9dff', jell
 const ALIAS = { ear: 'listen', art: 'create', reel: 'story', apple: 'crunch', sleepy: 'low',
   '🌅': 'sunrise', '👕': 'shirt', '👟': 'shoe', '🪥': 'brush', '🥣': 'bowl', '🎒': 'bag', '🥄': 'spread', '🧼': 'hands', '🤔': 'idea', '🫗': 'pour', '🫧': 'bubbles', '🍞': 'bread', '🧺': 'cloth', '🥚': 'egg', '👐': 'hands',
   '🪙': 'coin', '💵': 'note', '🧾': 'list', '🐷': 'coin', '🛒': 'cart', '📝': 'list', '💳': 'card', '🍳': 'pan', '🧹': 'broom', '📖': 'story' };
+// The five land worlds keep their pictures and backdrops in art-worlds.js.
+const extra = make({ skin, eye, lights, lit, dark, rgba }); Object.assign(THINGS, extra.things); Object.assign(DEFAULT, extra.colours);
 export const isCreature = k => k in CREATURES;
 // Draw any figure centred on x,y. size = height of the box it fits in.
 export function draw(g, kind, x, y, size, o = {}) {
   o = { t: 0, ...o }; kind = ALIAS[kind] || kind; ink = !!o.ink; if (ink) o.color = '#000000';
   small = size < 130; g.save(); g.translate(x, y); g.scale((o.flip ? -1 : 1) * size / 200, size / 200); if (o.rot) g.rotate(o.rot);
-  if (CREATURES[kind]) CREATURES[kind](g, o.color || DEFAULT[kind], o); else if (THINGS[kind]) THINGS[kind](g, null, o); else if (I[kind]) icon(g, kind, o.color || CYAN);
+  if (CREATURES[kind]) CREATURES[kind](g, o.color || DEFAULT[kind], o); else if (THINGS[kind]) THINGS[kind](g, extra.things[kind] ? o.color || DEFAULT[kind] : null, o); else if (I[kind]) icon(g, kind, o.color || CYAN);
   else { g.font = '130px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kind || '•', 0, 8); } // quests written by a parent may carry an emoji
   g.restore();
 }
@@ -246,6 +250,7 @@ export function cosmos(q, W, H, growth) {
 // ---------- worlds on the map ----------
 const SKY = { underwater: ['#0b6f92', '#02182c'], space: ['#2a1d63', '#05041a'], earth: ['#7a3a2a', '#1a0c18'], animals: ['#c0602a', '#2a0f14'], nature: ['#0f6a4c', '#021a16'], history: ['#7a5a2c', '#120c1c'], money: ['#0d5a66', '#03141f'] };
 const HUE = { underwater: '#3fdcff', space: '#9d8bff', earth: '#ff8a5c', animals: '#ffb05e', nature: '#3ff0b0', history: '#ffd75e', money: '#5ce6d8' };
+export const land = (q, W, H, id, growth) => paintLand(q, W, H, id, growth, { draw, rgba });
 export function globe(g, id, x, y, r, t, { locked = false, glow = 0 } = {}) {
   const [a, b] = SKY[id] || SKY.underwater, c = HUE[id] || CYAN, k = r / 100; g.save(); g.translate(x, y); g.scale(k, k);
   if (glow) { const q = g.createRadialGradient(0, 0, 92, 0, 0, 140); q.addColorStop(0, rgba(c, .5 * glow)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(-140, -140, 280, 280); }

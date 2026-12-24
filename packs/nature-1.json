@@ -1,0 +1,49 @@
+{
+  "id": "nature-1",
+  "world": "nature",
+  "title": "First walk",
+  "date": "2026-12-24",
+  "about": "A week topic with 5 ideas and 3 writing pages, 12 Explore facts, 5 sounds, 6 finds and a science experiment.",
+  "sounds": [
+    {"sound": "bee", "pic": "bee", "say": "A bee, buzzing."},
+    {"sound": "birds", "pic": "tree", "say": "Birds, singing in a tree."},
+    {"sound": "rustle", "pic": "leaf", "say": "Leaves, rustling."},
+    {"sound": "cricket", "pic": "moon", "say": "Crickets, at night."},
+    {"sound": "rain", "pic": "rain", "say": "Rain, falling on the leaves."}
+  ],
+  "foods": [
+    {"pic": "flower", "say": "a flower"},
+    {"pic": "tree", "say": "a tree"},
+    {"pic": "mushroom", "say": "a mushroom"},
+    {"pic": "leaf", "say": "a fern"},
+    {"pic": "sprout", "say": "a seedling"},
+    {"pic": "bee", "say": "a bee"}
+  ],
+  "reels": {"who": [{"pic": "bee", "say": "The bee"}, {"pic": "butterfly", "say": "The butterfly"}, {"pic": "leaf", "say": "The leaf"}, {"pic": "eagle", "say": "The bird"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "looks at"}, {"move": "spin", "pic": "create", "show": "circles", "say": "flies around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides under"}, {"move": "fly", "pic": "wave", "show": "flies", "say": "flies over"}], "what": [{"pic": "flower", "say": "a bright flower."}, {"pic": "mushroom", "say": "a mushroom."}, {"pic": "tree", "say": "an old tree."}]},
+  "explore": [
+    {"id": "n1-food", "pic": "leaf", "show": "Leaves make food", "say": "A leaf makes food for the plant, from sunlight, air and water.", "ask": "What does a leaf need to make food?", "opts": [["sun", "Sunlight"], ["moon", "Moonlight"], ["bread", "Bread"], ["snow", "Snow"]]},
+    {"id": "n1-air", "pic": "tree", "show": "Trees clean the air", "say": "Trees take in the air we breathe out, and give us fresh oxygen.", "ask": "What do trees give us to breathe?", "opts": [["bubbles", "Oxygen"], ["volcano", "Smoke"], ["rain", "Rain"], ["sun", "Light"]]},
+    {"id": "n1-rings", "pic": "tree", "show": "Count the rings", "say": "A tree grows a new ring in its trunk each year. The rings tell its age.", "ask": "What do tree rings tell us?", "opts": [["", "How old it is"], ["", "How tall it is"], ["", "Its name"], ["", "Its colour"]]},
+    {"id": "n1-pollen", "pic": "bee", "show": "Bees help fruit grow", "say": "Bees carry pollen from flower to flower. That helps fruit to grow.", "ask": "Who helps fruit to grow?", "opts": [["bee", "Bees"], ["snake", "Snakes"], ["fish", "Fish"], ["crab", "Crabs"]]},
+    {"id": "n1-cater", "pic": "butterfly", "show": "A big change", "say": "A caterpillar turns into a butterfly.", "ask": "What does a caterpillar turn into?", "opts": [["butterfly", "A butterfly"], ["bee", "A bee"], ["frog", "A frog"], ["eagle", "A bird"]]},
+    {"id": "n1-tad", "pic": "frog", "show": "From tadpole to frog", "say": "A tadpole swims like a fish. Then it grows legs, and becomes a frog.", "ask": "What does a tadpole turn into?", "opts": [["frog", "A frog"], ["fish", "A fish"], ["snake", "A snake"], ["turtle", "A turtle"]]},
+    {"id": "n1-green", "pic": "leaf", "show": "Why leaves are green", "say": "Leaves are green because of the part that catches sunlight.", "ask": "What do the green parts of a leaf catch?", "opts": [["sun", "Sunlight"], ["rain", "Rain"], ["wind", "Wind"], ["bee", "Bees"]]},
+    {"id": "n1-root", "pic": "sprout", "show": "Roots drink", "say": "Roots hold a plant in the ground, and drink water from the soil.", "ask": "Which part of a plant drinks water?", "opts": [["", "The roots"], ["", "The flower"], ["", "The seeds"], ["", "The fruit"]]},
+    {"id": "n1-spider", "pic": "create", "show": "Eight legs", "say": "A spider has eight legs. An insect has six.", "ask": "How many legs does a spider have?", "opts": [["", "Eight"], ["", "Six"], ["", "Four"], ["", "Two"]]},
+    {"id": "n1-ant", "pic": "more", "show": "Strong little ants", "say": "An ant can carry many times its own weight.", "ask": "Which one can carry many times its own weight?", "opts": [["", "Ant"], ["elephant", "Elephant"], ["lion", "Lion"], ["giraffe", "Giraffe"]]},
+    {"id": "n1-coral", "pic": "wave", "show": "A living reef", "say": "The Great Barrier Reef is made by tiny living animals called coral.", "ask": "What made the Great Barrier Reef?", "opts": [["", "Tiny animals"], ["", "People"], ["", "Rocks falling"], ["", "Ships"]]},
+    {"id": "n1-trap", "pic": "flower", "show": "A plant that eats flies", "say": "A Venus flytrap is a plant that catches and eats insects.", "ask": "What does a Venus flytrap eat?", "opts": [["bee", "Insects"], ["bread", "Bread"], ["fish", "Fish"], ["rock", "Rocks"]]}
+  ],
+  "creatures": [
+    {"id": "n1-bee", "pic": "bee", "color": "#ffd04a", "name": "Honey bee", "say": "A honey bee. She dances to tell the others where the flowers are.", "more": "In its whole life, one bee makes less than a teaspoon of honey."},
+    {"id": "n1-butterfly", "pic": "butterfly", "color": "#ff8ad0", "name": "Butterfly", "say": "A butterfly. It tastes with its feet.", "more": "A butterfly starts life as a caterpillar."},
+    {"id": "n1-tree", "pic": "tree", "color": "#3ff0b0", "name": "Giant tree", "say": "A giant tree. The tallest trees are taller than a thirty storey building.", "more": "The oldest living trees are more than four thousand years old."},
+    {"id": "n1-mushroom", "pic": "mushroom", "color": "#ff7a6b", "name": "Mushroom", "say": "A mushroom. It isn't a plant, and it isn't an animal. It is a fungus.", "more": "Some mushrooms glow in the dark."},
+    {"id": "n1-flower", "pic": "flower", "color": "#ff8ab8", "name": "Wild flower", "say": "A wild flower. Its colours call the bees.", "more": "Some flowers only open at night."},
+    {"id": "n1-sprout", "pic": "sprout", "color": "#3ff0b0", "name": "Seedling", "say": "A seedling. It always knows which way is up.", "more": "A tiny seed can grow into a giant tree."}
+  ],
+  "quests": [
+    {"id": "x-bean", "touchpoint": "afternoon", "track": "science", "world": "nature", "goalId": null, "supportId": "parent", "icon": "sprout", "safety": "adult-kitchen", "title": "Grow a bean", "intro": "Science time. We're going to wake up a seed, and watch it grow.", "steps": [{"say": "Get a dry bean, some paper towel, and a clear bag that zips.", "show": "Get your things", "icon": "gather", "core": true, "hint": "Your helper can find a bean in the pantry or the garden shop."}, {"say": "Wet the paper towel. Then squeeze it, so it doesn't drip.", "show": "Wet the paper", "icon": "tap", "core": true, "hint": "Damp is just right."}, {"say": "Fold it, put it in the bag, and put the bean on top.", "show": "Bean in the bag", "icon": "bag", "core": true, "hint": "Your helper can hold the bag open."}, {"say": "What will the bean do first? Tell me your guess.", "show": "What happens first?", "icon": "idea", "core": false, "ask": true, "ideas": ["It will grow a root", "It will grow a leaf"]}, {"say": "Zip the bag. Stick it on a window with tape.", "show": "On the window", "icon": "sun", "core": true, "hint": "Choose a bright window."}, {"say": "Look at it every day. In about four days, something will come out.", "show": "Look every day", "icon": "eye", "core": true, "hint": "Check it when you have breakfast."}], "gap": "Adult: use a plain dried bean such as mung or lima, and supervise so nobody eats it: some raw beans make you sick. The root comes first. When it has leaves, plant it in soil together."}
+  ],
+  "topic": {"id": "t-nature", "name": "Nature", "pic": "leaf", "intro": "This week we explore nature.", "ideas": [{"id": "seed", "show": "Seeds are asleep", "pic": "sprout", "say": "A seed is a tiny plant, asleep. Water wakes it up.", "ask": "What wakes up a seed?"}, {"id": "leaf", "show": "Leaves eat sunlight", "pic": "leaf", "say": "Leaves use sunlight to make food for the plant.", "ask": "What do leaves use to make food?"}, {"id": "bees", "show": "Flowers need bees", "pic": "bee", "say": "Bees visit flowers for food. They carry pollen from one to the next.", "ask": "Why do flowers need bees?"}, {"id": "trees", "show": "Trees help us", "pic": "tree", "say": "Trees give us shade, fruit, and air to breathe.", "ask": "What do trees give us?"}, {"id": "rot", "show": "Nothing is wasted", "pic": "mushroom", "say": "Mushrooms and worms turn old leaves into new soil.", "ask": "What happens to old leaves?"}], "sheets": {"tell": "What would you grow in a garden?", "pictures": [{"pic": "leaf", "word": "leaf"}, {"pic": "bee", "word": "bee"}, {"pic": "flower", "word": "flower"}, {"pic": "tree", "word": "tree"}]}}
+}

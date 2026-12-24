@@ -1,0 +1,49 @@
+{
+  "id": "history-1",
+  "world": "history",
+  "title": "First dig",
+  "date": "2026-12-24",
+  "about": "A week topic with 5 ideas and 3 writing pages, 12 Explore facts, 5 sounds, 6 finds and a science experiment.",
+  "sounds": [
+    {"sound": "drum", "pic": "drum", "say": "Drums, long ago."},
+    {"sound": "harp", "pic": "harp", "say": "A harp, one of the oldest instruments."},
+    {"sound": "chisel", "pic": "rock", "say": "A builder, chipping stone."},
+    {"sound": "horn", "pic": "horn", "say": "A horn, calling people together."},
+    {"sound": "fire", "pic": "fire", "say": "A fire, crackling in the night."}
+  ],
+  "foods": [
+    {"pic": "vase", "say": "a vase"},
+    {"pic": "scroll", "say": "a scroll"},
+    {"pic": "mask", "say": "a gold mask"},
+    {"pic": "wheel", "say": "a wheel"},
+    {"pic": "drum", "say": "a drum"},
+    {"pic": "bread", "say": "some bread"}
+  ],
+  "reels": {"who": [{"pic": "boat", "say": "The boat"}, {"pic": "wheel", "say": "The chariot"}, {"pic": "drum", "say": "The drummer"}, {"pic": "horn", "say": "The horn player"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "lights up"}, {"move": "spin", "pic": "create", "show": "circles", "say": "goes around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides near"}, {"move": "fly", "pic": "wave", "show": "races", "say": "races past"}], "what": [{"pic": "pyramid", "say": "the great pyramid."}, {"pic": "temple", "say": "an old temple."}, {"pic": "treasure", "say": "a treasure chest."}]},
+  "explore": [
+    {"id": "h1-writing", "pic": "scroll", "show": "The first writing", "say": "Some of the first writing was made with a stick, pressed into wet clay.", "ask": "What did people press into clay to write?", "opts": [["", "A stick"], ["", "A pen"], ["", "A brush"], ["", "A coin"]]},
+    {"id": "h1-pics", "pic": "scroll", "show": "Writing with pictures", "say": "People in old Egypt wrote with little pictures.", "ask": "What did old Egyptian writing look like?", "opts": [["", "Pictures"], ["", "Numbers"], ["", "Dots"], ["", "Letters"]]},
+    {"id": "h1-tomb", "pic": "pyramid", "show": "Pyramids were tombs", "say": "The pyramids were built as tombs for kings.", "ask": "Who were the pyramids built for?", "opts": [["", "Kings"], ["", "Farmers"], ["", "Sailors"], ["", "Animals"]]},
+    {"id": "h1-nile", "pic": "boat", "show": "The river Nile", "say": "Old Egypt grew up beside a long river, called the Nile.", "ask": "What did people in old Egypt live beside?", "opts": [["wave", "A river"], ["mountain", "A mountain"], ["iceberg", "Ice"], ["volcano", "A volcano"]]},
+    {"id": "h1-games", "pic": "flag", "show": "The first Olympics", "say": "The first Olympic Games were in Greece, more than two thousand seven hundred years ago.", "ask": "Where were the first Olympic Games?", "opts": [["", "Greece"], ["", "Australia"], ["", "China"], ["", "Egypt"]]},
+    {"id": "h1-roads", "pic": "wheel", "show": "Roman roads", "say": "The Romans built long straight roads. Some are still used today.", "ask": "What did the Romans build that we still use?", "opts": [["", "Roads"], ["", "Cars"], ["", "Phones"], ["", "Planes"]]},
+    {"id": "h1-art", "pic": "hands", "show": "The oldest stories", "say": "Aboriginal people have painted on rock for tens of thousands of years.", "ask": "Where can you see very old paintings in Australia?", "opts": [["rock", "On rocks"], ["scroll", "In books"], ["temple", "In temples"], ["wave", "Under the sea"]]},
+    {"id": "h1-paper", "pic": "note", "show": "Paper from China", "say": "Paper was first made in China, about two thousand years ago.", "ask": "Where was paper first made?", "opts": [["", "China"], ["", "Rome"], ["", "Australia"], ["", "Greece"]]},
+    {"id": "h1-honey", "pic": "bee", "show": "Honey that lasts", "say": "Honey hardly ever goes bad, if the lid stays on. People have collected it for thousands of years.", "ask": "Which food hardly ever goes bad?", "opts": [["bee", "Honey"], ["bread", "Bread"], ["cheese", "Cheese"], ["egg", "Eggs"]]},
+    {"id": "h1-wall", "pic": "rock", "show": "A very long wall", "say": "The Great Wall of China is thousands of kilometres long.", "ask": "Where is the Great Wall?", "opts": [["", "China"], ["", "Egypt"], ["", "Greece"], ["", "Rome"]]},
+    {"id": "h1-clock", "pic": "sun", "show": "Telling time with the Sun", "say": "Long ago, people told the time by looking at a shadow.", "ask": "What did people use to tell the time?", "opts": [["sun", "The Sun"], ["listen", "A phone"], ["bell", "A radio"], ["coin", "Coins"]]},
+    {"id": "h1-kids", "pic": "drum", "show": "Children played too", "say": "Children long ago had dolls, balls and board games.", "ask": "What did children have long ago?", "opts": [["", "Toys"], ["", "Tablets"], ["", "Bikes"], ["", "Phones"]]}
+  ],
+  "creatures": [
+    {"id": "h1-mask", "pic": "mask", "color": "#ffd75e", "name": "Gold mask", "say": "A gold mask. It was made for a young king of Egypt, called Tutankhamun.", "more": "Tutankhamun became king when he was about nine years old."},
+    {"id": "h1-pyramid", "pic": "pyramid", "color": "#ffcf7a", "name": "Great Pyramid", "say": "The Great Pyramid. For thousands of years, it was the tallest building in the world.", "more": "The Great Pyramid has more than two million blocks of stone."},
+    {"id": "h1-scroll", "pic": "scroll", "color": "#f2dcaa", "name": "Scroll", "say": "A scroll. Before books, people wrote on long rolls.", "more": "The word paper comes from papyrus, a plant that grows by the river Nile."},
+    {"id": "h1-vase", "pic": "vase", "color": "#ff8f5a", "name": "Greek vase", "say": "A Greek vase. The pictures on it tell stories.", "more": "Broken pots tell us how people lived long ago."},
+    {"id": "h1-wheel", "pic": "wheel", "color": "#c98a4e", "name": "Chariot wheel", "say": "A chariot wheel. The first wheels were used to make pots, not to ride on.", "more": "People made pots on wheels more than five thousand years ago."},
+    {"id": "h1-temple", "pic": "temple", "color": "#e8dcc0", "name": "Greek temple", "say": "A Greek temple. Many buildings today still copy its columns.", "more": "Old Greek temples were once painted in bright colours."}
+  ],
+  "quests": [
+    {"id": "x-pyramid", "touchpoint": "afternoon", "track": "science", "world": "history", "goalId": null, "supportId": "parent", "icon": "pyramid", "safety": "adult-kitchen", "title": "Pyramid or tower", "intro": "Science time. The pyramids have stood for more than four thousand years. Let's find out why.", "steps": [{"say": "Get some blocks, about twenty. Boxes or cups work too.", "show": "Get some blocks", "icon": "gather", "core": true, "hint": "Big ones are easier to hold."}, {"say": "Put a tray on the table. Build a tall tower on it, one block on top of the other.", "show": "Build a tower", "icon": "stack", "core": true, "hint": "Use one hand to keep it steady."}, {"say": "Shake the tray gently. What happened?", "show": "Shake it", "icon": "hands", "core": true, "hint": "Just a little shake."}, {"say": "Now build a pyramid. Put lots of blocks at the bottom, and fewer as you go up.", "show": "Build a pyramid", "icon": "pyramid", "core": true, "hint": "Start with four blocks in a row."}, {"say": "Will it fall when you shake it? Tell me your guess.", "show": "Will it fall?", "icon": "idea", "core": false, "ask": true, "ideas": ["Yes, it will fall", "No, it will stand"]}, {"say": "Shake the tray again, just the same.", "show": "Shake it again", "icon": "hands", "core": true, "hint": "The same gentle shake."}, {"say": "Why is the pyramid stronger?", "show": "Why is it strong?", "icon": "idea", "core": false, "ask": true, "ideas": ["It is wide at the bottom", "It is not too tall"]}, {"say": "Put the blocks away.", "show": "Tidy up", "icon": "cloth", "core": true, "hint": "You can race your helper."}], "gap": "Adult: soft or light blocks are best, in case they fall. A pyramid is steady because most of its weight is low and spread out."}
+  ],
+  "topic": {"id": "t-history", "name": "Ancient History", "pic": "pyramid", "intro": "This week we travel back in time.", "ideas": [{"id": "dig", "show": "How do we know?", "pic": "vase", "say": "People dig up old things to learn how others lived. They are called archaeologists.", "ask": "How do we find out about long ago?"}, {"id": "egypt", "show": "Kings of Egypt", "pic": "mask", "say": "In old Egypt, the king was called the pharaoh.", "ask": "What was the king of Egypt called?"}, {"id": "build", "show": "No machines", "pic": "pyramid", "say": "The pyramids were built by thousands of workers, with ramps and ropes, and no engines.", "ask": "How did people build the pyramids?"}, {"id": "greece", "show": "Ideas from Greece", "pic": "temple", "say": "People in old Greece voted, wrote plays, and started the Olympic Games.", "ask": "What started in old Greece?"}, {"id": "oldest", "show": "The oldest story", "pic": "hands", "say": "Aboriginal people have lived in Australia for more than fifty thousand years.", "ask": "Who has lived in Australia the longest?"}], "sheets": {"tell": "What would you ask a king from long ago?", "pictures": [{"pic": "drum", "word": "drum"}, {"pic": "mask", "word": "mask"}, {"pic": "wheel", "word": "wheel"}, {"pic": "pyramid", "word": "pyramid"}]}}
+}

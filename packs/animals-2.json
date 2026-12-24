@@ -1,0 +1,16 @@
+{
+  "id": "animals-2",
+  "world": "animals",
+  "title": "Aussie animals",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 6 new Explore facts.",
+  "explore": [
+    {"id": "a2-emu", "pic": "idea", "show": "Can't fly, can run", "say": "An emu can't fly, but it can run as fast as a car in a school zone.", "ask": "Which Australian bird runs but can't fly?", "opts": [["", "Emu"], ["", "Magpie"], ["", "Kookaburra"], ["", "Galah"]]},
+    {"id": "a2-cube", "pic": "rock", "show": "Square poo", "say": "A wombat's poo is shaped like a cube.", "ask": "What shape is a wombat's poo?", "opts": [["", "A cube"], ["", "A ball"], ["", "A star"], ["", "A ring"]]},
+    {"id": "a2-platy", "pic": "wave", "show": "A very odd animal", "say": "A platypus has fur, a bill, and lays eggs.", "ask": "Which furry animal lays eggs?", "opts": [["", "Platypus"], ["", "Koala"], ["", "Wombat"], ["", "Possum"]]},
+    {"id": "a2-koala", "pic": "tree", "show": "Sleepy koalas", "say": "A koala sleeps for about twenty hours a day. Gum leaves don't give much energy.", "ask": "What does a koala eat?", "opts": [["leaf", "Gum leaves"], ["fish", "Fish"], ["crunch", "Apples"], ["bread", "Bread"]]},
+    {"id": "a2-hop", "pic": "kangaroo", "show": "No walking backwards", "say": "Kangaroos are built to go forwards. They can't easily hop backwards.", "ask": "Which way is hard for a kangaroo?", "opts": [["", "Backwards"], ["", "Forwards"]]},
+    {"id": "a2-croc", "pic": "wave", "show": "As old as dinosaurs", "say": "Crocodiles lived at the same time as the dinosaurs, and they are still here.", "ask": "Which one lived with the dinosaurs?", "opts": [["", "Crocodile"], ["kangaroo", "Kangaroo"], ["lion", "Lion"], ["elephant", "Elephant"]]}
+  ],
+  "topic": {"id": "t-aussie", "name": "Aussie animals", "pic": "kangaroo", "intro": "This week we go back to the animals, right here in Australia.", "ideas": [{"id": "pouch", "show": "Pouch animals", "pic": "kangaroo", "say": "Kangaroos, koalas and wombats all carry their babies in a pouch.", "ask": "Which animals have a pouch?"}, {"id": "koala", "show": "Not a bear", "pic": "tree", "say": "A koala isn't a bear. It is a cousin of the wombat.", "ask": "Is a koala a bear?"}, {"id": "safe", "show": "Look, don't touch", "pic": "snake", "say": "If you see a snake, stop. Step back slowly, and tell a grown-up.", "ask": "What should you do if you see a snake?"}, {"id": "night", "show": "Night animals", "pic": "moon", "say": "Possums, wombats and bats come out at night, when it is cooler.", "ask": "Why do some animals come out at night?"}, {"id": "help", "show": "We can help", "pic": "bowl", "say": "On hot days, a bowl of water in the garden helps birds and bees.", "ask": "How can we help animals on a hot day?"}], "sheets": {"tell": "Which Aussie animal do you like best?", "pictures": [{"pic": "kangaroo", "word": "kangaroo"}, {"pic": "snake", "word": "snake"}, {"pic": "frog", "word": "frog"}, {"pic": "tree", "word": "tree"}]}}
+}

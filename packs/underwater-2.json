@@ -1,138 +1,29 @@
 {
- "id": "underwater-2",
- "world": "underwater",
- "title": "Storm above",
- "date": "2026-12-30",
- "about": "A week topic with 5 ideas and 3 writing pages, 3 new sounds, 3 new story pieces and 4 new creatures.",
- "sounds": [
-  {
-   "sound": "thunder",
-   "pic": "storm",
-   "say": "Thunder. There's a storm up there."
-  },
-  {
-   "sound": "rain",
-   "pic": "rain",
-   "say": "Rain, falling on the sea."
-  },
-  {
-   "sound": "bell",
-   "pic": "bell",
-   "say": "A ship's bell."
-  }
- ],
- "reels": {
-  "who": [
-   {
-    "pic": "jelly",
-    "say": "The jellyfish"
-   },
-   {
-    "pic": "manta",
-    "say": "The manta ray"
-   }
+  "id": "underwater-2",
+  "world": "underwater",
+  "title": "Storm above",
+  "date": "2026-12-30",
+  "about": "A week topic with 5 ideas and 3 writing pages, 6 Explore facts, 3 new sounds, 3 new story pieces and 4 new creatures.",
+  "sounds": [
+    {"sound": "thunder", "pic": "storm", "say": "Thunder. There's a storm up there."},
+    {"sound": "rain", "pic": "rain", "say": "Rain, falling on the sea."},
+    {"sound": "bell", "pic": "bell", "say": "A ship's bell."}
   ],
-  "does": [],
-  "what": [
-   {
-    "pic": "treasure",
-    "say": "a treasure chest."
-   }
+  "reels": {"who": [{"pic": "jelly", "say": "The jellyfish"}, {"pic": "manta", "say": "The manta ray"}], "does": [], "what": [{"pic": "treasure", "say": "a treasure chest."}]},
+  "creatures": [
+    {"id": "u2-manta", "pic": "manta", "color": "#3fdcff", "name": "Manta ray", "say": "A manta ray. It can leap right out of the water.", "more": "A manta ray has the biggest brain of any fish."},
+    {"id": "u2-crab", "pic": "crab", "color": "#ff7a5c", "name": "Crab", "say": "A crab. Most crabs walk sideways.", "more": "A crab grows by climbing out of its old shell."},
+    {"id": "u2-whale", "pic": "whale", "color": "#5cb8ff", "name": "Humpback whale", "say": "A humpback whale. Its song can travel a very long way under the sea.", "more": "A humpback whale eats tiny animals called krill."},
+    {"id": "u2-squid", "pic": "squid", "color": "#ff78c4", "name": "Squid", "say": "A squid. It swims by shooting out a jet of water.", "more": "A giant squid has eyes as big as dinner plates."}
+  ],
+  "quests": [],
+  "topic": {"id": "t-storm", "name": "Storms at sea", "pic": "storm", "intro": "This week we go back under the sea, for storms.", "ideas": [{"id": "wind", "show": "Wind makes waves", "pic": "wave", "say": "Wind makes waves. Stronger wind makes bigger waves.", "ask": "What makes waves?"}, {"id": "flash", "show": "Lightning, then thunder", "pic": "storm", "say": "You see lightning first. Then you hear thunder, because light is faster than sound.", "ask": "Which comes first, lightning or thunder?"}, {"id": "salt", "show": "Rain is not salty", "pic": "rain", "say": "Rain is fresh water. The sea is salty.", "ask": "How is the sea different from rain?"}, {"id": "calm", "show": "Calm down deep", "pic": "turtle", "say": "In a storm, the top of the sea is wild. Far below, it is much calmer.", "ask": "Where is the sea calmer in a storm?"}, {"id": "safe", "show": "Go inside", "pic": "bell", "say": "In a storm, the safe place is inside.", "ask": "Where should you go in a storm?"}], "sheets": {"tell": "What do you do in a storm?", "pictures": [{"pic": "boat", "word": "boat"}, {"pic": "bell", "word": "bell"}, {"pic": "crab", "word": "crab"}, {"pic": "rain", "word": "rain"}]}},
+  "explore": [
+    {"id": "u2-wave", "pic": "wave", "show": "Waves carry energy", "say": "A wave moves across the sea, but the water mostly goes up and down.", "ask": "What makes most waves at sea?", "opts": [["wind", "Wind"], ["fish", "Fish"], ["ship", "Ships"], ["sun", "Light"]]},
+    {"id": "u2-hold", "pic": "whale", "show": "A very long breath", "say": "A sperm whale can hold its breath for more than an hour.", "ask": "Which one can hold its breath for an hour?", "opts": [["whale", "Sperm whale"], ["fish", "Fish"], ["crab", "Crab"], ["seahorse", "Seahorse"]]},
+    {"id": "u2-school", "pic": "fish", "show": "Safe together", "say": "Many fish swim in a big group, called a school. It helps to keep them safe.", "ask": "What is a group of fish called?", "opts": [["", "A school"], ["", "A pack"], ["", "A team"], ["", "A class"]]},
+    {"id": "u2-light", "pic": "sunrise", "show": "Lighthouses", "say": "A lighthouse shines a bright light, so ships don't hit the rocks.", "ask": "What does a lighthouse help?", "opts": [["ship", "Ships"], ["fish", "Fish"], ["cloud", "Clouds"], ["whale", "Whales"]]},
+    {"id": "u2-deep", "pic": "angler", "show": "Deeper than a mountain", "say": "The deepest part of the sea is deeper than Mount Everest is tall.", "ask": "Which one is bigger, the deepest sea or the tallest mountain?", "opts": [["wave", "The deepest sea"], ["mountain", "The tallest mountain"]]},
+    {"id": "u2-coral", "pic": "star", "show": "Coral is alive", "say": "Coral looks like rock, but it is made by tiny living animals.", "ask": "What is coral?", "opts": [["", "Tiny animals"], ["", "Rocks"], ["", "Shells"], ["", "Plants"]]}
   ]
- },
- "creatures": [
-  {
-   "id": "u2-manta",
-   "pic": "manta",
-   "color": "#3fdcff",
-   "name": "Manta ray",
-   "say": "A manta ray. It can leap right out of the water."
-  },
-  {
-   "id": "u2-crab",
-   "pic": "crab",
-   "color": "#ff7a5c",
-   "name": "Crab",
-   "say": "A crab. Most crabs walk sideways."
-  },
-  {
-   "id": "u2-whale",
-   "pic": "whale",
-   "color": "#5cb8ff",
-   "name": "Humpback whale",
-   "say": "A humpback whale. Its song can travel a very long way under the sea."
-  },
-  {
-   "id": "u2-squid",
-   "pic": "squid",
-   "color": "#ff78c4",
-   "name": "Squid",
-   "say": "A squid. It swims by shooting out a jet of water."
-  }
- ],
- "quests": [],
- "topic": {
-  "id": "t-storm",
-  "name": "Storms at sea",
-  "pic": "storm",
-  "intro": "This week we go back under the sea, for storms.",
-  "ideas": [
-   {
-    "id": "wind",
-    "show": "Wind makes waves",
-    "pic": "wave",
-    "say": "Wind makes waves. Stronger wind makes bigger waves.",
-    "ask": "What makes waves?"
-   },
-   {
-    "id": "flash",
-    "show": "Lightning, then thunder",
-    "pic": "storm",
-    "say": "You see lightning first. Then you hear thunder, because light is faster than sound.",
-    "ask": "Which comes first, lightning or thunder?"
-   },
-   {
-    "id": "salt",
-    "show": "Rain is not salty",
-    "pic": "rain",
-    "say": "Rain is fresh water. The sea is salty.",
-    "ask": "How is the sea different from rain?"
-   },
-   {
-    "id": "calm",
-    "show": "Calm down deep",
-    "pic": "turtle",
-    "say": "In a storm, the top of the sea is wild. Far below, it is much calmer.",
-    "ask": "Where is the sea calmer in a storm?"
-   },
-   {
-    "id": "safe",
-    "show": "Go inside",
-    "pic": "bell",
-    "say": "In a storm, the safe place is inside.",
-    "ask": "Where should you go in a storm?"
-   }
-  ],
-  "sheets": {
-   "tell": "What do you do in a storm?",
-   "pictures": [
-    {
-     "pic": "boat",
-     "word": "boat"
-    },
-    {
-     "pic": "bell",
-     "word": "bell"
-    },
-    {
-     "pic": "crab",
-     "word": "crab"
-    },
-    {
-     "pic": "rain",
-     "word": "rain"
-    }
-   ]
-  }
- }
 }

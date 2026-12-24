@@ -1,0 +1,16 @@
+{
+  "id": "nature-2",
+  "world": "nature",
+  "title": "Tiny world",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 6 new Explore facts.",
+  "explore": [
+    {"id": "n2-six", "pic": "bee", "show": "Six legs", "say": "Every insect has six legs.", "ask": "How many legs does an insect have?", "opts": [["", "Six"], ["", "Eight"], ["", "Four"], ["", "Ten"]]},
+    {"id": "n2-moth", "pic": "moon", "show": "Moths love the night", "say": "Most butterflies fly in the day. Most moths fly at night.", "ask": "Which one flies mostly at night?", "opts": [["", "Moth"], ["butterfly", "Butterfly"], ["bee", "Bee"], ["eagle", "Eagle"]]},
+    {"id": "n2-lady", "pic": "leaf", "show": "Helpful ladybirds", "say": "Ladybirds help gardens. They eat the tiny bugs that hurt plants.", "ask": "What do ladybirds eat?", "opts": [["", "Tiny bugs"], ["", "Flowers"], ["", "Bread"], ["", "Fish"]]},
+    {"id": "n2-worm", "pic": "sprout", "show": "Worms make soil", "say": "Worms make tunnels in the soil, so air and water can get in.", "ask": "What do worms make in the soil?", "opts": [["", "Tunnels"], ["", "Honey"], ["", "Webs"], ["", "Nests"]]},
+    {"id": "n2-web", "pic": "create", "show": "Strong as steel", "say": "For its weight, spider silk is stronger than steel.", "ask": "What is a spider web made of?", "opts": [["", "Silk"], ["", "Cotton"], ["", "Steel"], ["", "Paper"]]},
+    {"id": "n2-hive", "pic": "bee", "show": "One big family", "say": "Thousands of bees can live in one hive. Nearly all of them are sisters.", "ask": "Who lives in a hive?", "opts": [["bee", "Bees"], ["butterfly", "Butterflies"], ["frog", "Frogs"], ["snake", "Snakes"]]}
+  ],
+  "topic": {"id": "t-tiny", "name": "The tiny world", "pic": "bee", "intro": "This week we go back to nature, to look at tiny things.", "ideas": [{"id": "bugs", "show": "Bugs are everywhere", "pic": "butterfly", "say": "There are more insects on Earth than any other kind of animal.", "ask": "What kind of animal is there the most of?"}, {"id": "change", "show": "Growing by changing", "pic": "butterfly", "say": "A caterpillar rests in a case. It comes out as a butterfly.", "ask": "How does a caterpillar become a butterfly?"}, {"id": "team", "show": "Ants work together", "pic": "more", "say": "Ants work as a team. Together they can move very big things.", "ask": "How do ants move big things?"}, {"id": "honey", "show": "Making honey", "pic": "bee", "say": "Bees sip nectar from flowers. Back in the hive, they turn it into honey.", "ask": "What do bees make honey from?"}, {"id": "look", "show": "Look closely", "pic": "eye", "say": "If you sit still and look closely, you can find a whole tiny world.", "ask": "What can you find if you sit still in a garden?"}], "sheets": {"tell": "What tiny thing would you like to find?", "pictures": [{"pic": "bee", "word": "bee"}, {"pic": "butterfly", "word": "butterfly"}, {"pic": "leaf", "word": "leaf"}, {"pic": "mushroom", "word": "mushroom"}]}}
+}
