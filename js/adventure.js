@@ -148,7 +148,7 @@ const NAMES = [['Nova', 'Zara', 'Indigo', 'Skye'], ['Coral', 'Maya', 'Echo', 'Lu
 export function maker(done) {
   const me = ++live, made = Girls.girls().map(x => ({ ...x })); let i = 0, who = 0, all = false; made.forEach((x, k) => { x.name = x.name || NAMES[k][0]; }); Girls.tryOn(made);
   const sc = reefScene({ calm: true, fish: false }), base = sc.draw; sc.down = (x, y) => { spark(x, y, 7); Girls.react(any(['wave', 'cheer']), 1.8); FX.play('glow'); };
-  sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const y = H * (W > H ? .60 : .55), hh = y * .98; if (all || !step()) Girls.pair(g, W / 2, y, hh, { t }); else Girls.girl(g, who, W / 2, y + hh * .42, hh * 1.42, { t }); };
+  sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const y = H * (W > H ? .60 : .55), hh = y * .98; if (all || !step()) Girls.pair(g, W / 2, y, hh, { t }); else Girls.girl(g, who, W / 2, y + hh * .98, hh * 2, { t }); };
   Stage.setScene(sc);
   const dot = c => () => h('span', { class: 'swatch', style: { background: c } }), her = k => made[k], opts = (list, el) => list.map(o => ({ v: o.id || o.c, label: o.name, el: el(o) }));
   const face = o => () => pic('girl', 120, () => ({ only: who, wear: { ...her(who), style: o.id, hair: (o.id === 'scarf') === (her(who).style === 'scarf') ? her(who).hair : o.id === 'scarf' ? Girls.SCARVES[0].c : Girls.HAIRS[1].c } }));

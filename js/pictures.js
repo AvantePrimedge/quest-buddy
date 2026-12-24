@@ -2,6 +2,7 @@
 // m: has a colour mask. c: its usual colour. k: how bright its plain grey is.
 export const pictures = {
   angler: {"m": 1, "k": 0.52, "c": "#6f7fd6"},
+  astronaut: {},
   bell: {},
   boat: {"m": 1, "k": 0.58, "c": "#d8483c"},
   bottle: {"m": 1, "k": 0.64, "c": "#5fc9a8"},
@@ -54,7 +55,7 @@ export const pictures = {
 };
 export const backgrounds = {
   underwater: {"stages": 3, "sky": ["#58d8e8", "#1684a8", "#0a5470", "#8aa79a"], "tall": 1},
-  space: {"stages": 3, "sky": ["#0a0820", "#120a38", "#3a3546", "#6f6872"]},
+  space: {"stages": 3, "sky": ["#0a0820", "#120a38", "#3a3546", "#6f6872"], "tall": 1},
 };
 // who-hair-outfit-pose
-export const sprites = `o-bob-day-idle o-bob-dive-blink o-bob-dive-idle o-bob-space-idle o-curls-dive-blink o-curls-dive-idle o-curls-space-idle o-long-day-idle o-long-dive-blink o-long-dive-idle o-long-dive-wave1 o-long-space-idle o-pony-day-idle o-pony-dive-blink o-pony-dive-idle o-pony-dive-wave1 o-pony-space-idle o-scarf-dive-blink o-scarf-dive-idle o-scarf-space-idle y-bob-day-idle y-bob-dive-blink y-bob-dive-idle y-bob-space-idle y-curls-dive-blink y-curls-dive-idle y-curls-space-idle y-long-day-idle y-long-dive-blink y-long-dive-idle y-long-dive-wave1 y-long-space-idle y-pony-day-idle y-pony-dive-blink y-pony-dive-idle y-pony-dive-wave1 y-pony-space-idle y-scarf-dive-blink y-scarf-dive-idle y-scarf-space-idle`.split(' ');
+export const sprites = `o-bob-day-blink o-bob-day-idle o-bob-dive-blink o-bob-dive-idle o-bob-space-blink o-bob-space-idle o-curls-day-blink o-curls-day-idle o-curls-dive-blink o-curls-dive-idle o-curls-space-blink o-curls-space-idle o-long-day-blink o-long-day-idle o-long-dive-blink o-long-dive-idle o-long-dive-wave1 o-long-space-blink o-long-space-idle o-pony-day-blink o-pony-day-idle o-pony-dive-blink o-pony-dive-idle o-pony-dive-wave1 o-pony-space-blink o-pony-space-idle o-scarf-day-idle o-scarf-dive-blink o-scarf-dive-idle o-scarf-space-blink o-scarf-space-idle y-bob-day-blink y-bob-day-idle y-bob-dive-blink y-bob-dive-idle y-bob-space-blink y-bob-space-idle y-curls-day-blink y-curls-day-idle y-curls-dive-blink y-curls-dive-idle y-curls-space-blink y-curls-space-idle y-long-day-blink y-long-day-idle y-long-dive-blink y-long-dive-idle y-long-dive-wave1 y-long-space-blink y-long-space-idle y-pony-day-blink y-pony-day-idle y-pony-dive-blink y-pony-dive-idle y-pony-dive-wave1 y-pony-space-blink y-pony-space-idle y-scarf-day-idle y-scarf-dive-blink y-scarf-dive-idle y-scarf-space-blink y-scarf-space-idle`.split(' ');

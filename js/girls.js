@@ -66,13 +66,13 @@ export function pairIn(world, g, x, y, h, o = {}) { const outfit = outfitIn(worl
 let soft = null;
 export function portrait(g, x, y, s, { t = 0, outfit = 'day', only = null, px = s, ...o } = {}) {
   const D = Math.min(2, window.devicePixelRatio || 1) * px / s, n = Math.round(s * D); if (!soft) soft = document.createElement('canvas'); if (soft.width !== n) soft.width = soft.height = n; const q = soft.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, n, n); q.setTransform(D, 0, 0, D, 0, 0);
-  const suit = outfit !== 'day', H = s * (only === null ? (suit ? 1.75 : 1.95) : 2.3), feet = (suit ? s * .0 : -s * .06) + H * .967; if (only === null) { girl(q, 1, s * .5 + H * .155, feet + H * .03, H * .93, { t, outfit, float: false, ...o }); girl(q, 0, s * .5 - H * .15, feet, H, { t, outfit, float: false, ...o }); } else girl(q, only, s / 2, feet, H, { t, outfit, ...o });
+  const suit = outfit !== 'day', H = s * (only === null ? (suit ? 1.75 : 1.95) : 4.5), feet = only === null ? (suit ? 0 : -s * .06) + H * .967 : s * .42 + H * .752; if (only === null) { girl(q, 1, s * .5 + H * .155, feet + H * .03, H * .93, { t, outfit, float: false, ...o }); girl(q, 0, s * .5 - H * .15, feet, H, { t, outfit, float: false, ...o }); } else girl(q, only, s / 2, feet, H, { t, outfit, ...o });
   q.globalCompositeOperation = 'destination-in'; const f = q.createLinearGradient(0, s * .74, 0, s); f.addColorStop(0, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = f; q.fillRect(0, 0, s, s); q.globalCompositeOperation = 'source-over'; g.drawImage(soft, 0, 0, n, n, x - s / 2, y - s / 2, s, s);
 }
 
 // ---------- pictures for the games ----------
 // Living things move: slices of the picture slide past each other. [axis, how much, how fast, waves, which end moves most]
-const SWAY = { fish: ['x', 5, 5, 2.2, -1], whale: ['y', 5, 1.6, 1.6, -1], angler: ['x', 2.5, 3, 2, -1], squid: ['y', 4, 2.4, 2, 1], octopus: ['row', 5, 1.8, 2.4, 1], jelly: ['row', 6, 1.5, 2.4, 1], seahorse: ['row', 3, 1.6, 1.6, 1], manta: ['y', 5, 1.7, 1.1, -1], comet: ['y', 3, 4, 2, -1], flag: ['y', 3, 3.2, 1.8, 1] };
+const SWAY = { fish: ['x', 5, 5, 2.2, -1], whale: ['y', 5, 1.6, 1.6, -1], angler: ['x', 2.5, 3, 2, -1], squid: ['y', 4, 2.4, 2, 1], octopus: ['row', 5, 1.8, 2.4, 1], jelly: ['row', 6, 1.5, 2.4, 1], seahorse: ['row', 3, 1.6, 1.6, 1], manta: ['y', 5, 1.7, 1.1, -1], flag: ['y', 3, 3.2, 1.8, 1] };
 export const has = k => k in pictures;
 export function picture(g, kind, o = {}) { // drawn in the -100..100 box used by art.js. False until the file arrives.
   const p = pictures[kind], c = o.color || p.c, img = p.m ? get('art/pics/' + kind, c, () => ({ top: c, kTop: p.k || .66 })) : file('art/pics/' + kind + '.webp'); if (!img) return false;
