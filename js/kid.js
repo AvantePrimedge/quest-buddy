@@ -9,18 +9,17 @@ import * as T from './topics.js';
 import * as E from './everyday.js';
 import * as Today from './today.js';
 import * as L from './plan.js';
-import { questScene, buddyPic, soundIcon } from './adventure.js';
+import { questScene, girlsPic, soundIcon } from './adventure.js';
 import * as Stage from './stage.js';
 import { pic } from './stage.js';
 import { h, mount, toast } from './ui.js';
 import { ENERGY, HELP, TOUCHPOINTS, WORLD_ITEMS } from './content.js';
 
-const buddy = () => S.get().settings.buddy;
 const nick = () => S.get().settings.nickname;
 
 function say(text) { return V.speak(text); }
 
-function buddyFace(size = 'lg') { return h('div', { class: 'buddy', 'aria-hidden': 'true' }, buddyPic({ md: 130, lg: 250, xl: 340 }[size])); }
+function girlsFace(size = 'lg') { return h('div', { class: 'girls', 'aria-hidden': 'true' }, girlsPic({ md: 130, lg: 250, xl: 340 }[size])); }
 const icon = (k, px = 200) => pic(k || 'more', px);
 
 function againBtn(text) {
@@ -44,7 +43,7 @@ export function splash(next) {
   if (unlocked) return next();
   A.backdrop();
   mount(h('main', { class: 'kid splash over', onclick: () => { if (unlocked) return; unlocked = true; V.unlock(); next(true); } },
-    buddyFace('xl'), h('div', { class: 'big-word' }, 'Tap to start')));
+    girlsFace('xl'), h('div', { class: 'big-word' }, 'Tap to start')));
 }
 
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -68,7 +67,7 @@ export function home() {
   if (!S.get().settings.pinHash) return welcome();
   splash(first => {
     const d = S.day();
-    if (!buddy().kind) return A.maker(() => home());
+    if (!S.get().settings.girls) return A.maker(() => home());
     // The day opens with the day, date and weather. Each sitting then opens with the week's topic, and her energy if she hasn't said it yet.
     A.latePearl(() => { if (!d.today) return Today.start(() => home()); const sit = P.sitting(); if (sit === 'pm' && P.justFinished()) return A.map(first); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (E.due(sit)) return E.start(sit, () => home()); if (!d.energy) return checkin(first); A.map(first); }); // an everyday topic added after the sitting began
   });
@@ -77,8 +76,8 @@ export function home() {
 export function checkin(first) {
   const text = `Hi${nick() ? ' ' + nick() : ''}! How is your energy today?`;
   mount(frame({
-    top: buddy().name, speakText: text,
-    body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'My energy?')],
+    top: '', speakText: text,
+    body: [girlsFace('lg'), h('div', { class: 'big-word' }, 'My energy?')],
     actions: h('div', { class: 'energy-row' }, ENERGY.map(e =>
       h('button', { class: `energy e-${e.id}`, onclick: () => pickEnergy(e) },
         pic({ good: 'full', ok: 'half', low: 'low' }[e.id], 130), h('span', {}, e.label)))),
@@ -101,7 +100,7 @@ export function holdHandlers(fn) {
   return { onpointerdown: start, onpointerup: end, onpointerleave: end, onpointercancel: end };
 }
 
-// ---------- chores (same family roster, delivered by buddy) ----------
+// ---------- chores (same family roster, read out by the voice) ----------
 export function chores() {
   const s = S.get();
   const mine = s.chores.filter(c => c.kidId === 'her');
@@ -139,7 +138,8 @@ export function runQuest(q, { minutes, before, after, extra }) {
   const was = S.day().q; run.adventure = !extra; run.extra = extra;
   if (!extra && was && was.id === q.id && !was.done) {
     const at = run.screens.findIndex(x => x.step && q.steps.indexOf(x.step) >= was.step); run.i = at < 0 ? run.screens.length - 1 : at;
-    if (was.r) run.results.set(q.id, { quest: q, ...was.r, outcome: null }); run.logId = was.logId; if (run.i > 1) run.screens.splice(run.i, 0, { type: 'resume', quest: q });
+    if (was.r) run.results.set(q.id, { quest: q, ...was.r, outcome: null }); run.logId = was.logId; const wait = run.screens.find(x => x.type === 'step' && x.step.wait); // Mum comes back before a private quest carries on
+    if (run.i > 1) run.screens.splice(run.i, 0, { type: 'resume', quest: q }, ...(wait ? [wait] : []));
   }
   show();
 }
@@ -156,7 +156,7 @@ export function play(tp) {
   run = { tp, screens, i: 0, meta, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), askedToStart: null };
   if (!screens.length || (tp !== 'evening' && !meta.quests.length && !meta.recall && !screens.some(x => x.type === 'chore'))) {
     const text = 'No quests are ready yet. Ask a grown-up to set them up.';
-    mount(frame({ top: TOUCHPOINTS.find(t => t.id === tp).name, onHome: () => home(), speakText: text, body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Not ready yet')] }));
+    mount(frame({ top: TOUCHPOINTS.find(t => t.id === tp).name, onHome: () => home(), speakText: text, body: [girlsFace('lg'), h('div', { class: 'big-word' }, 'Not ready yet')] }));
     return say(text);
   }
   show();
@@ -191,7 +191,7 @@ function stopAsk() {
   const text = 'Stop for now? That\'s okay.';
   mount(frame({
     top: 'Stop?', speakText: text,
-    body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Stop for now?')],
+    body: [girlsFace('lg'), h('div', { class: 'big-word' }, 'Stop for now?')],
     actions: [h('button', { class: 'btn-big', onclick: () => show() }, 'Keep going'),
       h('button', { class: 'btn-big secondary', onclick: () => finish(true) }, 'Stop')],
   }));
@@ -203,10 +203,10 @@ const progress = () => h('div', { class: 'dots' }, run.screens.map((_, j) => h('
 const SCREENS = {
   intro(sc) {
     const q = sc.quest;
-    const text = q.intro || q.title;
+    const text = q.intro || (q.cover || q.title);
     mount(frame({
-      top: q.title, onHome: stopAsk, speakText: text,
-      body: [progress(), h('div', { class: 'pair' }, buddyFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, q.title),
+      top: (q.cover || q.title), onHome: stopAsk, speakText: text,
+      body: [progress(), h('div', { class: 'pair' }, girlsFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, (q.cover || q.title)),
         sc.stretch ? h('div', { class: 'badge-stretch' }, 'Stretch: trying wins') : null,
         q.safety === 'adult-kitchen' ? h('div', { class: 'badge-safety' }, 'Grown-up with me') : null],
       actions: h('button', { class: 'btn-big', onclick: () => { result(q).stretch = sc.stretch; next(); } }, "Let's go"),
@@ -221,20 +221,21 @@ const SCREENS = {
     const quit = f => () => { clearTimeout(timer); f(); };
     const scene = st.scene ? questScene(sc) : null;
     const help = () => { clearTimeout(timer); r.hints++; if (scene) scene.demo = 3; say(st.hint || st.say); };
-    // If she goes quiet, the buddy offers a hand before she gives up.
+    // If she goes quiet, the voice offers a hand before she gives up.
     const wait = () => { timer = setTimeout(() => { if (!body.isConnected || helped) return; helped = true; help(); }, 45000); };
     const body = h('div', { class: 'big-word' }, st.show);
     mount(frame({
       over: !!scene, top: '', onHome: quit(stopAsk), speakText: st.say,
       body: [progress(), scene ? h('div', { class: 'spacer' }) : icon(st.icon, 240), body],
       actions: [st.hint ? h('button', { class: 'btn-big secondary', onclick: help }, 'Help me') : null,
-        h('button', { class: 'btn-big', onclick: quit(() => { r.steps++; FX.play('win'); say(pick(['Nice work.', 'Done.', 'You did that.', 'Good one.'])).then(() => { if (body.isConnected) next(); }); }) }, 'I did it ✓'),
-        h('button', { class: 'btn-small', onclick: quit(() => { r.skipped++; next(); }) }, 'Skip')],
+        h('button', { class: 'btn-big', onclick: quit(() => { r.steps++; if (st.wait) run.start = run.lastBreak = Date.now(); FX.play('win'); say(pick(['Nice work.', 'Done.', 'You did that.', 'Good one.'])).then(() => { if (body.isConnected) next(); }); }) }, st.wait ? 'Mum is here ✓' : 'I did it ✓'),
+        // A step that waits for Mum can't be skipped. The X still stops the quest.
+        st.wait ? null : h('button', { class: 'btn-small', onclick: quit(() => { r.skipped++; next(); }) }, 'Skip')],
     }));
     say(st.say); wait();
   },
 
-  // Her idea first: she works out the next step before the buddy says it.
+  // Her idea first: she works out the next step before the voice says it.
   whatNext(sc) {
     const r = result(sc.quest), text = 'What comes next?'; let clean = true, over = false, timer = 0;
     const go = () => { clearTimeout(timer); r.nextAsked = (r.nextAsked || 0) + 1; if (clean) r.nextOwn = (r.nextOwn || 0) + 1; Lv.scored('quest', clean); next(); };
@@ -246,13 +247,13 @@ const SCREENS = {
 
   resume(sc) {
     const text = "Let's carry on where you stopped.";
-    mount(frame({ top: sc.quest.title, onHome: stopAsk, speakText: text, body: [progress(), h('div', { class: 'pair' }, buddyFace('lg'), icon(sc.quest.icon, 230)), h('div', { class: 'big-word' }, 'Carry on')], actions: h('button', { class: 'btn-big', onclick: next }, "Let's go") }));
+    mount(frame({ top: sc.quest.cover || sc.quest.title, onHome: stopAsk, speakText: text, body: [progress(), h('div', { class: 'pair' }, girlsFace('lg'), icon(sc.quest.icon, 230)), h('div', { class: 'big-word' }, 'Carry on')], actions: h('button', { class: 'btn-big', onclick: next }, "Let's go") }));
     say(text);
   },
 
   timeCheck() {
     const text = 'You have worked hard. Keep going, or finish here?';
-    mount(frame({ top: '', speakText: text, body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Keep going?')],
+    mount(frame({ top: '', speakText: text, body: [girlsFace('lg'), h('div', { class: 'big-word' }, 'Keep going?')],
       actions: [h('button', { class: 'btn-big', onclick: next }, 'Keep going'), h('button', { class: 'btn-big secondary', onclick: () => finish(true) }, 'Finish')] }));
     say(text);
   },
@@ -273,7 +274,7 @@ const SCREENS = {
     if (sc.stretch) {
       const text = 'Stretch quest. Did you do it, or did you try? Trying is the win.';
       mount(frame({ top: q.title, speakText: text,
-        body: [buddyFace('lg', true), h('div', { class: 'big-word' }, 'You tried it')],
+        body: [girlsFace('lg', true), h('div', { class: 'big-word' }, 'You tried it')],
         actions: [h('button', { class: 'btn-big', onclick: () => { r.outcome = 'done'; celebrate(q, true); } }, 'I did it'),
           h('button', { class: 'btn-big', onclick: () => { r.outcome = 'tried'; celebrate(q, true); } }, 'I tried')] }));
       return say(text);
@@ -285,7 +286,7 @@ const SCREENS = {
   stretchOffer(sc) {
     const text = 'Want to try a stretch quest? ' + sc.quest.title + '. Trying is the win.';
     mount(frame({ top: 'Stretch?', onHome: stopAsk, speakText: text,
-      body: [buddyFace('lg'), icon(sc.quest.icon), h('div', { class: 'big-word' }, 'Try a stretch?')],
+      body: [girlsFace('lg'), icon(sc.quest.icon), h('div', { class: 'big-word' }, 'Try a stretch?')],
       actions: [h('button', { class: 'btn-big', onclick: () => { run.screens.splice(run.i + 1, 0, ...sc.then); next(); } }, 'Yes'),
         h('button', { class: 'btn-big secondary', onclick: () => { run.meta.quests = run.meta.quests.filter(x => x !== sc.quest); next(); } }, 'Not today')] }));
     say(text);
@@ -304,7 +305,7 @@ const SCREENS = {
     const text = 'Break time. Have a rest, or listen to your story for a bit.';
     S.addLog({ kind: 'break', touchpoint: run.tp });
     mount(frame({ top: 'Break', speakText: text,
-      body: [buddyFace('lg'), h('div', { class: 'big-word' }, 'Break time')],
+      body: [girlsFace('lg'), h('div', { class: 'big-word' }, 'Break time')],
       actions: [h('button', { class: 'btn-big', onclick: () => { openAudible(); } }, 'Listen'),
         h('button', { class: 'btn-big', onclick: () => { run.lastBreak = Date.now(); next(); } }, 'Back to quest')] }));
     say(text);
@@ -314,12 +315,12 @@ const SCREENS = {
     const s = S.get();
     const doneToday = s.log.filter(e => e.date === S.today() && e.kind === 'quest' && (e.outcome === 'done' || e.outcome === 'tried'));
     const choresToday = Object.keys(s.choreTicks[S.today()] || {}).filter(id => (s.chores.find(c => c.id === id) || {}).kidId === 'her').length;
-    const wins = [...new Set(doneToday.map(e => e.title))];
+    const wins = [...new Set(doneToday.map(e => e.cover || e.title))];
     const text = wins.length || choresToday
       ? `Good day. Here is what you did. ${wins.map(w => w + '.').join(' ')} ${choresToday ? `And ${choresToday} chore${choresToday > 1 ? 's' : ''}.` : ''} I'm proud of you.`
       : 'Every day counts, even quiet ones. I\'m proud of you.';
     mount(frame({ top: 'My day', onHome: stopAsk, speakText: text,
-      body: [buddyFace('lg', true), h('div', { class: 'wins' }, wins.length ? wins.map(w => h('div', { class: 'win' }, '✓ ' + w)) : null),
+      body: [girlsFace('lg', true), h('div', { class: 'wins' }, wins.length ? wins.map(w => h('div', { class: 'win' }, '✓ ' + w)) : null),
         choresToday ? h('div', { class: 'win' }, `✓ ${choresToday} chore${choresToday > 1 ? 's' : ''}`) : null],
       actions: h('button', { class: 'btn-big', onclick: next }, 'Story time') }));
     say(text);
@@ -340,7 +341,7 @@ const SCREENS = {
     const b = S.get().book;
     const text = b.title ? `Story time. Tonight it's ${b.title}${b.chapter ? ', ' + b.chapter : ''}. Tap Listen, then come back and tap I listened.` : 'Story time. Tap Listen, then come back and tap I listened.';
     mount(frame({ top: 'Story', onHome: stopAsk, speakText: text,
-      body: [buddyFace('lg'), h('div', { class: 'big-word' }, b.title || 'Story time'), b.chapter ? h('div', { class: 'mid-word' }, b.chapter) : null,
+      body: [girlsFace('lg'), h('div', { class: 'big-word' }, b.title || 'Story time'), b.chapter ? h('div', { class: 'mid-word' }, b.chapter) : null,
         h('div', { class: 'muted small' }, 'Grown-up: set the Audible sleep timer')],
       actions: [h('button', { class: 'btn-big', onclick: openAudible }, 'Listen'),
         h('button', { class: 'btn-big', onclick: () => {
@@ -439,7 +440,7 @@ function celebrate(q, star) {
   const text = star ? 'That took guts.' : pick(['Quest complete.', 'You did it yourself.']);
   FX.play('open');
   mount(frame({ top: '', speakText: text,
-    body: [h('div', { class: 'pair celebrate' }, buddyFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, star ? 'You tried' : 'Quest done')],
+    body: [h('div', { class: 'pair celebrate' }, girlsFace('lg'), icon(q.icon, 230)), h('div', { class: 'big-word' }, star ? 'You tried' : 'Quest done')],
     actions: h('button', { class: 'btn-big', onclick: next }, 'Next') }));
   say(text);
 }
@@ -462,7 +463,7 @@ function closeSession() {
   if (run.extra) { const { after } = run; run = null; return after(); }
   S.update(() => { const d = S.day(); d.sessions[run.tp] = new Date().toISOString(); });
   const text = run.tp === 'evening' ? 'Goodnight.' : 'All done. See you soon.';
-  mount(frame({ top: buddy().name, speakText: text, body: [buddyFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight' : 'All done')],
+  mount(frame({ top: '', speakText: text, body: [girlsFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight' : 'All done')],
     actions: h('button', { class: 'btn-big', onclick: () => home() }, 'Home') }));
   say(text);
   if (run.after) run.after();
@@ -486,9 +487,9 @@ function adultLog() {
   };
   for (const r of run.results.values()) {
     rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, r.quest.title, h('span', { class: 'muted small' }, ` · ${r.outcome}${r.stretch ? ' (stretch)' : ''}`)),
-      h('div', { class: 'muted small' }, 'How much help did she need?'), chips(HELP, 'help', r.quest.id)));
+      h('div', { class: 'muted small' }, 'How much help from a person?'), chips(HELP, 'help', r.quest.id)));
   }
-  const said = L.unrated().filter(e => e.date === S.today()), topicRate = {}; // what she told her buddy about the topic
+  const said = L.unrated().filter(e => e.date === S.today()), topicRate = {}; // what she said about the topic
   said.forEach(e => { const c = h('div', { class: 'chips' }); [['yes', 'Remembered'], ['hint', 'With a hint'], ['no', 'Not yet']].forEach(([v, l]) => c.append(h('button', { class: 'chip', onclick: ev => { topicRate[e.id] = v; c.querySelectorAll('.chip').forEach(b => b.classList.toggle('sel', b === ev.currentTarget)); } }, l))); rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, 'Topic: ', e.question), e.answers[0].text ? h('div', { class: 'said' }, '“' + e.answers[0].text + '”') : h('div', { class: 'muted small' }, 'Voice saved'), c)); });
   answers.topic = topicRate;
   run.recall.forEach((rc, i) => rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, '📖 Recall: ', rc.question),
@@ -512,7 +513,7 @@ function saveLog(a) {
   if (missing && !a.skippedLog) { toast(`Tap a help level for ${missing} more row${missing > 1 ? 's' : ''}, or tap Skip.`); return; }
   for (const [id, v] of Object.entries(a.topic || {})) L.rate(S.get().log.find(e => e.id === id), v);
   for (const r of run.results.values()) {
-    const q = r.quest, entry = { kind: 'quest', questId: q.id, title: q.title, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
+    const q = r.quest, entry = { kind: 'quest', questId: q.id, title: q.title, cover: q.cover, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
       deliveredBy: a.by, help: a.help[q.id] || null, outcome: r.outcome, stretch: r.stretch, askedToStart: a.asked,
       answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, nextAsked: r.nextAsked || 0, nextOwn: r.nextOwn || 0, level: Lv.set('quest').l, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note };
     const old = run.logId && S.get().log.find(e => e.id === run.logId); // finishing a quest she stopped earlier today updates that entry

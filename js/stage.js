@@ -6,7 +6,7 @@ const cv = document.createElement('canvas'); cv.id = 'stage'; cv.setAttribute('a
 document.body.prepend(cv);
 const g = cv.getContext('2d');
 let W = 0, H = 0, D = 1, scene = null, on = false, t0 = performance.now(), last = 0;
-export const look = { x: 0, y: 0 }; // where the buddy is looking
+export const look = { x: 0, y: 0 }; // where her finger is
 export const size = () => ({ w: W, h: H });
 export const now = () => (performance.now() - t0) / 1000;
 

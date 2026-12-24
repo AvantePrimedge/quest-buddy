@@ -29,11 +29,6 @@ button { cursor: pointer; touch-action: manipulation; }
 .kid-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; align-items: center; padding-top: 10px; }
 .big-word { font-size: clamp(2.4rem, 6.5vw, 4.2rem); font-weight: 900; line-height: 1.1; letter-spacing: .01em; }
 .mid-word { font-size: clamp(1.5rem, 3.6vw, 2.2rem); font-weight: 700; }
-.buddy { display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c8, var(--accent)); color: #000; border: 6px solid #fff; box-shadow: 0 0 0 6px var(--accent); }
-.buddy.xl { width: 260px; height: 260px; font-size: 150px; }
-.buddy.lg { width: 180px; height: 180px; font-size: 104px; }
-.buddy.md { width: 130px; height: 130px; font-size: 74px; }
-.buddy.talking { animation: bob 1.2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-8px) scale(1.03); } }
 .splash { align-items: center; justify-content: center; gap: 30px; cursor: pointer; }
 .btn-big { min-height: 110px; min-width: 260px; padding: 18px 36px; border-radius: var(--r); border: 0; background: var(--accent); color: var(--accent-ink); font-size: 2.1rem; font-weight: 900; box-shadow: 0 6px 0 #b8901a; }
@@ -45,7 +40,6 @@ button { cursor: pointer; touch-action: manipulation; }
 .energy .face { font-size: 110px; line-height: 1; }
 .e-good { background: #1d6b45; } .e-ok { background: #2b4fa0; } .e-low { background: #5b3a8f; }
 .energy:active { border-color: #fff; }
-.home-buddy { display: flex; justify-content: center; padding: 8px 0 18px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; flex: 1; align-content: start; }
 .tile { position: relative; min-height: 180px; border-radius: 28px; border: 4px solid var(--line); background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 .tile-icon { font-size: 80px; line-height: 1; }
@@ -155,7 +149,6 @@ button { cursor: pointer; touch-action: manipulation; }
 .pic { display: block; pointer-events: none; }
 .home-btn { border: 2.5px solid rgba(190, 240, 255, .85); background: rgba(2, 12, 24, .78); font-weight: 600; font-size: 1.8rem; }
 .again { border: 0; } .ico-sound { display: grid; }
-.buddy { background: none; border: 0; box-shadow: none; }
 .btn-big { border: 0; border-radius: 20px; min-height: 100px; font-weight: 700; font-size: 2rem; box-shadow: 0 0 34px rgba(110, 230, 255, .35); } .btn-big:active { transform: scale(.97); box-shadow: 0 0 60px rgba(110, 230, 255, .6); }
 .btn-big.secondary { background: rgba(2, 14, 28, .86); color: #fff; border: 2.5px solid rgba(140, 225, 255, .8); box-shadow: none; }
 .btn-small { background: rgba(2, 14, 28, .86); color: #fff; border: 2.5px solid rgba(140, 225, 255, .65); border-radius: 20px; font-weight: 600; }
@@ -249,3 +242,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .parts { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 110px; display: flex; gap: 6px; padding: 5px 8px; border-radius: 20px; background: rgba(2, 14, 28, .84); } .parts span { display: grid; border-radius: 16px; padding: 2px; border: 3px solid transparent; transition: opacity .3s; } .parts .off { opacity: 0; } .parts .on { border-color: #3ff0b0; background: rgba(6, 78, 62, .92); }
 .pick.plain { min-height: 120px; font-size: 1.9rem; padding: 12px 26px; }
 .pick.said { border-color: #fff; box-shadow: 0 0 40px rgba(127, 240, 255, .75); }
+
+/* The two girls */
+.girls { display: grid; place-items: center; }
+.maker .picks { gap: 14px; } .maker .pick { min-width: 132px; min-height: 132px; } .maker .pick.word { min-height: 92px; } .maker .swatch { width: 84px; height: 84px; }

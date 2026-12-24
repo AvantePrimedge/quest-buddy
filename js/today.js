@@ -82,7 +82,7 @@ export async function start(next) {
   S.update(() => { S.day().today = { ...out, kind, at: new Date().toISOString() }; }); S.addLog({ kind: 'today', title: 'Day, date and weather', touchpoint: new Date().getHours() < 12 ? 'morning' : 'afternoon', ...out, outcome: 'done', note: `Help shown by the app: day ${out.dayHelp}, date ${out.dateHelp}, weather ${out.weatherHelp}. She chose: ${out.need.join(', ') || 'nothing'}.` });
   next();
 }
-// What will she need? Any choice is fine. The buddy adds one tip that fits the weather.
+// What will she need? Any choice is fine. The voice adds one tip that fits the weather.
 const NEED = [['hat', 'Hat'], ['drink', 'Water'], ['umbrella', 'Umbrella'], ['shirt', 'Jumper']];
 const tip = (k, feel) => (k === 'stormy' ? 'Storms today. Stay inside when you hear thunder.' : k === 'rainy' ? 'Rain today. Take an umbrella.' : feel === 'cold' || k === 'snowy' ? "It's cold. Wear something warm." : k === 'sunny' || feel === 'hot' ? 'Take a hat and some water.' : 'Take some water with you.');
 function need(kind, feel) {

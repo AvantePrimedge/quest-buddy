@@ -1,4 +1,4 @@
-// Her world: buddy maker, world map, living reef, games, calm break, quest scenes and the surprise.
+// Her world: making the two girls, world map, living reef, games, calm break, quest scenes and the surprise.
 // Session: play -> break -> quest -> surprise. Nothing is ever marked wrong and nothing is ever lost.
 import * as S from './store.js';
 import * as V from './voice.js';
@@ -7,20 +7,22 @@ import * as P from './planner.js';
 import * as K from './packs.js';
 import * as Lv from './levels.js';
 import * as Stage from './stage.js';
-import { draw, globe, ocean, cosmos, land, rays, COLOURS } from './art.js';
+import { draw, globe, land, rays, COLOURS } from './art.js';
 import { LAND, motesOf } from './art-worlds.js';
 import { h, mount } from './ui.js';
 import * as Kid from './kid.js';
 import * as Topics from './topics.js';
+import * as Girls from './girls.js';
 import { topicFor, addDays } from './plan.js';
 
 const { pic } = Stage;
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const buddy = () => S.get().settings.buddy;
 const say = t => V.speak(t);
-export const buddyPic = (px = 150, extra = {}) => pic(buddy().kind || 'manta', px, () => ({ color: buddy().color, talk: V.isSpeaking(), ...extra }));
+// Both girls, head and shoulders, dressed for this week's world.
+export const girlsPic = (px = 150) => pic('girls', px, () => ({ outfit: outfit() }));
+const outfit = () => ({ underwater: 'dive', space: 'space' })[here()] || 'day';
 
 // ---------- screen helpers ----------
 let live = 0; // changes whenever the screen changes, so late timers and speech know to stop
@@ -73,19 +75,24 @@ function drawSparks(g, dt) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; for (const [k, b] of [[3.4, .14], [1.9, .3], [1, .95]]) { g.beginPath(); g.arc(p.x, p.y, p.r * k, 0, TAU); g.fillStyle = `rgba(${p.c},${b * a})`; g.fill(); } }
   g.restore();
 }
+// The picture behind everything. It is painted once per size. Until its file arrives, plain colours stand in.
+function still(id, growth, W, H) {
+  const sc = Girls.scene(id, growth, W, H); if (!sc) return Stage.cached(id + growth, (q, w, hh) => land(q, w, hh, id, growth));
+  if (sc.img) Stage.cached(sc.path, (q, w, hh) => Girls.paintScene(q, w, hh, sc.img)); else Stage.cached('plain' + id, (q, w, hh) => { const f = q.createLinearGradient(0, 0, 0, hh); sc.sky.forEach((c, i) => f.addColorStop(i / (sc.sky.length - 1), c)); q.fillStyle = f; q.fillRect(0, 0, w, hh); });
+}
 let water = null; // light shafts, drifting specks and a far-off school of fish, made once per screen size
 function sea(g, W, H, t, { calm = false, growth = 0 } = {}) {
-  Stage.cached('sea' + growth, (q, w, hh) => ocean(q, w, hh, growth));
+  still('underwater', growth, W, H);
   if (!water || water.W !== W || water.H !== H) water = { W, H, shafts: rays(W, H), snow: Array.from({ length: 70 }, () => [rnd(0, W), rnd(0, H), rnd(.7, 2.4), rnd(3, 12)]), fish: Array.from({ length: 44 }, () => { const a = rnd(0, TAU), r = Math.sqrt(Math.random()); return [Math.cos(a) * r, Math.sin(a) * r, rnd(5, 9), rnd(0, 9)]; }) };
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .8 + .15 * Math.sin(t * .4); g.drawImage(water.shafts, Math.sin(t * .11) * W * .03 - W * .04, 0, W * 1.08, H); g.restore();
-  g.save(); g.globalAlpha = .32; draw(g, 'whale', W * (((t * .011 + .22) % 1.5) - .2), H * (.2 + .02 * Math.sin(t * .3)), H * .3, { t: t * .5, color: '#1f6f8f' }); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5 + .12 * Math.sin(t * .4); g.drawImage(water.shafts, Math.sin(t * .11) * W * .03 - W * .04, 0, W * 1.08, H); g.restore();
+  g.save(); g.globalAlpha = .38; draw(g, 'whale', W * (((t * .011 + .22) % 1.5) - .2), H * (.2 + .02 * Math.sin(t * .3)), H * .3, { t: t * .5, color: '#2a86a0' }); g.restore();
   const cx = W * (1.2 - ((t * .017 + .42) % 1.5)), cy = H * (.27 + .04 * Math.sin(t * .23)); g.fillStyle = 'rgba(170,235,250,.55)'; g.beginPath(); for (const [x, y, s, p] of water.fish) { const fx = cx + x * W * .13 + Math.sin(t * .7 + p) * 7, fy = cy + y * H * .07 + Math.sin(t * .9 + p * 2) * 5; g.moveTo(fx - s, fy); g.quadraticCurveTo(fx, fy - s * .5, fx + s, fy); g.lineTo(fx + s * 1.6, fy - s * .42); g.lineTo(fx + s * 1.6, fy + s * .42); g.lineTo(fx + s, fy); g.quadraticCurveTo(fx, fy + s * .5, fx - s, fy); } g.fill();
   g.fillStyle = 'rgba(200,248,255,.5)'; g.beginPath(); for (const [x, y, r, v] of water.snow) { const px = (x + Math.sin(t * .3 + y) * 14 + W) % W, py = (y + t * v * (calm ? .6 : 1)) % H; g.moveTo(px + r, py); g.arc(px, py, r, 0, TAU); } g.fill();
 }
 // Open space: stars that twinkle, a planet drifting past and now and then a shooting star.
 let stars = null;
 function sky(g, W, H, t, { calm = false, growth = 0 } = {}) {
-  Stage.cached('sky' + growth, (q, w, hh) => cosmos(q, w, hh, growth));
+  still('space', growth, W, H);
   if (!stars || stars.W !== W || stars.H !== H) stars = { W, H, dots: Array.from({ length: 80 }, () => [rnd(0, W), rnd(0, H * .8), rnd(.8, 2.6), rnd(0, 9)]) };
   g.fillStyle = '#fff'; for (const [x, y, r, p] of stars.dots) { g.globalAlpha = .3 + .5 * Math.sin(t * .7 + p) ** 2; g.beginPath(); g.arc((x + t * (calm ? 1 : 2) * r) % W, y, r, 0, TAU); g.fill(); } g.globalAlpha = 1;
   const k = (t % 11) / 1.6; if (k < 1 && !calm) { const n = Math.floor(t / 11), x = W * (.15 + (n * .37 % .5)) + k * W * .3, y = H * (.06 + (n * .23 % .18)) + k * H * .12, q = g.createLinearGradient(x, y, x - W * .1, y - H * .04); q.addColorStop(0, `rgba(255,255,255,${1 - k})`); q.addColorStop(1, 'rgba(160,140,255,0)'); g.strokeStyle = q; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - W * .1, y - H * .04); g.stroke(); }
@@ -93,7 +100,7 @@ function sky(g, W, H, t, { calm = false, growth = 0 } = {}) {
 // On land: still scenery, with embers, fireflies or dust drifting through it.
 let dust = null;
 function ground(g, W, H, t, { calm = false, growth = 0 } = {}, id) {
-  Stage.cached(id + growth, (q, w, hh) => land(q, w, hh, id, growth)); const [rgb, up] = motesOf(id);
+  still(id, growth, W, H); const [rgb, up] = motesOf(id);
   if (!dust || dust.W !== W || dust.H !== H) dust = { W, H, dots: Array.from({ length: 46 }, () => [rnd(0, W), rnd(0, H), rnd(1, 2.8), rnd(0, 9)]) };
   g.save(); g.globalCompositeOperation = 'lighter'; for (const [x, y, r, p] of dust.dots) { const px = (x + Math.sin(t * .3 + p) * 26 + W) % W, py = (((y + t * up * (calm ? .5 : 1) * (.5 + r / 3)) % H) + H) % H, a = .25 + .55 * Math.sin(t * .6 + p) ** 2; for (const [k, b] of [[4, .14], [1, .9]]) { g.beginPath(); g.arc(px, py, r * k, 0, TAU); g.fillStyle = `rgba(${rgb},${a * b})`; g.fill(); } } g.restore();
 }
@@ -103,16 +110,19 @@ const FLY = ['eagle', 'bee', 'butterfly'], WALK = ['elephant', 'giraffe', 'lion'
 const moves = pic => (!LAND.includes(here()) || FLY.includes(pic) ? 'float' : WALK.includes(pic) ? 'walk' : 'still');
 const growth = () => Math.min(9, K.pearls(here()));
 
+// Where the girls stand: above the buttons on a wide screen, and always large enough to see their faces.
+const standing = (W, H, feet) => { if (document.body.classList.contains('previewing')) H -= 68; const y = H * (feet || (W > H ? .60 : .56)); return { x: W * .5, y, h: Math.min(y * .98, W * .8) }; };
+
 // Living ocean: she can tap, hold and drag anywhere and something always answers.
 function reefScene({ calm = false, fish = true } = {}) {
-  let swim = []; let finger = null, pulse = 0;
+  let swim = []; let finger = null;
   const crew = S.get().adv.crew.filter(c => (c.world || 'underwater') === here());
   const kinds = !fish ? [] : crew.length ? crew.slice(-6) : place().extras;
   return {
     resize(W, H) { swim = kinds.map((c, i) => ({ ...c, x: rnd(.1, .9) * W, y: rnd(.16, .56) * H, vx: (i % 2 ? 1 : -1) * rnd(16, 34), ph: i * 2, sz: c.pic === 'whale' ? H * .28 : H * .17, rush: 0, go: moves(c.pic) })); const set = swim.filter(s => s.go !== 'float'); set.forEach((s, i) => { s.y = H * .79; s.x = W * (i % 2 ? .93 - (i >> 1) * .15 : .07 + (i >> 1) * .15); if (s.pic === 'rainbow') s.y = H * .24; }); },
     down(x, y) {
-      finger = { x, y }; spark(x, y, 7); ring(x, y); const hit = swim.find(s => Math.hypot(s.x - x, s.y - y) < s.sz * .6), b = this.buddyAt;
-      if (hit) { hit.rush = 1; FX.play(hit.pic in FX.LENGTH ? hit.pic : 'swoosh'); } else if (b && Math.hypot(b.x - x, b.y - y) < b.s * .55) { pulse = 1; ring(b.x, b.y, b.s); FX.buddySound(buddy().sound); } else FX.play('note', Math.floor((1 - y / Stage.size().h) * 9));
+      finger = { x, y }; spark(x, y, 7); ring(x, y); const hit = swim.find(s => Math.hypot(s.x - x, s.y - y) < s.sz * .6), b = this.girlsAt;
+      if (hit) { hit.rush = 1; FX.play(hit.pic in FX.LENGTH ? hit.pic : 'swoosh'); } else if (b && Math.abs(b.x - x) < b.h * .34 && y > b.y - b.h * .95 && y < b.y) { Girls.react(any(['wave', 'cheer']), 1.8); FX.play('glow'); } else FX.play('note', Math.floor((1 - y / Stage.size().h) * 9));
     },
     move(x, y, pressed) { if (finger && pressed && Math.hypot(finger.x - x, finger.y - y) > 18) { spark(x, y, 2, 6); finger = { x, y }; } },
     up() { finger = null; },
@@ -125,39 +135,44 @@ function reefScene({ calm = false, fish = true } = {}) {
         s.x += s.vx * dt * (calm ? .5 : 1) * (1 + s.rush * 9); if (s.x < s.sz * .4) s.vx = Math.abs(s.vx); if (s.x > W - s.sz * .4) s.vx = -Math.abs(s.vx); s.rush = Math.max(0, s.rush - dt * .8);
         draw(g, s.pic, s.x, s.y + (walk ? -Math.abs(Math.sin(t * (s.rush ? 9 : 2.6) + s.ph)) * (s.pic === 'kangaroo' || s.pic === 'frog' ? 16 : 3) : Math.sin(t * .8 + s.ph) * 10), s.sz, { ...(s.pic === 'wheel' ? { rot: s.x / (s.sz * .45) * Math.sign(s.vx) } : null), t: t * (1 + s.rush * .2) + s.ph, color: s.color, flip: s.vx < 0, talk: s.rush > 0 });
       }
-      if (this.buddyAt) { const b = this.buddyAt; pulse = Math.max(0, pulse - dt); draw(g, buddy().kind || 'manta', b.x + Math.sin(t * .5) * 14, b.y + Math.sin(t * .9) * 9, b.s * (1 + Math.sin(pulse * Math.PI) * .06), { t, color: buddy().color, talk: V.isSpeaking() || pulse > 0 }); }
+      if (this.girlsAt) { const b = this.girlsAt; Girls.pairIn(here(), g, b.x, b.y, b.h, { t }); }
       drawSparks(g, dt);
     },
   };
 }
 export function backdrop() { const s = Stage.getScene(); if (s && s.plain) { Stage.show(true); return; } const r = reefScene({ calm: true, fish: false }); r.plain = true; Stage.setScene(r); }
 
-// ---------- buddy maker (first open) ----------
-const NAMES = ['Nova', 'Echo', 'Atlas', 'Indigo', 'Storm', 'Coral'];
+// ---------- making the two girls (first open) ----------
+// She styles both. Every choice shows at once, a good one is already picked, and "All done" is there from the first screen.
+const NAMES = [['Nova', 'Zara', 'Indigo', 'Skye'], ['Coral', 'Maya', 'Echo', 'Luna']];
 export function maker(done) {
-  const me = ++live, b = { kind: 'manta', color: COLOURS[0].c, sound: 'sonar', name: '' };
-  const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; let pulse = 0, i = 0;
-  sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); pulse = Math.max(0, pulse - dt * 2); draw(g, b.kind, W / 2, H * (i === 3 ? .23 : .27) + Math.sin(t * .9) * 8, H * (i === 3 ? .34 : .44) * (1 + Math.sin(pulse * Math.PI) * .06), { t, color: b.color, talk: V.isSpeaking() || pulse > 0 }); };
+  const me = ++live, made = Girls.girls().map(x => ({ ...x })); let i = 0, who = 0, all = false; made.forEach((x, k) => { x.name = x.name || NAMES[k][0]; }); Girls.tryOn(made);
+  const sc = reefScene({ calm: true, fish: false }), base = sc.draw; sc.down = (x, y) => { spark(x, y, 7); Girls.react(any(['wave', 'cheer']), 1.8); FX.play('glow'); };
+  sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const y = H * (W > H ? .60 : .55), hh = y * .98; if (all || !step()) Girls.pair(g, W / 2, y, hh, { t }); else Girls.girl(g, who, W / 2, y + hh * .42, hh * 1.42, { t }); };
   Stage.setScene(sc);
-  const steps = [
-    { q: 'Choose your buddy.', opts: ['manta', 'octopus', 'turtle', 'jelly'].map(k => ({ v: k, label: { manta: 'Manta ray', octopus: 'Octopus', turtle: 'Sea turtle', jelly: 'Jellyfish' }[k], el: () => pic(k, 120) })), set: v => { b.kind = v; FX.play('pop'); } },
-    { q: 'Choose a colour.', opts: COLOURS.map(c => ({ v: c.c, label: c.name, el: () => h('span', { class: 'swatch', style: { background: c.c } }) })), set: v => { b.color = v; FX.play('note', COLOURS.findIndex(c => c.c === v)); } },
-    { q: 'Choose a sound.', opts: FX.BUDDY_SOUNDS.map(s => ({ v: s.id, label: s.name, el: soundIcon })), set: v => { b.sound = v; FX.buddySound(v); } },
-    { q: 'Choose my name.', opts: NAMES.map(n => ({ v: n, label: n })), set: v => { b.name = v; say(`I'm ${v}.`); }, mic: true },
+  const dot = c => () => h('span', { class: 'swatch', style: { background: c } }), her = k => made[k], opts = (list, el) => list.map(o => ({ v: o.id || o.c, label: o.name, el: el(o) }));
+  const face = o => () => pic('girl', 120, () => ({ only: who, wear: { ...her(who), style: o.id, hair: (o.id === 'scarf') === (her(who).style === 'scarf') ? her(who).hair : o.id === 'scarf' ? Girls.SCARVES[0].c : Girls.HAIRS[1].c } }));
+  const part = k => [
+    { who: k, q: k ? 'Now your sister. Choose her hair.' : 'This is you. Choose your hair.', show: k ? 'Your sister' : 'This is you', opts: () => opts(Girls.STYLES, face), at: 'style', set: v => { const was = her(k).style === 'scarf', now = v === 'scarf'; her(k).style = v; if (was !== now) her(k).hair = now ? Girls.SCARVES[k].c : Girls.HAIRS[1].c; } },
+    { who: k, q: () => (her(k).style === 'scarf' ? 'Choose a scarf colour.' : 'Choose a hair colour.'), opts: () => opts(her(k).style === 'scarf' ? Girls.SCARVES : Girls.HAIRS, o => dot(o.c)), at: 'hair', set: v => { her(k).hair = v; } },
+    { who: k, q: 'Choose a skin colour.', opts: () => opts(Girls.SKINS, o => dot(o.c)), at: 'skin', set: v => { her(k).skin = v; } },
+    { who: k, q: 'Choose a clothes colour.', opts: () => opts(Girls.TOPS, o => dot(o.c)), at: 'colour', set: v => { her(k).colour = v; } },
+    { who: k, q: k ? 'What is her name?' : 'What is your name here?', opts: () => NAMES[k].map(n => ({ v: n, label: n })), at: 'name', set: v => { her(k).name = v; }, mic: true },
   ];
+  const steps = [...part(0), ...part(1)], step = () => steps[i];
   const show = () => {
-    const st = steps[i];
-    const next = big('Next', () => { if (++i < steps.length) return show(); finish(); }, 'hidden');
-    const choose = (v, btn) => { st.set(v); pulse = 1; next.classList.remove('hidden'); row.querySelectorAll('.pick').forEach(x => x.classList.toggle('sel', x === btn)); };
-    const row = h('div', { class: 'picks' }, st.opts.map(o => h('button', { class: 'pick' + (o.el ? '' : ' word'), 'data-v': o.v, 'aria-label': o.label, onclick: e => choose(o.v, e.currentTarget) }, o.el ? o.el() : null, h('span', {}, o.label))));
+    const st = step(); who = st.who; const q = typeof st.q === 'function' ? st.q() : st.q;
+    const choose = (v, btn) => { st.set(v); FX.play('pop'); Girls.react('cheer', .9); row.querySelectorAll('.pick').forEach(x => x.classList.toggle('sel', x === btn)); };
+    const row = h('div', { class: 'picks' }, st.opts().map(o => h('button', { class: 'pick' + (o.el ? '' : ' word') + (her(who)[st.at] === o.v ? ' sel' : ''), 'data-v': o.v, 'aria-label': o.label, onclick: e => { choose(o.v, e.currentTarget); say(o.label + '.'); } }, o.el ? o.el() : null, h('span', {}, o.label))));
     if (st.mic) { let ctl = null; const mic = h('button', { class: 'pick word', onclick: () => { if (ctl) return ctl.stop(); V.stopSpeaking(); mic.classList.add('sel'); ctl = V.listen({ allowRecording: false, maxMs: 6000, onDone: r => { ctl = null; if (!alive(me)) return; const n = (r.text || '').trim().slice(0, 18); if (n) { const nice = n[0].toUpperCase() + n.slice(1); mic.lastChild.textContent = nice; choose(nice, mic); } else { mic.classList.remove('sel'); say("I didn't hear that. Try again, or pick one."); } } }); } }, h('span', { class: 'mic-dot' }), h('span', {}, 'Say my own')); row.append(mic); }
-    layer({ title: '', cls: 'maker', again: () => say(st.q), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, st.q.replace('.', '')), row], foot: next });
-    say(st.q);
+    layer({ title: '', cls: 'maker', again: () => say(q), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, (st.show || q).replace('.', '')), row],
+      foot: [i ? h('button', { class: 'btn-small', onclick: () => { i--; show(); } }, 'Back') : null, big('Next', () => { if (++i < steps.length) return show(); finish(); }), h('button', { class: 'btn-small', onclick: finish }, 'All done')] });
+    say(q);
   };
   const finish = async () => {
-    S.update(s => Object.assign(s.settings.buddy, b)); FX.play('open'); ring(innerWidth / 2, innerHeight * .3, innerHeight * .5); spark(innerWidth / 2, innerHeight * .3, 50, 160);
-    layer({ mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, `I'm ${b.name}.`)], foot: big("Let's go", () => { live++; done(); }) });
-    await say(`I'm ${b.name}.`); if (alive(me)) say("Let's see what's down there.");
+    if (all) return; all = true; S.update(s => { s.settings.girls = made; }); Girls.tryOn(null); FX.play('open'); Girls.react('cheer', 3); spark(innerWidth / 2, innerHeight * .3, 50, 160);
+    layer({ mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, `${made[0].name} and ${made[1].name}`)], foot: big("Let's go", () => { live++; done(); }) });
+    await say(`${made[0].name} and ${made[1].name}.`); if (alive(me)) say('Two explorers. Seven worlds to see.');
   };
   show(); return me;
 }
@@ -173,7 +188,7 @@ export function map(first) {
       Stage.cached('map', (q, a, b) => { const gr = q.createRadialGradient(a / 2, b * .4, 40, a / 2, b * .4, a * .7); gr.addColorStop(0, '#0d3a56'); gr.addColorStop(.55, '#05182b'); gr.addColorStop(1, '#01070f'); q.fillStyle = gr; q.fillRect(0, 0, a, b); for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(255,255,255,${.2 + (i % 5) * .13})`; q.beginPath(); q.arc((i * 197.3) % a, (i * 331.7) % b, 1 + i % 3, 0, TAU); q.fill(); } });
       shift *= Math.exp(-dt * 7); const wide = w > hh, R = Math.min(hh * (wide ? .205 : .25), w * .24), cy = hh * (wide ? .31 : .38);
       for (const k of [-1, 1, 0]) { const i = mapAt + k; if (!W[i]) continue; const s = state(i), o = k + shift, near = 1 - Math.min(1, Math.abs(o)); globe(g, s.w.id, w / 2 + o * w * .44, cy + Math.sin(t * 1.1 + i) * 8, R * (.5 + .5 * near), t, { locked: !s.ready, glow: near && s.ready ? .7 + .3 * Math.sin(t * 2) : 0 }); if (!s.ready && near > .5) draw(g, 'lock', w / 2 + o * w * .44, cy + Math.sin(t * 1.1 + i) * 8, R * .7, { color: '#dffaff' }); }
-      draw(g, buddy().kind, w / 2 - R * 1.45, cy + R * .5 + Math.sin(t * .9) * 8, R * .95, { t, color: buddy().color, talk: V.isSpeaking() }); drawSparks(g, dt);
+      drawSparks(g, dt);
     },
     down(x, y) { spark(x, y, 7); ring(x, y); const { w } = Stage.size(); if (x < w * .28) return go(-1); if (x > w * .72) return go(1); enter(); },
   });
@@ -187,7 +202,7 @@ export function map(first) {
     const nowHr = new Date().getHours(), more = P.moreAfter();
     const dock = (id, icon, label, fn) => h('button', { class: `dock${id && P.sessionDone(id) ? ' done' : ''}`, onclick: () => { live++; FX.play('pop'); fn(); } }, pic(icon, 64), h('span', {}, label));
     mount(h('main', { class: 'kid over map' },
-      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), topic ? h('button', { class: 'topic-chip', 'aria-label': 'My topics', onclick: () => { live++; FX.play('pop'); Topics.page(() => map(false)); } }, pic(topic.pic, 54), h('span', {}, 'My topics')) : h('div', { class: 'kid-top-title' }, buddy().name), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
+      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), topic ? h('button', { class: 'topic-chip', 'aria-label': 'My topics', onclick: () => { live++; FX.play('pop'); Topics.page(() => map(false)); } }, pic(topic.pic, 54), h('span', {}, 'My topics')) : h('span'), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
       h('div', { class: 'kid-body map-body' },
         h('button', { class: 'arrow left', 'aria-label': 'Back', disabled: mapAt === 0, onclick: () => go(-1) }, chevron('M15 4l-8 8 8 8')), h('button', { class: 'arrow right', 'aria-label': 'Next world', disabled: mapAt === W.length - 1, onclick: () => go(1) }, chevron('M9 4l8 8-8 8')),
         h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, s.w.name),
@@ -214,11 +229,11 @@ function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = 
 const playOver = () => { if (!ses) return false; bank(); return !S.day().pearl && S.day().played >= S.get().settings.playMinutes; };
 const morningOver = () => P.sitting() === 'am' && (bank(), S.day().playedAm >= S.get().settings.morningMinutes);
 export function hub(world, back) {
-  const me = ++live; if (!ses) { at = world; ses = { world, am: P.sitting() === 'am', start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
+  const me = ++live; Girls.warm(world); if (!ses) { at = world; ses = { world, am: P.sitting() === 'am', start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
   const over = playOver(); if (morningOver()) return morningDone();
   const am = P.sitting() === 'am', left = P.adventureQuest() && !P.questDone();
   const fresh = K.isNew(world); K.markSeen(world);
-  const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .34, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
+  const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.girlsAt = standing(W, H); })(sc.resize); Stage.setScene(sc);
   const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose a game.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
     mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.filter(gm => gm.id !== 'explore' || K.content(world, 'explore').length).map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
@@ -227,13 +242,13 @@ export function hub(world, back) {
 }
 function exitAsk() {
   live++; const text = 'Stop for now? You keep everything.'; backdrop();
-  layer({ title: '', mid: [buddyPic(220), h('div', { class: 'big-word' }, 'Stop for now?')], foot: [big('Keep going', () => hub(ses.world, true)), big('Stop', () => { ses.stopped = true; bank(); endPlayLog(); ses = null; map(false); }, 'secondary')] }); say(text);
+  layer({ title: '', mid: [girlsPic(220), h('div', { class: 'big-word' }, 'Stop for now?')], foot: [big('Keep going', () => hub(ses.world, true)), big('Stop', () => { ses.stopped = true; bank(); endPlayLog(); ses = null; map(false); }, 'secondary')] }); say(text);
 }
 // The end of the morning: what's next, and what waits for after school.
 function morningDone() {
   const me = ++live, d = S.day(); endPlayLog(); FX.music(false); FX.play('win'); S.update(() => { d.sit = { ...d.sit, am: new Date().toISOString() }; d.world = ses.world; }); ses = null; backdrop();
-  const ready = P.approved('morning').length && !P.sessionDone('morning'), q = P.adventureQuest(), text = `${P.later() === 'later' ? 'Good start. Come back later for the rest.' : 'Good start. The rest is after school.'}${q ? ' Your quest is ' + q.title.toLowerCase() + '.' : ''}`;
-  layer({ title: P.later() === 'later' ? 'Part one done' : 'Morning done', cls: 'veil', again: () => say(text), mid: [h('div', { class: 'pair' }, buddyPic(230), q ? pic(q.icon, 190) : null), h('div', { class: 'big-word' }, 'More ' + P.later())],
+  const ready = P.approved('morning').length && !P.sessionDone('morning'), q = P.adventureQuest(), text = `${P.later() === 'later' ? 'Good start. Come back later for the rest.' : 'Good start. The rest is after school.'}${q ? ' Your quest is ' + (q.cover || q.title).toLowerCase() + '.' : ''}`;
+  layer({ title: P.later() === 'later' ? 'Part one done' : 'Morning done', cls: 'veil', again: () => say(text), mid: [h('div', { class: 'pair' }, girlsPic(230), q ? pic(q.icon, 190) : null), h('div', { class: 'big-word' }, 'More ' + P.later())],
     foot: [big(ready ? 'Get ready' : 'Done', () => { live++; ready ? Kid.play('morning') : map(false); }), ready ? big('Done', () => map(false), 'secondary') : null] });
   say(text); return me;
 }
@@ -244,11 +259,11 @@ export function latePearl(next) {
   ++live; backdrop(); FX.play('open'); const text = 'You kept a pearl from last time.';
   layer({ title: '', cls: 'veil', again: () => say(text), mid: [pic('pearl', 230), h('div', { class: 'big-word' }, 'Your pearl'), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < K.lit(n) ? 'on' : '' })))], foot: big('Next', () => latePearl(next)) }); say(text);
 }
-function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Buddy hints used: ${ses.hints}. Levels: ${[...new Set(ses.games)].map(k => `${GAMES.find(x => x.id === k).name} ${Lv.level(k)}`).join(', ')}` }); } }
+function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Hints from the app: ${ses.hints}. Levels: ${[...new Set(ses.games)].map(k => `${GAMES.find(x => x.id === k).name} ${Lv.level(k)}`).join(', ')}` }); } }
 
-// The buddy steps in by itself when nothing happens for a while.
+// The app steps in by itself when nothing happens for a while.
 function nudge(me, secs, fn) { let t = setTimeout(run, secs * 1000); function run() { if (!alive(me)) return; if (V.isSpeaking()) { t = setTimeout(run, 1500); return; } fn(); } return () => clearTimeout(t); }
-const cheer = () => { FX.play('win'); const { w, h: hh } = Stage.size(); ring(w / 2, hh * .36, hh * .5); spark(w / 2, hh * .36, 40, hh * .2); };
+const cheer = () => { FX.play('win'); Girls.react('cheer', 2.4); const { w, h: hh } = Stage.size(); ring(w / 2, hh * .36, hh * .5); spark(w / 2, hh * .36, 40, hh * .2); };
 const backToHub = () => { ses.full++; hub(ses.world, true); }; // a game played to its end
 
 // The listening screen: rings travel outwards and the bars move while a sound plays.
@@ -267,7 +282,7 @@ async function listenGame(round = 0, last) {
   const pool = K.content(ses.world, 'sounds'), L = Lv.level('listen'), many = [1, 1, 1, 2, 3][L - 1], pics = [2, 3, 4, 4, 5][L - 1], fresh = pool.filter(p => p.sound !== last), newest = fresh.filter(p => p.pack === fresh[0].pack);
   const first = any(round === 0 && fresh[0].pack === K.approved(ses.world).at(-1).id ? newest : fresh), rest = shuffle(pool.filter(p => p.sound !== first.sound)), want = shuffle([first, ...rest.slice(0, many - 1)]), opts = shuffle([...want, ...rest.slice(many - 1, pics - 1)]);
   let hinted = false, busy = true, got = 0, heard = 0, lvl = 0;
-  const sc = reefScene({ calm: true, fish: false }); sc.buddyAt = null; const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); heard = Math.max(0, heard - dt); lvl += ((heard ? 1 : 0) - lvl) * dt * 6; sonar(g, W / 2, H * .31, H * .2, t, lvl); }; Stage.setScene(sc);
+  const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); heard = Math.max(0, heard - dt); lvl += ((heard ? 1 : 0) - lvl) * dt * 6; sonar(g, W / 2, H * .31, H * .2, t, lvl); }; Stage.setScene(sc);
   const listen = async () => { for (const [i, s] of want.entries()) { if (!alive(me)) return; if (i < got) continue; heard = FX.LENGTH[s.sound] / 1000; FX.play(s.sound); if (many > 1) await wait(Math.min(FX.LENGTH[s.sound], 2600) + 350); } };
   const hear = async () => { if (busy) return; busy = many > 1; stop(); await listen(); busy = false; if (alive(me)) arm(); };
   const row = h('div', { class: 'picks' }, opts.map(o => h('button', { class: 'pick' + (pics < 5 ? ' wide' : ''), 'data-s': o.sound, 'data-ok': o === want[0] ? '1' : null, 'aria-label': o.sound, onclick: async e => {
@@ -305,7 +320,7 @@ async function feedGame(round = 0) {
 }
 
 // Game 3: mirror art. One slow drag draws a whole pattern of light, and every stroke plays notes.
-// From level 2 the buddy asks for a pattern first. She can keep her picture at any point, finished or not.
+// From level 2 the voice asks for a pattern first. She can keep her picture at any point, finished or not.
 const PAINT = ['blue', 'purple', 'pink', 'orange', 'yellow', 'green'], ZONES = [['middle', 'in the middle', 0, .4], ['halfway', 'halfway out', .4, .7], ['edge', 'around the edge', .7, 1]];
 function artGame() {
   const L = Lv.level('art'), hues = shuffle(PAINT.map((_, i) => i)), parts = L < 2 ? [] : (L === 2 ? [0, 2] : [0, 1, 2]).map((z, i) => ({ z: ZONES[z], col: hues[i], len: 0, done: false })), words = parts.map((p, i) => `${i ? 'Then ' + PAINT[p.col] : PAINT[p.col][0].toUpperCase() + PAINT[p.col].slice(1)} ${p.z[1]}.`); let helped = false, finished = !parts.length;
@@ -348,7 +363,7 @@ async function reelGame(round = 0) {
     if (btn.disabled) return; btn.disabled = true; btn.classList.add('hidden'); stop(); V.stopSpeaking(); const L = [list('who'), list('does'), list('what')], fin = [who, does, what];
     for (let k = 0; k < 16; k++) { if (!alive(me)) return; for (let r = 0; r < 3; r++) { const stopAt = 5 + r * 5; if (k < stopAt) reels.children[r].replaceChildren(pic(any(L[r]).pic, 110)); else if (k === stopAt) { reels.children[r].replaceChildren(pic(fin[r].pic, 110)); reels.children[r].classList.add('set'); FX.play('note', r * 2 + 2); } } FX.play('tick'); await wait(110); }
     await wait(250); for (let r = 0; r < 3; r++) { if (!alive(me)) return; reels.children[r].classList.add('on'); stage = r + 1; await say(fin[r].say); reels.children[r].classList.remove('on'); }
-    FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); if (!await recall()) return; mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.buddySound(buddy().sound); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
+    FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); if (!await recall()) return; mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.play('glow'); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
   };
   // What does she remember? The scene fades while she thinks, and plays again if she needs it.
   const recall = async () => {
@@ -392,7 +407,7 @@ async function exploreGame(round = 0) {
 // The brief asks for a short break about every 15 minutes: one before the quest and one after it.
 async function rest(then, label) {
   const me = ++live; endPlayLog(); FX.music(false); const T0 = Stage.now(); S.addLog({ kind: 'break', touchpoint: 'afternoon' });
-  const sc = reefScene({ calm: true }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const k = .5 - .5 * Math.cos((t - T0) / 8 * TAU); g.beginPath(); g.arc(W / 2, H * .4, H * (.17 + k * .15), 0, TAU); g.fillStyle = 'rgba(127,220,255,.2)'; g.fill(); draw(g, 'jelly', W / 2, H * .43, H * (.34 + k * .2), { t: t * .5, color: buddy().color }); }; Stage.setScene(sc);
+  const sc = reefScene({ calm: true }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const k = .5 - .5 * Math.cos((t - T0) / 8 * TAU); g.beginPath(); g.arc(W / 2, H * .4, H * (.17 + k * .15), 0, TAU); g.fillStyle = 'rgba(127,220,255,.2)'; g.fill(); draw(g, 'jelly', W / 2, H * .43, H * (.34 + k * .2), { t: t * .5 }); }; Stage.setScene(sc);
   const go = big(label, () => then(), 'hidden'); setTimeout(() => go.classList.remove('hidden'), 24000);
   layer({ title: 'Rest', mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, 'Breathe with me')], foot: go });
   await say('Rest time. Breathe with me.');
@@ -427,11 +442,12 @@ export function questScene(sc, onWash) {
       else if (layers < 0 || key === 'tidy') draw(g, st.icon, x, y + Math.sin(t * 1.5) * 6, s * .9, { t });
       else if (key === 'table') draw(g, 'table', x, y + Math.sin(t * 1.5) * 6, s, { t });
       else { // the sandwich builds up as she goes
-        draw(g, 'bread', x, y, s); g.save(); g.beginPath(); g.ellipse(x, y, s * .3, s * .3, 0, 0, TAU); g.clip(); g.fillStyle = '#fff3b0'; g.fillRect(x - s * .3, y - s * .3, s * .6 * (layers === 0 ? p : 1), s * .6); g.restore();
+        const b = s * .31, spreadTo = layers === 0 ? p : 1; draw(g, 'slice', x, y, s);
+        if (spreadTo > 0) { g.save(); g.beginPath(); g.rect(x - b * 1.1, y - b * 1.1, b * 2.2 * spreadTo, b * 2.2); g.clip(); g.beginPath(); g.moveTo(x - b, y - b * .8); for (let i = 0; i <= 40; i++) { const a = -Math.PI * .75 + i / 40 * TAU, c = Math.cos(a), n = Math.sin(a), k = b / Math.max(Math.abs(c), Math.abs(n)) * (.93 + .05 * Math.sin(a * 9)) * (1 - .12 * Math.pow(Math.abs(c * n) * 2, 4)); g[i ? 'lineTo' : 'moveTo'](x + c * k, y + n * k); } g.closePath(); g.fillStyle = 'rgba(250,232,170,.94)'; g.shadowColor = 'rgba(90,60,20,.45)'; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; g.lineWidth = 5; g.lineCap = 'round'; g.strokeStyle = 'rgba(255,248,214,.75)'; for (let i = 0; i < 5; i++) { const yy = y - b * .62 + i * b * .31; g.beginPath(); g.moveTo(x - b * .75, yy + 6); g.quadraticCurveTo(x, yy - 12, x + b * .75, yy + 3); g.stroke(); } g.restore(); }
         if (layers === 0) draw(g, 'knife', x - s * .3 + s * .6 * p, y + Math.sin(t * 5) * 10, s * .75, { t });
-        if (layers === 1) draw(g, 'cheese', x, y - s * .42 * (1 - p), s * .72, { rot: (1 - p) * .3 }); if (layers === 2) { draw(g, 'cheese', x, y, s * .72); draw(g, 'bread', x + s * .08 * (1 - p), y - s * .4 * (1 - p), s, { rot: (1 - p) * .35 }); }
+        if (layers === 1) draw(g, 'cheeseslice', x, y - s * .42 * (1 - p), s * .92, { rot: (1 - p) * .3 }); if (layers === 2) { draw(g, 'cheeseslice', x, y, s * .92); draw(g, 'slice', x + s * .08 * (1 - p), y - s * .4 * (1 - p), s, { rot: (1 - p) * .35 }); }
       }
-      draw(g, buddy().kind, W * .12, H * .5 + Math.sin(t * .9) * 8, Math.min(H * .28, W * .22), { t, color: buddy().color, talk: V.isSpeaking() }); drawSparks(g, dt);
+      Girls.pairIn(here(), g, W * .13, H * .74, Math.min(H * .56, W * .34), { t }); drawSparks(g, dt);
     } };
   Stage.setScene(scene); return scene;
 }
@@ -457,7 +473,7 @@ export function surprise(world, next) {
   }
 }
 function freePlay(next) {
-  const me = ++live, start = Date.now(), mins = S.get().settings.surpriseMinutes; const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .42, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
+  const me = ++live, start = Date.now(), mins = S.get().settings.surpriseMinutes; const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.girlsAt = standing(W, H, .84); })(sc.resize); Stage.setScene(sc);
   const url = videoId(S.get().settings.endVideo); const end = () => { clearInterval(iv); live++; backdrop(); next(); };
   const iv = setInterval(() => { if (!alive(me)) return clearInterval(iv); if (minutes(start) >= mins) { clearInterval(iv); say('That is all for today. You did well.'); } }, 4000);
   layer({ title: place().mine, mid: null, foot: [url ? big('My video', () => video(url, end, start, mins), 'secondary') : null, big('Finish ✓', end)] }); say(place().grows);

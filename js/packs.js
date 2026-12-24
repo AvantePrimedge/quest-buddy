@@ -7,7 +7,7 @@ export const WORLDS = [
   { id: 'animals', name: 'Animal Kingdom' }, { id: 'nature', name: 'Nature' }, { id: 'history', name: 'Ancient History' }, { id: 'money', name: 'World of Money' },
 ];
 export const PEARLS_TO_OPEN = 5;
-let packs = [];
+let packs = [], life = []; // life: life-skill quests, not tied to any world
 export const all = () => packs;
 export const statusOf = p => p.starter ? 'approved' : (S.get().adv.packs[p.id] || 'new');
 export const approved = world => packs.filter(p => p.world === world && statusOf(p) === 'approved');
@@ -34,10 +34,14 @@ export async function load() {
     const list = await (await fetch('packs/index.json')).json();
     packs = await Promise.all(list.packs.map(async f => (await fetch('packs/' + f)).json()));
   } catch (e) { console.warn('packs', e); }
+  try { life = (await (await fetch('packs/life-skills-1.json')).json()).quests; } catch (e) { console.warn('life skills', e); }
   addQuests();
 }
 // Quests in an approved pack join the normal quest list as drafts, so the usual quest approval still applies.
+// A draft nobody has edited or approved takes the newest wording. Once a parent has touched it, it's theirs and stays as it is.
 export function addQuests() {
-  const s = S.get(); const fresh = packs.filter(p => statusOf(p) === 'approved').flatMap(p => p.quests || []).filter(q => !s.quests.some(x => x.id === q.id));
+  const src = packs.filter(p => statusOf(p) === 'approved').flatMap(p => p.quests || []).concat(life), stale = S.get().quests.filter(q => q.status === 'draft' && q.source === 'pack' && !q.edited && src.some(x => x.id === q.id && ['title', 'cover', 'intro', 'gap', 'steps', 'order'].some(k => JSON.stringify(x[k]) !== JSON.stringify(q[k]))));
+  if (stale.length) S.update(() => stale.forEach(q => Object.assign(q, JSON.parse(JSON.stringify(src.find(x => x.id === q.id))), { status: 'draft' })));
+  const s = S.get(); const fresh = packs.filter(p => statusOf(p) === 'approved').flatMap(p => p.quests || []).concat(life).filter(q => !s.quests.some(x => x.id === q.id));
   if (fresh.length) S.update(st => fresh.forEach(q => st.quests.push({ status: 'draft', source: 'pack', stretch: false, track: 'core', safety: 'none', ...JSON.parse(JSON.stringify(q)) })));
 }

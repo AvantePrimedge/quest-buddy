@@ -10,12 +10,15 @@ import { leave } from './adventure.js';
 import { forecast } from './weather.js';
 import { stop as stopPreview } from './preview.js';
 import { report, fridge } from './report.js';
+import * as Girls from './girls.js';
+import { h } from './ui.js';
 
 S.load();
 V.configure(S.get().settings.voice);
 S.pruneAudio(S.get().settings.audioKeepDays);
 
 function router() {
+  if (S.trial() && (S.trialOver() || /^#\/(parent|report|roster|preview)/.test(location.hash))) return endTrial();
   V.stopSpeaking(); leave(); stopPreview();
   const [, a, b, c] = (location.hash || '#/').split('/');
   if (a) { Stage.show(false); FX.music(false); }
@@ -24,6 +27,13 @@ function router() {
   if (a === 'report') return Parent.guard(report);
   if (a === 'roster') return Parent.guard(fridge);
   return Kid.home();
+}
+
+// While a parent tries a session, every screen says so. Opening the parent view ends it.
+function endTrial() { S.endTrial(); location.reload(); }
+if (S.trial()) {
+  document.body.append(h('div', { class: 'preview-bar trial-bar' }, h('b', {}, 'Trial. Nothing goes in her log.'), h('button', { class: 'btn', onclick: () => { location.hash = '#/parent'; } }, 'End trial'))); document.body.classList.add('previewing');
+  setInterval(() => { if (S.trialOver()) endTrial(); }, 60000);
 }
 
 window.addEventListener('hashchange', router);
@@ -43,4 +53,4 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
-V.keepClipsOffline();
+V.keepClipsOffline().then(Girls.keepOffline);

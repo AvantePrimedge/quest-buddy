@@ -1,10 +1,12 @@
-// Everything she sees is drawn here: no emoji, no image files.
+// Draws every picture. Rendered pictures (girls.js) come first; the outline versions below are used for printing,
+// for small icons, and while a picture is still arriving.
 // Style: deep ocean. Dark bodies, lit edges and living light on a dark background, which is also the
 // clearest combination for low vision. No smiling faces; a creature shows it is speaking by pulsing its lights.
 const TAU = Math.PI * 2;
 const ICE = '#dffaff', CYAN = '#7ff0ff', DEEP = '#031626';
 
 import { make, land as paintLand } from './art-worlds.js';
+import * as Girls from './girls.js';
 
 export const COLOURS = [
   { id: 'cyan', c: '#3fdcff', name: 'Ice' }, { id: 'violet', c: '#9d8bff', name: 'Violet' }, { id: 'rose', c: '#ff78c4', name: 'Rose' },
@@ -209,7 +211,10 @@ export const isCreature = k => k in CREATURES;
 export function draw(g, kind, x, y, size, o = {}) {
   o = { t: 0, ...o }; kind = ALIAS[kind] || kind; ink = !!o.ink; if (ink) o.color = '#000000';
   small = size < 130; g.save(); g.translate(x, y); g.scale((o.flip ? -1 : 1) * size / 200, size / 200); if (o.rot) g.rotate(o.rot);
-  if (CREATURES[kind]) CREATURES[kind](g, o.color || DEFAULT[kind], o); else if (THINGS[kind]) THINGS[kind](g, extra.things[kind] ? o.color || DEFAULT[kind] : null, o); else if (I[kind]) icon(g, kind, o.color || CYAN);
+  if (!ink && (kind === 'girls' || kind === 'girl')) Girls.portrait(g, 0, 0, 200, { ...o, px: size });
+  else if (!ink && kind === 'gather' && Girls.has('spread')) { for (const [k, x, y] of [['bread', -50, -32], ['cheese', 50, -32], ['spread', 0, 46]]) { g.save(); g.translate(x, y); g.scale(.52, .52); Girls.picture(g, k, { t: 0 }); g.restore(); } }
+  else if (!ink && Girls.has(kind) && Girls.picture(g, kind, o)) { /* drawn */ }
+  else if (CREATURES[kind]) CREATURES[kind](g, o.color || DEFAULT[kind], o); else if (THINGS[kind]) THINGS[kind](g, extra.things[kind] ? o.color || DEFAULT[kind] : null, o); else if (I[kind]) icon(g, kind, o.color || CYAN);
   else { g.font = '130px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kind || '•', 0, 8); } // quests written by a parent may carry an emoji
   g.restore();
 }
@@ -254,7 +259,7 @@ export const land = (q, W, H, id, growth) => paintLand(q, W, H, id, growth, { dr
 export function globe(g, id, x, y, r, t, { locked = false, glow = 0 } = {}) {
   const [a, b] = SKY[id] || SKY.underwater, c = HUE[id] || CYAN, k = r / 100; g.save(); g.translate(x, y); g.scale(k, k);
   if (glow) { const q = g.createRadialGradient(0, 0, 92, 0, 0, 140); q.addColorStop(0, rgba(c, .5 * glow)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(-140, -140, 280, 280); }
-  g.beginPath(); g.arc(0, 0, 100, 0, TAU); g.save(); g.clip(); g.fillStyle = lin(g, -100, 100, [0, a], [1, b]); g.fillRect(-100, -100, 200, 200); SCENE[id](g, t);
+  g.beginPath(); g.arc(0, 0, 100, 0, TAU); g.save(); g.clip(); g.fillStyle = lin(g, -100, 100, [0, a], [1, b]); g.fillRect(-100, -100, 200, 200); if (!Girls.globe(g, id, t)) SCENE[id](g, t);
   const s = g.createRadialGradient(-34, -42, 30, 0, 0, 104); s.addColorStop(0, 'rgba(255,255,255,.1)'); s.addColorStop(.6, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,4,12,.8)'); g.fillStyle = s; g.fillRect(-100, -100, 200, 200); if (locked) { g.fillStyle = 'rgba(1,8,18,.62)'; g.fillRect(-100, -100, 200, 200); } g.restore();
   g.beginPath(); g.arc(0, 0, 100, 0, TAU); g.lineWidth = 3; g.strokeStyle = locked ? 'rgba(160,190,215,.7)' : lit(c, .5); g.stroke(); g.restore();
 }

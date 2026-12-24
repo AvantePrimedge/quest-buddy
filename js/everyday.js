@@ -31,4 +31,4 @@ function question(t, done) {
     onAnswer: a => { S.addLog({ kind: 'everyday', topicId: t.id, title: t.name, question: t.ask, touchpoint: new Date().getHours() < 12 ? 'morning' : 'afternoon', answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); done(); } });
 }
 // What a parent sends to the project when a topic deserves the full treatment. They see it before it goes, and it carries nothing recorded.
-export const request = (name, points) => `Quest Buddy topic request: ${name.trim() || 'a new topic'}\n\n${points.trim() ? `Please cover:\n${points.trim()}\n\n` : ''}Please build it as a full topic: ideas for each day, Explore questions and writing pages, in the buddy's voice. Send it to the iPad as a pack for me to approve.`;
+export const request = (name, points) => `Quest Buddy topic request: ${name.trim() || 'a new topic'}\n\n${points.trim() ? `Please cover:\n${points.trim()}\n\n` : ''}Please build it as a full topic: ideas for each day, Explore questions and writing pages, in the same voice. Send it to the iPad as a pack for me to approve.`;

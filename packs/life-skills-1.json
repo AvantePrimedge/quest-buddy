@@ -1,0 +1,1147 @@
+{
+ "id": "life-skills-1",
+ "kind": "life-skills",
+ "title": "Life skills",
+ "date": "2026-12-24",
+ "about": "Draft life-skill quests: 4 personal safety, 3 growing up, 4 friendships, 4 faith and values. Each one needs a parent's approval.",
+ "quests": [
+  {
+   "id": "l-lost",
+   "touchpoint": "afternoon",
+   "track": "safety",
+   "goalId": null,
+   "goalHint": "Get help safely when lost or worried",
+   "supportId": "sw",
+   "icon": "eye",
+   "safety": "none",
+   "stretch": false,
+   "title": "Lost plan",
+   "intro": "Everyone gets separated sometimes. Today you make a plan, so you know what to do.",
+   "steps": [
+    {
+     "say": "Say you're in a big shop, and you can't see your family. What would you do first?",
+     "show": "What first?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Stop and stay there",
+      "Look around",
+      "Call out"
+     ]
+    },
+    {
+     "say": "Stop where you are. Take one slow breath.",
+     "show": "Stop and stay",
+     "icon": "anchor",
+     "core": true,
+     "hint": "Stopping makes you easier to find."
+    },
+    {
+     "say": "Look slowly, all the way around. Tell your helper what you can see.",
+     "show": "Look all around",
+     "icon": "telescope",
+     "core": false,
+     "hint": "Start on one side, and finish on the other."
+    },
+    {
+     "say": "Call out for your grown-up, in a big clear voice.",
+     "show": "Call out loud",
+     "icon": "speak",
+     "core": true,
+     "hint": "Use the name you always call them."
+    },
+    {
+     "say": "Still can't see them? Go to someone who works there. Look for a counter or a name badge.",
+     "show": "Find a worker",
+     "icon": "shop",
+     "core": true,
+     "hint": "Your helper can be the worker. Look for the counter."
+    },
+    {
+     "say": "Tell the worker: I'm lost. Please call my family.",
+     "show": "Say: I'm lost",
+     "icon": "bell",
+     "core": true,
+     "hint": "Say it with me. I'm lost. Please call my family."
+    },
+    {
+     "say": "Now give your full name, and a phone number for your family. Your card can help.",
+     "show": "Name and number",
+     "icon": "card",
+     "core": true,
+     "hint": "Read the number from your card, a few numbers at a time."
+    },
+    {
+     "say": "Wait where people can see you, until your family comes. Don't leave with anyone else.",
+     "show": "Wait at the counter",
+     "icon": "hands",
+     "core": true,
+     "hint": "Stay at the counter, even if someone kind offers to take you."
+    }
+   ],
+   "gap": "Make a card first with her first name and two phone numbers, and keep it in her bag. The numbers are never typed into the app. Agree the shops where you'd practise next. Do it at home once, then at a real counter with you beside her."
+  },
+  {
+   "id": "l-online",
+   "touchpoint": "afternoon",
+   "track": "safety",
+   "goalId": null,
+   "goalHint": "Get help safely when lost or worried",
+   "supportId": "parent",
+   "icon": "lock",
+   "safety": "none",
+   "stretch": false,
+   "title": "Okay or tell?",
+   "intro": "You're the message checker today. Some messages are fine. Some need a grown-up.",
+   "steps": [
+    {
+     "say": "Message one. Your cousin writes: see you on Sunday. Is that okay, or do you tell a grown-up?",
+     "show": "Okay, or tell?",
+     "icon": "story",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "It's okay",
+      "Tell a grown-up"
+     ]
+    },
+    {
+     "say": "Message two. Someone you don't know writes: what school do you go to? What do you do?",
+     "show": "Okay, or tell?",
+     "icon": "speak",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Don't answer",
+      "Tell a grown-up"
+     ]
+    },
+    {
+     "say": "Message three. A game says: you won a prize, type your address. What do you do?",
+     "show": "A big prize?",
+     "icon": "treasure",
+     "core": false,
+     "ask": true,
+     "ideas": [
+      "Don't type it",
+      "Tell a grown-up"
+     ]
+    },
+    {
+     "say": "Message four. Someone writes: send me a photo, and don't tell your family. What do you do?",
+     "show": "Don't tell anyone?",
+     "icon": "eye",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Don't send it",
+      "Tell a grown-up"
+     ]
+    },
+    {
+     "say": "When a message feels wrong, stop. You don't have to answer it.",
+     "show": "Stop. No answer.",
+     "icon": "lock",
+     "core": true,
+     "hint": "Put the iPad down on the table. That's stopping."
+    },
+    {
+     "say": "Practise now. Hand the iPad to your helper, and say: can you look at this, please?",
+     "show": "Show a grown-up",
+     "icon": "hands",
+     "core": true,
+     "hint": "Leave the message there, so they can see it."
+    },
+    {
+     "say": "You're never in trouble for telling. Tell your helper who you would show first.",
+     "show": "Never in trouble",
+     "icon": "calm",
+     "core": true,
+     "hint": "Think of someone at home, and someone at school."
+    }
+   ],
+   "gap": "All the messages are pretend and read out by the guide. Agree first what your family's rule is for messages and games online. If she tells you about a real message, stay calm, thank her for telling you, and keep the message. You can report it to eSafety.",
+   "order": false
+  },
+  {
+   "id": "l-rules",
+   "touchpoint": "afternoon",
+   "track": "safety",
+   "goalId": null,
+   "goalHint": "Get help safely when lost or worried",
+   "supportId": "parent",
+   "icon": "flag",
+   "safety": "none",
+   "stretch": false,
+   "title": "My body rules",
+   "intro": "These rules are for everyone, kids and grown-ups. You can stop any time.",
+   "steps": [
+    {
+     "say": "Rule one. Your body belongs to you. Say it out loud.",
+     "show": "My body is mine",
+     "icon": "more",
+     "core": true,
+     "hint": "Say: my body is mine."
+    },
+    {
+     "say": "Rule two. The parts your underwear covers are private. No one looks or touches there without a good reason.",
+     "show": "Private parts",
+     "icon": "shirt",
+     "core": true,
+     "hint": "Your mouth is private too."
+    },
+    {
+     "say": "A good reason is helping you wash, or a doctor when your parent is there. They tell you why, and they ask you first.",
+     "show": "They ask first",
+     "icon": "bell",
+     "core": true,
+     "hint": "If you're not sure, ask: why do you need to do that?"
+    },
+    {
+     "say": "You can say no to a hug, even from someone you love. Practise it: no thank you.",
+     "show": "You can say no",
+     "icon": "hands",
+     "core": true,
+     "hint": "You could offer a wave or a high five instead."
+    },
+    {
+     "say": "You hide a present for Mum, and she opens it tomorrow. That's a surprise. Everyone finds out soon, and it feels happy.",
+     "show": "A surprise",
+     "icon": "treasure",
+     "core": false,
+     "hint": "A surprise ends soon, and everyone is happy."
+    },
+    {
+     "say": "Someone breaks a window, and says: never tell. That kind of secret feels heavy. You can always tell it.",
+     "show": "A secret to tell",
+     "icon": "lock",
+     "core": true,
+     "hint": "If a secret makes you worried, tell someone, even if you promised."
+    },
+    {
+     "say": "Name three grown-ups you could tell about a worry. Say them to your parent.",
+     "show": "My three people",
+     "icon": "list",
+     "core": true,
+     "hint": "Think of home, then school, then family."
+    },
+    {
+     "say": "If the first one is busy, tell the next one. Keep telling until someone helps you.",
+     "show": "Keep telling",
+     "icon": "speak",
+     "core": true,
+     "hint": "You won't be in trouble for telling."
+    }
+   ],
+   "gap": "Show this to her psychologist first. A parent runs it, in private. Nothing she says is recorded: there is no microphone in this quest. She gets help with some daily tasks, so agree with her psychologist and support workers what 'a good reason' covers and that everyone asks first. Use your family's words for body parts, together with the correct names. If she tells you something that worries you, listen, stay calm, tell her she did the right thing, and get advice from Bravehearts on 1800 272 831, or call 000 if she is in danger.",
+   "order": false
+  },
+  {
+   "id": "l-000",
+   "touchpoint": "afternoon",
+   "track": "safety",
+   "goalId": null,
+   "goalHint": "Get help safely when lost or worried",
+   "supportId": "sw",
+   "icon": "bell",
+   "safety": "none",
+   "stretch": true,
+   "title": "Emergency call",
+   "intro": "Stretch quest. You're going to practise an emergency call. It's only practice, so we don't use a real phone.",
+   "steps": [
+    {
+     "say": "We call triple zero when someone needs help right now. When would you call?",
+     "show": "When do we call?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "There is a fire",
+      "Someone is badly hurt"
+     ]
+    },
+    {
+     "say": "First, look for a grown-up who can call. If there isn't one, you can do it.",
+     "show": "Find a grown-up",
+     "icon": "eye",
+     "core": true,
+     "hint": "Call out: I need help!"
+    },
+    {
+     "say": "On your pretend phone, press zero, three times.",
+     "show": "Press zero, zero, zero",
+     "icon": "card",
+     "core": true,
+     "hint": "Zero. Zero. Zero."
+    },
+    {
+     "say": "The voice asks: police, fire, or ambulance? In our story, someone fell and can't get up. Which one do you say?",
+     "show": "Which one?",
+     "icon": "fire",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Ambulance",
+      "Police",
+      "Fire"
+     ]
+    },
+    {
+     "say": "Tell your helper what happened, in one sentence.",
+     "show": "Say what happened",
+     "icon": "speak",
+     "core": true,
+     "hint": "You could say: someone fell, and can't get up."
+    },
+    {
+     "say": "Now say where you are. Tell your helper your street and your suburb.",
+     "show": "Say where you are",
+     "icon": "earth",
+     "core": true,
+     "hint": "Say the number, the street, then the suburb."
+    },
+    {
+     "say": "Stay on the phone. Answer what they ask, until they say you can go.",
+     "show": "Stay on the phone",
+     "icon": "anchor",
+     "core": false,
+     "hint": "Don't hang up first."
+    },
+    {
+     "say": "Help is on the way. Tell your helper one thing you did well.",
+     "show": "Help is coming",
+     "icon": "happy",
+     "core": true,
+     "hint": "You could say: I stayed calm."
+    }
+   ],
+   "gap": "Use a toy phone or a block, never a real phone. Practise with her street and suburb said out loud to you, not typed anywhere. Keep it light: the story is a fall, and help arrives. The free Triple Zero Kids' Challenge site has more practice."
+  },
+  {
+   "id": "l-changes",
+   "touchpoint": "afternoon",
+   "track": "body",
+   "goalId": null,
+   "goalHint": "Look after her own hygiene with fewer prompts",
+   "supportId": "psych",
+   "icon": "sunrise",
+   "safety": "none",
+   "stretch": false,
+   "title": "Growing up",
+   "intro": "It's time for a quest with Mum.",
+   "steps": [
+    {
+     "say": "This one is for you and Mum. Call her now. We'll start when she's here.",
+     "show": "Call Mum first",
+     "icon": "bell",
+     "core": true,
+     "hint": "Say: Mum, can you come and do this with me?",
+     "wait": true
+    },
+    {
+     "say": "Everybody changes as they grow up. It starts at different times for different people. All of that is normal.",
+     "show": "Everybody changes",
+     "icon": "sun",
+     "core": true,
+     "hint": "There's no right time to start."
+    },
+    {
+     "say": "Put your hand flat against your grown-up's hand. Whose is bigger? Yours will keep growing.",
+     "show": "Hands grow",
+     "icon": "hands",
+     "core": false,
+     "hint": "Match the bottoms of your hands first."
+    },
+    {
+     "say": "Breasts start to grow. One can start before the other, and they can feel sore. A soft crop top can help.",
+     "show": "Your shape changes",
+     "icon": "shirt",
+     "core": true,
+     "hint": "If something feels sore, you can tell your grown-up."
+    },
+    {
+     "say": "New hair grows under your arms, and between your legs. That happens to everybody.",
+     "show": "New hair grows",
+     "icon": "brush",
+     "core": true,
+     "hint": "It's just part of growing up."
+    },
+    {
+     "say": "You sweat more, and sweat can smell. Washing and clean clothes fix that.",
+     "show": "More sweat",
+     "icon": "bubbles",
+     "core": true,
+     "hint": "Under your arms is the place that needs it most."
+    },
+    {
+     "say": "Feelings can get bigger, and change fast. Tell your grown-up one thing that helps you feel calm.",
+     "show": "Big feelings",
+     "icon": "storm",
+     "core": true,
+     "hint": "It could be music, a rest, or a talk."
+    },
+    {
+     "say": "You can ask any question about your body. Is there one you want to ask now?",
+     "show": "Ask anything",
+     "icon": "idea",
+     "core": true,
+     "hint": "You can ask now, or later, or write it down."
+    }
+   ],
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Show this to her psychologist first. Bodies start at different times: if some of this has already happened, say so. Add your family's words and values as you go. A picture book from her GP or school nurse helps.",
+   "order": false,
+   "cover": "Quest with Mum"
+  },
+  {
+   "id": "l-fresh",
+   "touchpoint": "afternoon",
+   "track": "body",
+   "goalId": null,
+   "goalHint": "Look after her own hygiene with fewer prompts",
+   "supportId": "ot",
+   "icon": "bag",
+   "safety": "none",
+   "stretch": false,
+   "title": "Fresh kit",
+   "intro": "It's time for a quest with Mum.",
+   "steps": [
+    {
+     "say": "This one is for you and Mum. Call her now. We'll start when she's here.",
+     "show": "Call Mum first",
+     "icon": "bell",
+     "core": true,
+     "hint": "Say: Mum, can you come and do this with me?",
+     "wait": true
+    },
+    {
+     "say": "You're getting your own kit, for feeling clean and fresh. Lay everything on the table, so you can see it all.",
+     "show": "Lay it all out",
+     "icon": "list",
+     "core": true,
+     "hint": "Put each thing in its own space."
+    },
+    {
+     "say": "Smell each one, and pick the one you like.",
+     "show": "Choose a deodorant",
+     "icon": "flower",
+     "core": true,
+     "hint": "If you don't like any of them, say so."
+    },
+    {
+     "say": "Keep the lid on. Practise where it goes, under each arm.",
+     "show": "Practise, lid on",
+     "icon": "hands",
+     "core": true,
+     "hint": "Lift one arm, then swap."
+    },
+    {
+     "say": "Pack it in your bag. Say each thing as it goes in.",
+     "show": "Pack your kit",
+     "icon": "bag",
+     "core": true,
+     "hint": "Put the biggest thing in first."
+    },
+    {
+     "say": "Tell your grown-up two times you'd need your kit.",
+     "show": "When do I use it?",
+     "icon": "sun",
+     "core": false,
+     "hint": "Think about hot days, and after a busy day."
+    },
+    {
+     "say": "Choose clean clothes for tomorrow, and put them out ready.",
+     "show": "Tomorrow's clothes",
+     "icon": "shirt",
+     "core": true,
+     "hint": "Start with clean underwear and socks."
+    },
+    {
+     "say": "Choose a place for your kit, so you can always find it.",
+     "show": "Find its place",
+     "icon": "chest",
+     "core": true,
+     "hint": "Somewhere you'll see it in the morning."
+    }
+   ],
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Get ready: a small bag, a deodorant or two to choose from, a hairbrush, a face cloth and clean clothes. No water in this one. Ask her OT which deodorant type suits her grip, and check for skin reactions.",
+   "cover": "Quest with Mum"
+  },
+  {
+   "id": "l-period",
+   "touchpoint": "afternoon",
+   "track": "body",
+   "goalId": null,
+   "goalHint": "Look after her own hygiene with fewer prompts",
+   "supportId": "psych",
+   "icon": "moon",
+   "safety": "none",
+   "stretch": false,
+   "title": "Period kit",
+   "intro": "It's time for a quest with Mum.",
+   "steps": [
+    {
+     "say": "This one is for you and Mum. Call her now. We'll start when she's here.",
+     "show": "Call Mum first",
+     "icon": "bell",
+     "core": true,
+     "hint": "Say: Mum, can you come and do this with me?",
+     "wait": true
+    },
+    {
+     "say": "Most girls get periods as they grow up. A period is a little blood that comes out of your vagina, for a few days. It usually comes about once a month.",
+     "show": "What is a period?",
+     "icon": "moon",
+     "core": true,
+     "hint": "It comes from between your legs, not from your tummy button."
+    },
+    {
+     "say": "It isn't an injury, and you haven't done anything wrong. It means your body is growing up.",
+     "show": "You're not hurt",
+     "icon": "calm",
+     "core": true,
+     "hint": "Some people get a sore tummy. Tell a grown-up, and they can help."
+    },
+    {
+     "say": "A pad catches the blood. Open one, and feel how soft it is.",
+     "show": "Open a pad",
+     "icon": "cloth",
+     "core": true,
+     "hint": "Pull the paper off slowly. Your helper can start it."
+    },
+    {
+     "say": "Stick the pad onto the spare underwear, sticky side down. Press it flat.",
+     "show": "Stick it in",
+     "icon": "hands",
+     "core": true,
+     "hint": "Line it up with the middle."
+    },
+    {
+     "say": "Now take it off, wrap it up, and put it in the bin. Pads never go in the toilet.",
+     "show": "Wrap, then bin",
+     "icon": "broom",
+     "core": true,
+     "hint": "Fold it over first, then wrap it."
+    },
+    {
+     "say": "Pack two pads, clean underwear, and a paper bag. This one is for school.",
+     "show": "Pack your bag",
+     "icon": "bag",
+     "core": true,
+     "hint": "Say each thing as it goes in."
+    },
+    {
+     "say": "At school you can say: I need help with my period. Practise it with your grown-up.",
+     "show": "Ask for help",
+     "icon": "speak",
+     "core": true,
+     "hint": "You can say it quietly, or show a card."
+    },
+    {
+     "say": "Tell your grown-up who you would ask at school, and who you'd ask at home.",
+     "show": "Who will I ask?",
+     "icon": "list",
+     "core": false,
+     "hint": "Think of a teacher you like."
+    }
+   ],
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Show this to her psychologist first. Get ready: a few pads, spare underwear, a small bag and a paper bag. Period underwear may be easier for her hands, so ask her OT and try both. Tell the school where her kit is and who she can ask. What your faith teaches about periods is yours to add; the quest leaves it out. See a GP about pain that stops normal days.",
+   "cover": "Quest with Mum"
+  },
+  {
+   "id": "l-chat",
+   "touchpoint": "afternoon",
+   "track": "friends",
+   "goalId": null,
+   "goalHint": "Join in with people her own age",
+   "supportId": "psych",
+   "icon": "speak",
+   "safety": "none",
+   "stretch": false,
+   "title": "Start a chat",
+   "intro": "Good chats are like catch. You throw a question, and you listen for what comes back.",
+   "steps": [
+    {
+     "say": "You're sitting next to someone your age. What could you ask them?",
+     "show": "What could you ask?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "What do you like doing?",
+      "Do you have a pet?",
+      "What are you watching?"
+     ]
+    },
+    {
+     "say": "Your helper is that person now. Say hi, and say your name.",
+     "show": "Say hi",
+     "icon": "hands",
+     "core": true,
+     "hint": "Say: hi, I'm, and then your name."
+    },
+    {
+     "say": "Ask your question. Then stop, and wait for the answer.",
+     "show": "Ask your question",
+     "icon": "listen",
+     "core": true,
+     "hint": "Count to five in your head while you wait."
+    },
+    {
+     "say": "Say one thing you heard them say.",
+     "show": "Say it back",
+     "icon": "amazed",
+     "core": true,
+     "hint": "You could start with: so you like."
+    },
+    {
+     "say": "Now ask one more question, about what they told you.",
+     "show": "Ask one more",
+     "icon": "more",
+     "core": true,
+     "hint": "You could ask: which one is your favourite?"
+    },
+    {
+     "say": "Now tell them one thing about you.",
+     "show": "Your turn to tell",
+     "icon": "story",
+     "core": false,
+     "hint": "It could be something you made, or saw, or watched."
+    },
+    {
+     "say": "Finish it well. Say: it was nice talking to you.",
+     "show": "Finish the chat",
+     "icon": "happy",
+     "core": true,
+     "hint": "You can add: see you tomorrow."
+    }
+   ],
+   "gap": "Ask her psychologist to check this one. You play someone her age, with an interest of your own. Give short answers with one detail in them, so she has something to pick up on. Looking at your face is optional: facing you is enough. Next step: try it with a cousin or a classmate her age."
+  },
+  {
+   "id": "l-idea",
+   "touchpoint": "afternoon",
+   "track": "friends",
+   "goalId": null,
+   "goalHint": "Join in with people her own age",
+   "supportId": "psych",
+   "icon": "idea",
+   "safety": "none",
+   "stretch": false,
+   "title": "My idea first",
+   "intro": "Your group needs ideas, and yours comes first today.",
+   "steps": [
+    {
+     "say": "Your class group is making a poster about one animal. Which animal do you pick?",
+     "show": "What's your idea?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "An elephant",
+      "A whale",
+      "A bee"
+     ]
+    },
+    {
+     "say": "Why did you pick that one?",
+     "show": "Tell us why",
+     "icon": "speak",
+     "core": false,
+     "ask": true,
+     "ideas": [
+      "I know a lot about it",
+      "It looks amazing"
+     ]
+    },
+    {
+     "say": "Now ask your helper for their idea. It's different from yours. That's okay.",
+     "show": "Hear another idea",
+     "icon": "listen",
+     "core": true,
+     "hint": "Say: what's your idea?"
+    },
+    {
+     "say": "Say something good about their idea. Then say yours again.",
+     "show": "Say both ideas",
+     "icon": "hands",
+     "core": true,
+     "hint": "Say: I like yours. My idea is."
+    },
+    {
+     "say": "What should the group do? Pick one, or mix them?",
+     "show": "Pick or mix?",
+     "icon": "create",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Pick mine",
+      "Pick theirs",
+      "Mix them"
+     ]
+    },
+    {
+     "say": "Start the poster together. You say what goes in the middle.",
+     "show": "Start the poster",
+     "icon": "flower",
+     "core": true,
+     "hint": "You can draw it, or ask your helper to."
+    },
+    {
+     "say": "Show it to your helper, and tell them which part was your idea.",
+     "show": "Share the poster",
+     "icon": "eye",
+     "core": true,
+     "hint": "Point to it, and say: this was my idea."
+    }
+   ],
+   "gap": "Ask her psychologist to check this one. This practises having her own idea before she hears anyone else's, then holding on to it. Don't share yours early, and don't improve hers. Have paper and a thick dark marker ready. Either of you can draw."
+  },
+  {
+   "id": "l-kind",
+   "touchpoint": "afternoon",
+   "track": "friends",
+   "goalId": null,
+   "goalHint": "Join in with people her own age",
+   "supportId": "psych",
+   "icon": "happy",
+   "safety": "none",
+   "stretch": false,
+   "title": "Kind or not?",
+   "intro": "Friends can make mistakes. Let's work out what's kind, and what to say.",
+   "steps": [
+    {
+     "say": "Someone says: give me your lunch, or I won't be your friend. Is that kind?",
+     "show": "Kind, or not?",
+     "icon": "bread",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "It's not kind",
+      "It's kind"
+     ]
+    },
+    {
+     "say": "Practise saying: stop, I don't like that. Use a strong voice.",
+     "show": "Say stop",
+     "icon": "lock",
+     "core": true,
+     "hint": "Sit up tall, and say it slowly."
+    },
+    {
+     "say": "If they don't stop, tell a grown-up. Practise it with your helper.",
+     "show": "Tell a grown-up",
+     "icon": "speak",
+     "core": true,
+     "hint": "Say what happened, then say who did it."
+    },
+    {
+     "say": "Someone your age is sitting alone, and looks sad. What could you do?",
+     "show": "What could you do?",
+     "icon": "sad",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Ask if they are okay",
+      "Sit with them",
+      "Tell a teacher"
+     ]
+    },
+    {
+     "say": "Practise it. Ask your helper: do you want to sit with me?",
+     "show": "Ask them to join",
+     "icon": "hands",
+     "core": false,
+     "hint": "If they say no, you can say: that's okay."
+    },
+    {
+     "say": "You grabbed the marker from a friend. What could you say?",
+     "show": "You made a mistake",
+     "icon": "storm",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "I'm sorry",
+      "You can have it back"
+     ]
+    },
+    {
+     "say": "Say sorry to your helper, and say what you'll do next time.",
+     "show": "Make it right",
+     "icon": "calm",
+     "core": true,
+     "hint": "Say: I'm sorry. Next time I'll wait."
+    }
+   ],
+   "gap": "Ask her psychologist to check this one. The stories are made up. If one is close to something real, let her talk and don't press. Tell her psychologist what came up, if she's happy for you to.",
+   "order": false
+  },
+  {
+   "id": "l-teach",
+   "touchpoint": "afternoon",
+   "track": "friends",
+   "goalId": null,
+   "goalHint": "Join in with people her own age",
+   "supportId": "psych",
+   "icon": "create",
+   "safety": "none",
+   "stretch": true,
+   "title": "Teach a game",
+   "intro": "Stretch quest. You're the teacher. Pick a game you know, and teach it to someone.",
+   "steps": [
+    {
+     "say": "Which game will you teach?",
+     "show": "Which game?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "A card game",
+      "A board game",
+      "A guessing game"
+     ]
+    },
+    {
+     "say": "Set the game up on the table.",
+     "show": "Set it up",
+     "icon": "chest",
+     "core": true,
+     "hint": "Take everything out, then find a place for each piece."
+    },
+    {
+     "say": "First, tell them how you win.",
+     "show": "Say how you win",
+     "icon": "flag",
+     "core": true,
+     "hint": "Start with: you win when."
+    },
+    {
+     "say": "Now tell them how to have a turn. Two or three rules is enough.",
+     "show": "Say the rules",
+     "icon": "list",
+     "core": true,
+     "hint": "Say what you do first, then what you do next."
+    },
+    {
+     "say": "Play one round. If they get stuck, help them.",
+     "show": "Play a round",
+     "icon": "wheel",
+     "core": true,
+     "hint": "Say whose turn it is."
+    },
+    {
+     "say": "Say: good game, whoever won.",
+     "show": "Say: good game",
+     "icon": "happy",
+     "core": true,
+     "hint": "You can say one thing they did well."
+    },
+    {
+     "say": "What was the hardest part of teaching?",
+     "show": "What was hard?",
+     "icon": "storm",
+     "core": false,
+     "ask": true,
+     "ideas": [
+      "Saying the rules",
+      "Waiting my turn",
+      "Nothing"
+     ]
+    }
+   ],
+   "gap": "Ask her psychologist to check this one. She's good with younger children, so start there if she likes, then teach someone her own age another day. Choose a seated game: cards, dominoes or a board game with large, clear pieces. Let her explain it her way before you help."
+  },
+  {
+   "id": "l-thanks",
+   "touchpoint": "afternoon",
+   "track": "faith",
+   "goalId": null,
+   "goalHint": null,
+   "supportId": "parent",
+   "icon": "sunrise",
+   "safety": "none",
+   "stretch": false,
+   "title": "Peace and thanks",
+   "intro": "Some words make people feel welcome. Today you use yours.",
+   "steps": [
+    {
+     "say": "Practise your family's greeting of peace. Listen to your parent first, then say it back.",
+     "show": "Our greeting",
+     "icon": "hands",
+     "core": true,
+     "hint": "Say it one part at a time."
+    },
+    {
+     "say": "Ask your parent what the greeting means. Then say it in your own words.",
+     "show": "What it means",
+     "icon": "idea",
+     "core": false,
+     "hint": "It's a kind wish for the other person."
+    },
+    {
+     "say": "Say the words your family says before you eat.",
+     "show": "Before we eat",
+     "icon": "bowl",
+     "core": true,
+     "hint": "Listen to your parent first, then say it back."
+    },
+    {
+     "say": "Now say the words your family says after you eat, to give thanks.",
+     "show": "After we eat",
+     "icon": "drink",
+     "core": true,
+     "hint": "Listen to your parent first, then say it back."
+    },
+    {
+     "say": "Now say the words your family says before you sleep.",
+     "show": "Before we sleep",
+     "icon": "moon",
+     "core": true,
+     "hint": "Listen to your parent first, then say it back."
+    },
+    {
+     "say": "Think about today. What are you thankful for?",
+     "show": "I'm thankful for",
+     "icon": "more",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "My family",
+      "Something I ate",
+      "Something I did"
+     ]
+    },
+    {
+     "say": "Who helped you today?",
+     "show": "Who helped you?",
+     "icon": "eye",
+     "core": false,
+     "ask": true,
+     "ideas": [
+      "Someone at home",
+      "Someone at school"
+     ]
+    },
+    {
+     "say": "Go and thank them, or send a message with your parent. Say what they helped with.",
+     "show": "Thank them",
+     "icon": "speak",
+     "core": true,
+     "hint": "Say: thank you for, and then what they did."
+    }
+   ],
+   "gap": "A parent runs this one, because the words come from you. The guide doesn't say any Arabic: you say your family's greeting and the words you use before and after eating and before sleep, and she says them back.",
+   "order": false
+  },
+  {
+   "id": "l-share",
+   "touchpoint": "afternoon",
+   "track": "faith",
+   "goalId": null,
+   "goalHint": null,
+   "supportId": "parent",
+   "icon": "bowl",
+   "safety": "none",
+   "stretch": false,
+   "title": "Share a plate",
+   "intro": "You're the host today. You make a plate to share, and you serve other people first.",
+   "steps": [
+    {
+     "say": "What could we put on a plate to share?",
+     "show": "What will you share?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Bananas",
+      "Mandarins",
+      "Crackers"
+     ]
+    },
+    {
+     "say": "Wash your hands, and dry them well.",
+     "show": "Wash hands",
+     "icon": "tap",
+     "core": true,
+     "hint": "Get in between your fingers."
+    },
+    {
+     "say": "How many people is it for? Count them, so everyone gets some.",
+     "show": "Count the people",
+     "icon": "list",
+     "core": true,
+     "hint": "Say each name, and count on your fingers."
+    },
+    {
+     "say": "Put the food on the plate. Make sure there's enough for everyone.",
+     "show": "Fill the plate",
+     "icon": "bowl",
+     "core": true,
+     "hint": "Put out one for each person, then check."
+    },
+    {
+     "say": "Offer it to everyone else first. Say: please have some.",
+     "show": "Serve others first",
+     "icon": "hands",
+     "core": true,
+     "hint": "Hold the plate still, or let your helper hold it."
+    },
+    {
+     "say": "Now sit and eat yours together.",
+     "show": "Eat together",
+     "icon": "happy",
+     "core": false,
+     "hint": "You did the work, so enjoy it."
+    },
+    {
+     "say": "Clear the plate, and wipe the table.",
+     "show": "Clear the plate",
+     "icon": "cloth",
+     "core": true,
+     "hint": "Wipe from one side to the other."
+    }
+   ],
+   "gap": "Food is halal, with no nuts and no fish, and an adult checks every label. Use food that needs no cutting or heat, like bananas, mandarins or plain crackers. Your helper carries the plate if walking with it is hard. Add your family's own table manners."
+  },
+  {
+   "id": "l-give",
+   "touchpoint": "afternoon",
+   "track": "faith",
+   "goalId": null,
+   "goalHint": null,
+   "supportId": "parent",
+   "icon": "jar",
+   "safety": "none",
+   "stretch": false,
+   "title": "Giving jar",
+   "intro": "A little, given often, can really help someone. Today you start a giving jar.",
+   "steps": [
+    {
+     "say": "Who could we help with a giving jar?",
+     "show": "Who could we help?",
+     "icon": "idea",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "People who need food",
+      "Animals",
+      "Someone we know"
+     ]
+    },
+    {
+     "say": "Make a label for your jar. You can write it, draw it, or say it for your helper to write.",
+     "show": "Make a label",
+     "icon": "list",
+     "core": true,
+     "hint": "One word is enough."
+    },
+    {
+     "say": "Look at the coins, and choose what to give. You decide how much.",
+     "show": "Choose your coins",
+     "icon": "coin",
+     "core": true,
+     "hint": "Feel the size and the edge of each coin."
+    },
+    {
+     "say": "Put your coins in the jar, one at a time. Count them out loud.",
+     "show": "Put them in",
+     "icon": "jar",
+     "core": true,
+     "hint": "Listen for each one landing."
+    },
+    {
+     "say": "You can give without money too. What could you do for someone tomorrow?",
+     "show": "Give without money",
+     "icon": "hands",
+     "core": true,
+     "ask": true,
+     "ideas": [
+      "Help with a job",
+      "Say something kind",
+      "Share something"
+     ]
+    },
+    {
+     "say": "Tell someone at home your plan for tomorrow, so they can remind you.",
+     "show": "Tell them your plan",
+     "icon": "speak",
+     "core": false,
+     "hint": "Say: tomorrow, I'm going to."
+    },
+    {
+     "say": "Choose a place for your jar, where everyone can add to it.",
+     "show": "Find its place",
+     "icon": "chest",
+     "core": true,
+     "hint": "Somewhere low, where everyone walks past."
+    }
+   ],
+   "gap": "Decide where the money goes and how much, before you start. It can be her own chore money or a coin from you. Have a clear jar, coins, paper and a thick dark marker ready. Next step: take the jar with her when you give it."
+  },
+  {
+   "id": "l-place",
+   "touchpoint": "afternoon",
+   "track": "faith",
+   "goalId": null,
+   "goalHint": null,
+   "supportId": "parent",
+   "icon": "moon",
+   "safety": "none",
+   "stretch": true,
+   "title": "Ready for prayer",
+   "intro": "Stretch quest. You get the prayer place ready for your family. It's a real job, and it helps everyone.",
+   "steps": [
+    {
+     "say": "Look at today's prayer times with your parent. Which prayer is next?",
+     "show": "Find the time",
+     "icon": "bell",
+     "core": true,
+     "hint": "Find today's date first, then the time that's coming."
+    },
+    {
+     "say": "Ask who is praying at home. Count how many mats you need.",
+     "show": "How many people?",
+     "icon": "list",
+     "core": true,
+     "hint": "Count on your fingers as they say yes."
+    },
+    {
+     "say": "Point to anything in the way. Your helper can move it, or you can move it together.",
+     "show": "Clear the space",
+     "icon": "broom",
+     "core": true,
+     "hint": "Look at the floor, from one side to the other."
+    },
+    {
+     "say": "Hold one end of the mat, while your helper holds the other. Unfold it together.",
+     "show": "Unfold the mats",
+     "icon": "cloth",
+     "core": true,
+     "hint": "Find the corners first."
+    },
+    {
+     "say": "Show your helper which way the mats go. They can lay them down.",
+     "show": "Which way?",
+     "icon": "eye",
+     "core": true,
+     "hint": "Ask your parent which wall to face."
+    },
+    {
+     "say": "Put out what people wear to pray, folded and ready.",
+     "show": "Clothes ready",
+     "icon": "shirt",
+     "core": false,
+     "hint": "Fold it in half, then in half again."
+    },
+    {
+     "say": "Tell everyone that it's ready.",
+     "show": "Call your family",
+     "icon": "speak",
+     "core": true,
+     "hint": "Say: it's ready, come and pray."
+    }
+   ],
+   "gap": "This is about getting the place ready, not about how to pray: that teaching is yours. Your helper does anything on the floor, so she doesn't bend or step over mats. Tell her how many people and which way the mats face."
+  }
+ ]
+}

@@ -8,7 +8,7 @@ import * as K from './packs.js';
 import * as Lv from './levels.js';
 import * as E from './everyday.js';
 import * as Sheets from './sheets.js';
-import { layer, big, leave, backdrop, buddyPic, soundIcon } from './adventure.js';
+import { layer, big, leave, backdrop, girlsPic, soundIcon } from './adventure.js';
 import { askScreen } from './kid.js';
 import { pic, show as stage } from './stage.js';
 import { h, mount, toast, deliverFile } from './ui.js';
@@ -35,10 +35,10 @@ function tell(t, idea, sit, done, again) {
   layer({ title: t.name, cls: 'veil', again: () => say(idea.say), mid: [pic(idea.pic, 270), h('div', { class: 'big-word' }, idea.show), lights(t)], foot: big('Got it', () => { FX.play('win'); done(); }) });
   say(text);
 }
-// Her idea first: she answers out loud before the buddy says it again.
+// Her idea first: she answers out loud before the voice says it again.
 function question(t, idea, next, before) {
   leave(); const log = extra => S.addLog({ kind: 'topic', topicId: t.id, ideaId: idea.id, title: `${t.name}: ${idea.show}`, question: idea.ask, touchpoint: 'afternoon', recall: null, level: Lv.set('topic').l, ...(before ? { earlier: true } : {}), ...extra });
-  askScreen({ title: t.name, prompt: before ? `This one is from another day. ${idea.ask}` : idea.ask, show: before ? 'From another day' : 'What do you remember?', icon: idea.pic, alone: true,
+  askScreen({ title: t.name, prompt: `${before ? 'This one is from another day.' : 'Your sister wants to know.'} ${idea.ask}`, show: before ? 'From another day' : 'What do you remember?', icon: idea.pic, alone: true,
     onAnswer: a => { log({ answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); next(); }, onSkip: () => { log({ skipped: true, outcome: 'skipped' }); next(); } });
 }
 
@@ -57,7 +57,7 @@ export function page(onBack) {
     now ? card(now, 'now') : null, h('div', { class: 'week', role: 'img', 'aria-label': 'Days you dived this week' }, days),
     past.length ? h('div', { class: 'picks' }, past.map(t => card(t, ''))) : null,
     E.heard().length ? h('div', { class: 'picks' }, E.heard().map(t => h('button', { class: 'pick topic', onclick: () => { FX.play('pop'); E.play(t, me); } }, pic(t.pic, 110), h('span', {}, t.name)))) : null,
-    did.length ? [h('div', { class: 'mid-word' }, 'I did this'), h('div', { class: 'picks' }, did.map(e => h('button', { class: 'pick', onclick: () => say(e.title + '.') }, pic(icon(e), 92), h('span', {}, e.title))))] : null);
+    did.length ? [h('div', { class: 'mid-word' }, 'I did this'), h('div', { class: 'picks' }, did.map(e => h('button', { class: 'pick', onclick: () => say((e.cover || e.title) + '.') }, pic(icon(e), 92), h('span', {}, e.cover || e.title))))] : null);
 }
 function one(t, onBack) {
   const me = () => one(t, onBack);

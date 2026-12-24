@@ -13,7 +13,8 @@ export function approved(tp) {
   return S.get().quests.filter(q => q.status === 'approved' && q.touchpoint === tp);
 }
 
-function rotate(list, salt = 0) { return list.length ? list[(dayIndex() + salt) % list.length] : null; }
+const pickAt = (list, n) => (list.length ? list[n % list.length] : null);
+function rotate(list, salt = 0) { return pickAt(list, dayIndex() + salt); }
 
 export function chooseAfternoon() {
   const s = S.get(); const d = S.day();
@@ -21,7 +22,8 @@ export function chooseAfternoon() {
   const pin = d.pin && all.find(q => q.id === d.pin);
   const core = pin && !pin.stretch ? pin : rotate(all.filter(q => !q.stretch && q.track === 'core'));
   const track = S.currentTrack();
-  const trackQ = rotate(all.filter(q => !q.stretch && q.track === track && q !== core), 1);
+  // Life-skill quests run every second day, so step on one quest every two days. Stepping daily would skip half of them.
+  const trackQ = pickAt(all.filter(q => !q.stretch && q.track === track && q !== core), Math.floor(dayIndex() / 2));
   const stretch = pin && pin.stretch ? pin : rotate(all.filter(q => q.stretch), 2);
   return { core, trackQ, stretch, track };
 }
@@ -43,7 +45,7 @@ export const questDone = () => !!(S.day().q && S.day().q.done);
 // Which sitting this is. School days go by the clock: about 15 minutes before school and 35 after.
 // Weekends and holidays have the same two sittings at any time, so the second one opens once the first is done.
 export function sitting(now = new Date()) {
-  const st = S.get().settings, done = !!(S.day().sit || {}).am; if (!st.splitDay) return 'pm';
+  const st = S.get().settings, done = !!(S.day().sit || {}).am; if (S.trial()) return S.trial().sit; if (!st.splitDay) return 'pm';
   if (isBigDay(now)) return done ? 'pm' : 'am'; return now.getHours() < st.afternoonFrom ? 'am' : 'pm';
 }
 // On a free day, leave her on the map for an hour after the first sitting unless she taps to carry on.
@@ -69,7 +71,7 @@ function questScreens(q, energy, { stretch = false } = {}) {
   const light = energy === 'low';
   const steps = q.steps.filter(st => !light || st.core !== false);
   // How often she picks the next step herself. Never the first step, and never on tired days.
-  const can = steps.length > 3 ? steps.filter((st, i) => i > 0 && !st.ask) : [], L = light ? 1 : Lv.level('quest'), asks = L === 1 ? [] : L === 2 ? [can[1], can.at(-2)] : L === 3 ? can.filter((_, i) => i % 2) : can;
+  const can = q.order !== false && steps.length > 3 ? steps.filter((st, i) => i > 0 && !st.ask) : [], L = light ? 1 : Lv.level('quest'), asks = L === 1 ? [] : L === 2 ? [can[1], can.at(-2)] : L === 3 ? can.filter((_, i) => i % 2) : can;
   return [
     { type: 'intro', quest: q, stretch },
     ...steps.flatMap((st, i) => [...(asks.includes(st) ? [{ type: 'whatNext', quest: q, step: st, opts: mixed([st, ...steps.filter((x, k) => k > i && !x.ask && x.icon !== st.icon).slice(0, 2), ...steps.filter((x, k) => k < i - 1 && !x.ask && x.icon !== st.icon).reverse()].slice(0, 3)) }] : []), { type: st.ask ? 'ask' : 'step', quest: q, step: st, i, n: steps.length }]),

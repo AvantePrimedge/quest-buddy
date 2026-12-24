@@ -92,15 +92,6 @@ const S = {
 export const LENGTH = { whale: 4400, dolphin: 1500, bubbles: 2300, waves: 3500, thunder: 2700, boat: 2400, bell: 2700, crab: 1800, rain: 2700, tap: 2200, crunch: 1600, rocket: 3200, radio: 2000, breath: 3200, marswind: 3300, clang: 1900, volcano: 3100, icecrack: 2700, river: 2900, lion: 2900, elephant: 2100, frog: 2200, eagle: 1900, snake: 2200, bee: 2200, birds: 2300, rustle: 2300, cricket: 2000, drum: 2400, harp: 2600, chisel: 2000, horn: 2100, fire: 2600, coins: 1600, beep: 1600, till: 1500, paper: 2100, doorbell: 1500 };
 export function play(name, arg) { if (!unlock() || ac.state !== 'running' || !S[name]) return; S[name](arg); }
 
-// The buddy's own voice: she picks one of these.
-export const BUDDY_SOUNDS = [
-  { id: 'sonar', name: 'Sonar', run: () => tone([[0, 740], [.5, 725]], { peak: .2, a: .004, hold: .05, r: .9, wet: 1 }) },
-  { id: 'call', name: 'Call', run: () => tone([[0, 190], [.35, 370], [.8, 240]], { peak: .26, a: .1, hold: .5, r: .4, vib: 5, wet: .6 }) },
-  { id: 'chime', name: 'Chime', run: () => [4, 7, 9].forEach((n, i) => tone([[0, pitch(n + 2)]], { peak: .12, r: .9, at: i * .1, wet: .7 })) },
-  { id: 'pulse', name: 'Pulse', run: () => [0, .22].forEach(at => tone([[0, 110], [.15, 82]], { type: 'triangle', peak: .42, a: .01, hold: .06, r: .16, at, wet: .5 })) },
-];
-export function buddySound(id) { if (unlock() && ac.state === 'running') (BUDDY_SOUNDS.find(b => b.id === id) || BUDDY_SOUNDS[0]).run(); }
-
 // Slow, quiet background: long low chords, with a far-off note now and then.
 export function music(on) {
   clearInterval(musicTimer); musicTimer = null; if (!on || !unlock()) return;

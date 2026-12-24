@@ -11,7 +11,7 @@ export const SKILLS = [
   { id: 'explore', name: 'Explore', up: 'after 3 right in a row without help', steps: ['Hear a fact, 2 answers to choose from', 'Hear a fact, 3 answers to choose from', 'Also remember one from another day', 'Predict the answer before hearing the fact, 3 answers', 'Predict the answer, 4 answers'] },
   { id: 'today', name: 'Day, date and weather', up: 'after 3 days of saying the day and date herself', steps: ['Day, date and weather, 3 choices', 'Also work out tomorrow, 4 choices', 'Also name the month', 'Also count the days to the weekend'] },
   { id: 'topic', name: 'Topic questions', up: 'after you rate 3 answers in a row "Remembered"', steps: ["Today's idea", "Today's idea and one from an earlier day", "Today's idea and two from earlier days"] },
-  { id: 'quest', name: 'Quest steps', up: 'after 3 right in a row without help', steps: ['The buddy says each step', 'She picks what comes next, twice', 'She picks what comes next, every second step', 'She picks what comes next, every step'] },
+  { id: 'quest', name: 'Quest steps', up: 'after 3 right in a row without help', steps: ['The voice says each step', 'She picks what comes next, twice', 'She picks what comes next, every second step', 'She picks what comes next, every step'] },
   { id: 'writing', name: 'Writing pages', up: 'after 3 pages rated "On her own" or "Supervision only"', steps: ['Trace', 'Copy', 'Copy and add', 'Key words', 'On her own'], start: 3 },
 ];
 export const skill = id => SKILLS.find(s => s.id === id);

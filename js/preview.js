@@ -11,7 +11,7 @@ let bar = null;
 export function preview({ world, everyday }) {
   const back = location.hash; V.unlock(); S.startPreview();
   S.update(s => { // open everything in this world, in the longer sitting, with nothing done yet
-    K.all().forEach(p => { if (p.world === world) s.adv.packs[p.id] = 'approved'; }); s.adv.open[world] = S.today(); Object.assign(s.settings, { playMinutes: 999, splitDay: false }); if (!s.settings.buddy.kind) s.settings.buddy.kind = 'manta';
+    K.all().forEach(p => { if (p.world === world) s.adv.packs[p.id] = 'approved'; }); s.adv.open[world] = S.today(); Object.assign(s.settings, { playMinutes: 999, splitDay: false }); 
     s.days[S.today()] = { energy: 'good', audible: null, sessions: {}, topic: { am: true, pm: true }, today: {}, sit: {} };
   });
   K.addQuests(); S.update(s => s.quests.forEach(q => { if (q.world === world && q.track === 'science') q.status = 'approved'; }));

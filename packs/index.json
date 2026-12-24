@@ -2,17 +2,7 @@
  "packs": [
   "underwater-1.json",
   "space-1.json",
-  "earth-1.json",
-  "animals-1.json",
-  "nature-1.json",
-  "history-1.json",
-  "money-1.json",
   "underwater-2.json",
-  "space-2.json",
-  "earth-2.json",
-  "animals-2.json",
-  "nature-2.json",
-  "history-2.json",
-  "money-2.json"
+  "space-2.json"
  ]
 }
