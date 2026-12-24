@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'/tmp/b3d'); import props; from props import *
-try: import props2
+try: import props2, props3, props4, props5
 except ModuleNotFoundError: pass
-a=sys.argv[1:]; out,size,sp=a[0],int(a[1]),int(a[2]); mask='mask' in a; names=[x for x in a[3:] if x!='mask']
+a=sys.argv[1:]; out,size,sp=a[0],int(a[1]),int(a[2]); mask='+' in a; names=[x for x in a[3:] if x!='+']
 for k in names:
     for ms in ([False,True] if mask else [False]):
         s=reset(size,size,16 if ms else sp); props.MASK=ms; random.seed(1); s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'; s.cycles.transparent_max_bounces=24
