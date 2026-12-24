@@ -3,7 +3,7 @@
 import * as S from './store.js';
 
 export const WORLDS = [
-  { id: 'underwater', name: 'Underwater', ready: true }, { id: 'space', name: 'Space' }, { id: 'earth', name: 'Awesome Earth' },
+  { id: 'underwater', name: 'Underwater', ready: true }, { id: 'space', name: 'Space', ready: true }, { id: 'earth', name: 'Awesome Earth' },
   { id: 'animals', name: 'Animal Kingdom' }, { id: 'nature', name: 'Nature' }, { id: 'history', name: 'Ancient History' }, { id: 'money', name: 'World of Money' },
 ];
 export const PEARLS_TO_OPEN = 5;
@@ -17,7 +17,9 @@ export const content = (world, kind) => approved(world).slice().reverse().flatMa
 export const isNew = world => approved(world).some(p => !p.starter && !S.get().adv.seen[p.id]);
 export function markSeen(world) { const ps = approved(world).filter(p => !S.get().adv.seen[p.id]); if (ps.length) S.update(s => ps.forEach(p => { s.adv.seen[p.id] = true; })); }
 
-export function isOpen(id) { const i = WORLDS.findIndex(w => w.id === id); return i === 0 || pearls(WORLDS[i - 1].id) >= PEARLS_TO_OPEN; }
+// A world opens in its own week, or sooner when she has five pearls from the world before it. Once open it stays open.
+export function isOpen(id) { const i = WORLDS.findIndex(w => w.id === id), s = S.get(), t = S.today(); return i === 0 || pearls(WORLDS[i - 1].id) >= PEARLS_TO_OPEN || pearls(id) > 0 || Object.entries(s.plan.weeks).some(([w, x]) => w <= t && x.world === id); }
+export const canPlay = w => !!w.ready && approved(w.id).length > 0;
 export const pearls = id => S.get().adv.pearls[id] || 0;
 export function addPearl(id) { S.update(s => { s.adv.pearls[id] = (s.adv.pearls[id] || 0) + 1; }); return pearls(id); }
 

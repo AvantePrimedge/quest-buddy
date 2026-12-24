@@ -19,22 +19,27 @@ A daily program and iPad app that builds her independence in daily living and he
 
 ## Her day
 
-The first time she opens it, she makes her buddy: creature, colour, sound and name. After that she taps her energy, then sees her map of worlds.
+The first time she opens it, she makes her buddy: creature, colour, sound and name. After that each day has two sittings, and she carries on where she stopped.
 
 | Part | What happens |
 | --- | --- |
-| **World adventure** (after school, or any time) | 10 minutes of play, a one-minute calm break, one real-life quest, then a 3-minute surprise. She can go straight to the quest. All three times are in Settings. |
+| **Before school** | This week's topic, one idea, the energy check, then one game (or 5 minutes). |
+| **After school** | What does she remember? The idea again, the rest of the 10 minutes of play, a one-minute calm break, one real-life quest, then a 3-minute surprise. She can go straight to the quest. All times are in Settings, and the day can be set back to one sitting. |
 | **Morning** | Recall questions on last night's chapter, the morning routine quest and her morning chores. |
 | **Chores** | Her part of the family roster. |
 | **Story** (evening) | Recap of her wins, "Show the family" on Sundays, then Audible. |
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
 | **Big quest** | Weekends, or every day when School holidays is on. |
 
-**Games in Underwater:** Listen (guess the sound), Feed (remember an order for the anglerfish), Create (mirror drawing in light that plays notes) and Story (spin a deep-sea scene, watch it, say how it feels). Listen and Feed me get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
+**A world a week.** The week's topic is a world, with five ideas, one a day. Underwater is week one and Space is week two. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
+
+**Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. Parents set the level (trace, copy, on her own) under Print. Agree it with her OT.
+
+**Games:** Listen (guess the sound), Feed or Pack (remember an order), Create (mirror drawing in light that plays notes) and Story (spin a scene, watch it, say how it feels). Listen and Feed get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
 
 **The buddy steps in.** After about 9 seconds of quiet in a game, or 45 seconds in a real task, the buddy offers a hint.
 
-**Pearls and worlds.** Every session that reaches the quest or surprise earns a pearl, whether she finished or tried, on tired days too. Five pearls open the next world. Only Underwater is built; an unlocked world that isn't built yet says "Nearly ready".
+**Pearls and worlds.** One pearl a day, whether she finished or tried, on tired days too. If she only did the morning, the pearl is waiting next time. A world opens in its own week, or sooner with five pearls from the world before it. An open world without an approved pack says "Nearly ready".
 
 Rules on every quest:
 
@@ -53,6 +58,10 @@ That check is the NDIS evidence. The log also records how many times the buddy g
 ## Input from the team (under 2 minutes, no login)
 
 The input page runs on the person's phone. They tap their role, the type of note and a goal, then type or dictate one line and hit Send. Their phone sends you a text with a short code. Copy that text into **Parent view → Inbox** to add it. A "Quest idea" becomes a draft quest for you to finish and approve.
+
+## Parent view
+
+Behind the PIN on her iPad: **Learning plan** (this week and the next four, ideas heard, answers to rate, topic editor), **Print**, **Usage** (minutes, sittings, quests, plus a weekly summary to send to a phone), **Updates** (version, what changed, new packs). Nothing is sent by itself and nothing is stored online.
 
 ## Evidence and export
 
@@ -93,7 +102,7 @@ The input page runs on the person's phone. They tap their role, the type of note
 2. Record the voice: `node tools/collect_lines.mjs`, then `python tools/make_voice.py MODEL.onnx VOICES.bin`. It's free and only records new lines. The model files are on the [kokoro-onnx releases page](https://github.com/thewh1teagle/kokoro-onnx/releases).
 3. Bump `VERSION` in `sw.js`.
 
-The pack arrives on the iPad the next time it's online. It waits in **Parent view → Worlds** until a parent approves it. Quests inside a pack also need their own approval. A new world needs `ready: true` in `js/packs.js`, its own scene in `js/adventure.js`, and a pack.
+The pack arrives on the iPad the next time it's online. It waits in **Parent view → Updates** until a parent approves it. Quests inside a pack also need their own approval. A new world needs `ready: true` in `js/packs.js`, an entry in `PLACES` and a background in `js/adventure.js`, and a pack with a `topic` (five ideas, an open question and four pictures).
 
 Food quests: halal, no nuts, no fish, and the adult checks the labels.
 
@@ -119,6 +128,10 @@ Food quests: halal, no nuts, no fish, and the adult checks the labels.
 - `art.js`: every picture, drawn in code
 - `fx.js`: sound effects and music, made on the iPad
 - `stage.js`: the animated background
+- `plan.js`: weekly topic, ideas, usage and the weekly summary, as plain data
+- `topics.js`: topic screens, My topics and the writing pages
+- `sheets.js`: draws the A4 pages and the PDF
+- `parentplan.js`: learning plan, print, usage and updates
 - `packs.js`: worlds, pearls and content packs
 - `ui.js`
 - `input.js`

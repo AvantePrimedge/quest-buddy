@@ -114,12 +114,46 @@ const CREATURES = {
     skin(g, limb(g, P, 34, 4), c); g.lineWidth = 1.8; g.strokeStyle = rgba(c, .7); for (let k = 3; k < 14; k++) { const p = P[k], w = 14 - k * .7; g.beginPath(); g.moveTo(p[0] - w, p[1] - 2); g.quadraticCurveTo(p[0], p[1] + 5, p[0] + w, p[1] - 2); g.stroke(); }
     skin(g, () => { g.beginPath(); g.moveTo(-14, -48); g.bezierCurveTo(-18, -74, -6, -84, -4, -98); g.lineTo(3, -86); g.lineTo(12, -96); g.lineTo(14, -82); g.bezierCurveTo(28, -80, 32, -72, 34, -66); g.lineTo(66, -54); g.lineTo(69, -44); g.lineTo(36, -48); g.bezierCurveTo(28, -36, 0, -30, -14, -48); g.closePath(); }, c); lights(g, c, o, [4, 7, 10].map(k => [P[k][0] + 8, P[k][1], 2.4])); eye(g, 16, -63, 5.6, c); g.restore();
   },
+  // ---- space. Side views face right or up. ----
+  rocket(g, c, o) {
+    const fire = .35 + .65 * (o.puff || (o.talk ? .7 : .25)), fl = 1 + Math.sin(o.t * 23) * .1; g.save(); g.translate(0, -12); g.rotate(Math.sin(o.t * 1.1) * .03);
+    if (!ink) for (const [w, a, col] of [[1.5, .22, '#ff7a3c'], [1, .75, '#ff9a4d'], [.5, 1, '#fff3c4']]) { g.beginPath(); g.moveTo(-17 * w, 64); g.quadraticCurveTo(-14 * w, 64 + 46 * fire * fl, 0, 64 + 62 * fire * fl * Math.min(1, w + .2)); g.quadraticCurveTo(14 * w, 64 + 46 * fire * fl, 17 * w, 64); g.closePath(); g.fillStyle = rgba(col, a); g.fill(); }
+    for (const k of [-1, 1]) skin(g, () => { g.beginPath(); g.moveTo(k * 26, 14); g.quadraticCurveTo(k * 58, 30, k * 56, 74); g.quadraticCurveTo(k * 42, 56, k * 24, 54); g.closePath(); }, c, { glow: .5, k: .35 });
+    skin(g, () => { g.beginPath(); g.moveTo(0, -88); g.bezierCurveTo(38, -54, 38, 10, 22, 60); g.lineTo(-22, 60); g.bezierCurveTo(-38, 10, -38, -54, 0, -88); g.closePath(); }, '#cfe4f5', { k: .5 });
+    g.beginPath(); g.moveTo(-22, -54); g.quadraticCurveTo(0, -46, 22, -54); g.moveTo(-29, 26); g.quadraticCurveTo(0, 34, 29, 26); g.lineWidth = 3; g.strokeStyle = ink ? '#000' : lit(c, .2); g.stroke(); skin(g, () => { g.beginPath(); g.arc(0, -20, 14, 0, TAU); }, c, { glow: .6, k: .1 }); if (!ink) lights(g, c, o, [[0, 6, 3], [0, 16, 2.6]]); g.restore();
+  },
+  astronaut(g, c, o) {
+    const s = Math.sin(o.t * 1.2); g.save(); g.scale(.95, .95); g.rotate(s * .06); const suit = '#dfeaf4', part = (pts, a, b) => skin(g, limb(g, pts, a, b), suit, { glow: .4, k: .42, edge: 2.4 });
+    skin(g, () => rr(g, -40, -26, 80, 60, 12), suit, { glow: .5, k: .6 }); part([[-24, -14], [-54, 2 + s * 5], [-66, 30 + s * 9]], 27, 19); part([[24, -14], [54, -10 - s * 6], [72, -34 - s * 9]], 27, 19); part([[-13, 36], [-20, 64], [-24, 92 + s * 3]], 31, 23); part([[13, 36], [22, 62], [32, 88 - s * 3]], 31, 23);
+    skin(g, () => rr(g, -29, -24, 58, 70, 16), suit, { k: .34 }); skin(g, () => { g.beginPath(); g.arc(0, -56, 36, 0, TAU); }, suit, { k: .3 }); skin(g, () => { g.beginPath(); g.ellipse(3, -55, 25, 21, 0, 0, TAU); }, c, { glow: .7, k: .55 });
+    if (!ink) { g.beginPath(); g.ellipse(-5, -63, 9, 5, -.5, 0, TAU); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill(); } skin(g, () => rr(g, -15, 0, 30, 17, 4), c, { glow: 0, k: .4, edge: 2 }); lights(g, c, o, [[-7, 8, 2.4], [7, 8, 2.4]]); g.restore();
+  },
+  planet(g, c, o) { const ring = (a, b) => { for (const [r, w, al] of [[92, 8, .85], [77, 4, .5]]) { g.beginPath(); g.ellipse(0, 0, r, r * .25, -.3, a, b); g.lineWidth = ink ? 4 : w; g.strokeStyle = ink ? '#000' : lit(c, .55).replace(',1)', `,${al})`); g.stroke(); } }; ring(Math.PI, TAU); ball(g, c, 52, () => bands(g, c, 52, 6)); ring(0, Math.PI); },
+  jupiter(g, c, o) { ball(g, c, 80, () => { bands(g, c, 80, 9); g.beginPath(); g.ellipse(28, 26, 17, 10, -.1, 0, TAU); g.fillStyle = 'rgba(214,82,46,.9)'; g.fill(); }); },
+  mars(g, c, o) { ball(g, c, 74, () => { spots(g, 74, 'rgba(70,16,10,.5)', 11, 4, 19); g.beginPath(); g.ellipse(6, -70, 30, 11, .1, 0, TAU); g.fillStyle = 'rgba(255,244,236,.9)'; g.fill(); }); },
+  luna(g, c, o) { ball(g, c, 76, () => spots(g, 76, 'rgba(40,58,84,.5)', 17, 4, 16)); },
+  earth(g, c, o) { ball(g, c, 76, () => { g.fillStyle = '#3f9c62'; for (const [x, y, a, b, r] of [[-30, -30, 27, 19, .5], [-14, 20, 13, 29, .2], [34, -20, 24, 28, -.3], [46, 34, 17, 12, .2]]) { g.beginPath(); g.ellipse(x, y, a, b, r, 0, TAU); g.fill(); } g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 6; g.lineCap = 'round'; for (const [x, y, l] of [[-50, -4, 40], [4, 46, 46], [2, -52, 38]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 8, x + l, y); g.stroke(); } }); },
+  sun(g, c, o) { for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + o.t * .05, r = 80 + (i % 2) * 14 + Math.sin(o.t * 1.4 + i) * 3; g.beginPath(); g.moveTo(Math.cos(a) * 64, Math.sin(a) * 64); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.lineWidth = 6; g.lineCap = 'round'; g.strokeStyle = ink ? '#000' : rgba(c, .8); g.stroke(); } skin(g, () => { g.beginPath(); g.arc(0, 0, 52, 0, TAU); }, c, { glow: 1.6, k: 0, edge: 3 }); },
+  comet(g, c, o) { if (!ink) for (const [w, a] of [[34, .16], [22, .3], [11, .6]]) { const q = g.createLinearGradient(50, 0, -96, 0); q.addColorStop(0, rgba(c, a)); q.addColorStop(1, rgba(c, 0)); g.beginPath(); g.moveTo(50, -w); g.quadraticCurveTo(-20, -w * .7 + Math.sin(o.t * 2) * 5, -98, -w * .2); g.quadraticCurveTo(-20, w * .9 + Math.sin(o.t * 2) * 5, 50, w); g.closePath(); g.fillStyle = q; g.fill(); } else { g.lineWidth = 5; g.strokeStyle = '#000'; g.lineCap = 'round'; for (const y of [-20, 0, 20]) { g.beginPath(); g.moveTo(16, y); g.lineTo(-88 + Math.abs(y), y * 1.3); g.stroke(); } } g.save(); g.translate(52, 0); ball(g, c, 32, () => spots(g, 32, 'rgba(20,50,80,.45)', 6, 3, 7)); g.restore(); },
+  station(g, c, o) { g.save(); g.rotate(-.18 + Math.sin(o.t * .5) * .05); for (const k of [-1, 1]) for (const y of [-34, 34]) { skin(g, () => rr(g, k * 66 - 27, y - 28, 54, 56, 3), '#5b8cff', { glow: .4, k: .5, edge: 2.4 }); g.beginPath(); for (let i = -1; i < 2; i++) { g.moveTo(k * 66 - 27, y + i * 14); g.lineTo(k * 66 + 27, y + i * 14); } g.moveTo(k * 66, y - 28); g.lineTo(k * 66, y + 28); g.lineWidth = 1.6; g.strokeStyle = ink ? '#000' : 'rgba(190,215,255,.6)'; g.stroke(); } skin(g, () => rr(g, -92, -6, 184, 12, 4), '#cfe4f5', { glow: .3, k: .45, edge: 2 }); skin(g, () => rr(g, -19, -52, 38, 104, 15), '#cfe4f5', { k: .4 }); lights(g, c, o, [[0, -32, 4], [0, -12, 4], [0, 12, 4], [0, 32, 4]]); g.restore(); },
+  telescope(g, c, o) { g.lineCap = 'round'; for (const x of [-34, 0, 34]) { g.beginPath(); g.moveTo(0, 14); g.lineTo(x, 88); g.lineWidth = 7; g.strokeStyle = ink ? '#000' : '#a9c3d6'; g.stroke(); } g.save(); g.rotate(-.5); skin(g, () => rr(g, -62, -25, 90, 38, 7), c, { k: .4 }); skin(g, () => rr(g, 24, -33, 46, 54, 7), c, { k: .25 }); skin(g, () => rr(g, -84, -16, 24, 20, 4), c, { glow: .4, k: .5 }); g.restore(); },
+  flag(g, c, o) { const w = Math.sin(o.t * 2) * 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-52, -84); g.lineTo(-52, 90); g.lineWidth = 8; g.strokeStyle = ink ? '#000' : '#dceaf5'; g.stroke(); skin(g, () => { g.beginPath(); g.moveTo(-48, -80); g.bezierCurveTo(-10, -96 + w, 26, -64 - w, 76, -78); g.lineTo(76, 0); g.bezierCurveTo(26, 14 - w, -10, -18 + w, -48, -2); g.closePath(); }, c, { k: .3 }); },
+  tank(g, c, o) { for (const x of [-30, 30]) { skin(g, () => rr(g, x - 26, -52, 52, 132, 24), c, { k: .4 }); skin(g, () => rr(g, x - 9, -74, 18, 24, 4), '#cfe4f5', { glow: .3, k: .4 }); } g.beginPath(); g.moveTo(-30, -74); g.quadraticCurveTo(0, -98, 30, -74); g.lineWidth = 7; g.strokeStyle = ink ? '#000' : '#cfe4f5'; g.stroke(); skin(g, () => rr(g, -58, 0, 116, 18, 4), '#cfe4f5', { glow: .2, k: .5 }); },
+  rover(g, c, o) { for (const x of [-58, 0, 58]) { skin(g, () => { g.beginPath(); g.arc(x, 58, 23, 0, TAU); }, '#9db4c6', { glow: .3, k: .62 }); g.beginPath(); g.arc(x, 58, 8, 0, TAU); g.fillStyle = ink ? '#000' : '#dceaf5'; g.fill(); } skin(g, () => rr(g, -76, -8, 152, 44, 9), c, { k: .4 }); g.beginPath(); g.moveTo(38, -8); g.lineTo(38, -56); g.lineWidth = 8; g.strokeStyle = ink ? '#000' : '#cfe4f5'; g.stroke(); skin(g, () => rr(g, 14, -86, 54, 32, 7), '#cfe4f5', { k: .4 }); lights(g, c, o, [[30, -70, 5], [51, -70, 5]]); skin(g, () => rr(g, -72, -28, 70, 16, 3), '#5b8cff', { glow: .3, k: .4 }); },
   star(g, c, o) {
     g.save(); g.rotate(Math.sin(o.t * .7) * .1); const path = () => { g.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i / 5 * TAU, b = a + TAU / 10, m = Math.sin(o.t * 1.2 + i) * .1; const tx = Math.cos(a + m) * 94, ty = Math.sin(a + m) * 94; if (!i) g.moveTo(Math.cos(a - TAU / 10) * 28, Math.sin(a - TAU / 10) * 28); g.quadraticCurveTo(Math.cos(a - .24) * 58, Math.sin(a - .24) * 58, tx - Math.sin(-a) * 0 + Math.cos(a - 1.57) * 5, ty + Math.sin(a - 1.57) * 5); g.lineTo(tx + Math.cos(a + 1.57) * 5, ty + Math.sin(a + 1.57) * 5); g.quadraticCurveTo(Math.cos(a + .24) * 58, Math.sin(a + .24) * 58, Math.cos(b) * 28, Math.sin(b) * 28); } g.closePath(); }; skin(g, path, c);
     const L = [[0, 0, 4]]; for (let k = 1; k < 5; k++) for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i / 5 * TAU; L.push([Math.cos(a) * k * 18, Math.sin(a) * k * 18, 3 - k * .35]); } lights(g, c, o, L); g.restore();
   },
 };
 CREATURES.ray = CREATURES.manta;
+// A round world, lit from the upper left. detail() paints inside it.
+function ball(g, c, r, detail) {
+  const path = () => { g.beginPath(); g.arc(0, 0, r, 0, TAU); }; const q = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r * 1.1); q.addColorStop(0, lit(c, .5)); q.addColorStop(.5, c); q.addColorStop(1, dark(c, .72)); skin(g, path, c, { fill: q });
+  if (ink) { for (const [x, y, k] of [[-.35, -.2, .2], [.3, .25, .26], [.15, -.5, .12], [-.2, .5, .13]]) { g.beginPath(); g.arc(x * r, y * r, k * r, 0, TAU); g.lineWidth = 4; g.stroke(); } return; }
+  g.save(); path(); g.clip(); detail(); const s = g.createRadialGradient(-r * .4, -r * .45, r * .3, 0, 0, r * 1.15); s.addColorStop(0, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(1,4,20,.7)'); g.fillStyle = s; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+}
+function bands(g, c, r, n) { for (let i = 0; i < n; i += 2) { const y = -r + (i + .5) * 2 * r / n; g.beginPath(); g.moveTo(-r, y); g.bezierCurveTo(-r * .3, y + 5, r * .3, y - 3, r, y + 2); g.lineWidth = 2 * r / n * .8; g.strokeStyle = dark(c, .34); g.stroke(); } }
+function spots(g, r, col, n, a, b) { for (let i = 0; i < n; i++) { const an = i * 2.4, d = r * Math.sqrt((i + .4) / n) * .92, k = a + (i * 7 % (b - a)); g.beginPath(); g.arc(Math.cos(an) * d, Math.sin(an) * d, k, 0, TAU); g.fillStyle = col; g.fill(); g.beginPath(); g.arc(Math.cos(an) * d + k * .12, Math.sin(an) * d + k * .16, k, .3, 2.2); g.lineWidth = 1.8; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke(); } }
 
 // ---------- line icons, drawn on a 48-unit grid ----------
 const I = {
@@ -134,7 +168,7 @@ const I = {
   amazed: 'M24 4a20 20 0 1 0 .01 0M16 19v3M32 19v3M24 29a4 4.500 0 1 0 .01 0', happy: 'M24 4a20 20 0 1 0 .01 0M16 18v3M32 18v3M14 28c5 8 15 8 20 0', calm: 'M24 4a20 20 0 1 0 .01 0M13 20c2 2 5 2 7 0M28 20c2 2 5 2 7 0M17 31h14', sad: 'M24 4a20 20 0 1 0 .01 0M16 19v3M32 19v3M15 35c5-6 13-6 18 0', scared: 'M24 4a20 20 0 1 0 .01 0M15 17v4M33 17v4M13 33l4-4 4 4 4-4 4 4 4-4 3 3',
 };
 const P2 = {}; const pathOf = k => P2[k] || (P2[k] = new Path2D(I[k]));
-function icon(g, k, c) { g.save(); g.scale(3.7, 3.7); g.translate(-24, -24); g.lineCap = g.lineJoin = 'round'; const p = pathOf(k); for (const [w, a] of [[9, .1], [6, .16]]) { g.lineWidth = w; g.strokeStyle = rgba(c, a); g.stroke(p); } g.lineWidth = 3.2; g.strokeStyle = c; g.stroke(p); g.restore(); }
+function icon(g, k, c) { g.save(); g.scale(3.7, 3.7); g.translate(-24, -24); g.lineCap = g.lineJoin = 'round'; const p = pathOf(k); if (!ink) for (const [w, a] of [[9, .1], [6, .16]]) { g.lineWidth = w; g.strokeStyle = rgba(c, a); g.stroke(p); } g.lineWidth = 3.2; g.strokeStyle = c; g.stroke(p); g.restore(); }
 
 // ---------- objects ----------
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -159,7 +193,8 @@ const THINGS = {
 };
 for (const k of ['chest']) THINGS[k] = THINGS.treasure;
 
-const DEFAULT = { octopus: '#ff8a5c', turtle: '#3ff0b0', angler: '#8f9dff', jelly: '#ff78c4', crab: '#ff7a5c', whale: '#5cb8ff', fish: '#ffd75e', seahorse: '#ffd75e', star: '#ff9a4d', ray: '#3fdcff', manta: '#3fdcff', squid: '#ff78c4' };
+const DEFAULT = { octopus: '#ff8a5c', turtle: '#3ff0b0', angler: '#8f9dff', jelly: '#ff78c4', crab: '#ff7a5c', whale: '#5cb8ff', fish: '#ffd75e', seahorse: '#ffd75e', star: '#ff9a4d', ray: '#3fdcff', manta: '#3fdcff', squid: '#ff78c4',
+  rocket: '#ff7a5c', astronaut: '#ffb84d', planet: '#f0c68a', jupiter: '#e2a878', mars: '#e8693f', luna: '#c4d2e2', earth: '#3f8fe0', sun: '#ffd75e', comet: '#8fe6ff', station: '#ffd75e', telescope: '#9d8bff', flag: '#ff78c4', tank: '#3ff0b0', rover: '#ff9a4d' };
 // Older names used by saved or parent-made quests.
 const ALIAS = { ear: 'listen', art: 'create', reel: 'story', apple: 'crunch', sleepy: 'low',
   '🌅': 'sunrise', '👕': 'shirt', '👟': 'shoe', '🪥': 'brush', '🥣': 'bowl', '🎒': 'bag', '🥄': 'spread', '🧼': 'hands', '🤔': 'idea', '🫗': 'pour', '🫧': 'bubbles', '🍞': 'bread', '🧺': 'cloth', '🥚': 'egg', '👐': 'hands',
@@ -193,6 +228,18 @@ export function ocean(q, W, H, growth) {
   const spots = [[.065, .79, 1], [.935, .755, 1.05], [.16, .83, .6], [.885, .82, .62], [.02, .7, .7], [.985, .67, .7], [.235, .86, .5], [.8, .865, .55], [.11, .72, .5], [.905, .7, .5], [.29, .885, .4], [.73, .89, .42]], hues = [['#0b5a63', '#78ffeb'], ['#5a2350', '#ff9adb'], ['#26366f', '#a9b4ff'], ['#5c3a1c', '#ffc98a']];
   for (let i = 0; i < Math.min(spots.length, 4 + growth); i++) { const [x, y, k] = spots[i], [c, t] = hues[i % 4]; tips.length = 0; fan(x * W, y * H, H * .072 * k, -1.57 + (x < .5 ? .1 : -.1), 9 * k, 4, c); for (const [tx, ty] of tips) for (const [r, a] of [[6, .14], [3.6, .35], [1.7, 1]]) { q.beginPath(); q.arc(tx, ty, r * (.6 + k * .4), 0, TAU); q.fillStyle = rgba(t, a); q.fill(); } }
   floor(H * .925, '#010a14', H * .15, 'rgba(110,220,240,.18)');
+}
+
+// Everything that stands still in space: deep sky, glowing clouds, the ground she stands on, and the planets her pearls have added.
+export function cosmos(q, W, H, growth) {
+  S = 23; q.fillStyle = lin(q, 0, H, [0, '#0a0a2e'], [.55, '#120a38'], [1, '#03020f']); q.fillRect(0, 0, W, H);
+  for (const [x, y, r, c, a] of [[.2, .22, .5, '#5b3fd0', .42], [.82, .3, .46, '#1f6fd6', .34], [.6, .62, .5, '#b0408f', .24], [.42, .1, .3, '#2fb8c8', .2]]) { const n = q.createRadialGradient(x * W, y * H, 10, x * W, y * H, r * Math.max(W, H)); n.addColorStop(0, rgba(c, a)); n.addColorStop(1, rgba(c, 0)); q.fillStyle = n; q.fillRect(0, 0, W, H); }
+  for (let i = 0; i < 260; i++) { q.beginPath(); q.arc(R(0, W), R(0, H), R(.4, 1.5), 0, TAU); q.fillStyle = `rgba(255,255,255,${R(.25, .9)})`; q.fill(); }
+  const spots = [['planet', .09, .34, .13, '#f0c68a'], ['mars', .92, .2, .09, '#e8693f'], ['luna', .9, .55, .1, '#9fb2ff'], ['jupiter', .07, .64, .12, '#e2a878'], ['earth', .8, .1, .07, '#3f8fe0'], ['planet', .22, .12, .07, '#3ff0b0'], ['luna', .3, .3, .04, '#c4d2e2'], ['mars', .74, .36, .05, '#ff78c4'], ['planet', .97, .4, .08, '#9d8bff'], ['jupiter', .16, .5, .04, '#5ce6d8']];
+  for (const [k, x, y, s, c] of spots.slice(0, 1 + growth)) draw(q, k, x * W, y * H, H * s * 1.5, { color: c });
+  const ground = (y, a, col, rim) => { q.beginPath(); q.moveTo(-10, H + 10); for (let x = -10; x <= W + 20; x += 20) q.lineTo(x, y + Math.pow(x / W * 2 - 1, 2) * a + Math.sin(x * .013) * 5 + R(-2, 2)); q.lineTo(W + 10, H + 10); q.closePath(); q.fillStyle = col; q.fill(); q.lineWidth = 2; q.strokeStyle = rim; q.stroke(); };
+  ground(H * .87, H * .06, lin(q, H * .85, H, [0, '#2c2a5c'], [1, '#0b0a22']), 'rgba(190,180,255,.5)');
+  for (let i = 0; i < 11; i++) { const x = (i + .5) / 11 * W + R(-30, 30), y = H * R(.925, .985), r = R(14, 46); q.beginPath(); q.ellipse(x, y, r, r * .24, 0, 0, TAU); q.fillStyle = 'rgba(4,3,18,.6)'; q.fill(); q.beginPath(); q.ellipse(x, y, r, r * .24, 0, .2, Math.PI - .2); q.lineWidth = 1.8; q.strokeStyle = 'rgba(190,180,255,.4)'; q.stroke(); }
 }
 
 // ---------- worlds on the map ----------

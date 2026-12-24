@@ -75,56 +75,46 @@
   "id": "t-storm",
   "name": "Storms at sea",
   "pic": "storm",
-  "intro": "This week's topic is storms at sea.",
+  "intro": "This week we go back under the sea, for storms.",
   "ideas": [
    {
     "id": "wind",
     "show": "Wind makes waves",
     "pic": "wave",
     "say": "Wind makes waves. Stronger wind makes bigger waves.",
-    "ask": "What makes waves?",
-    "write": "Wind makes waves."
+    "ask": "What makes waves?"
    },
    {
     "id": "flash",
     "show": "Lightning, then thunder",
     "pic": "storm",
     "say": "You see lightning first. Then you hear thunder, because light is faster than sound.",
-    "ask": "Which comes first, lightning or thunder?",
-    "write": "Lightning is first."
+    "ask": "Which comes first, lightning or thunder?"
    },
    {
     "id": "salt",
     "show": "Rain is not salty",
     "pic": "rain",
     "say": "Rain is fresh water. The sea is salty.",
-    "ask": "How is the sea different from rain?",
-    "write": "The sea is salty."
+    "ask": "How is the sea different from rain?"
    },
    {
     "id": "calm",
     "show": "Calm down deep",
     "pic": "turtle",
     "say": "In a storm, the top of the sea is wild. Far below, it is much calmer.",
-    "ask": "Where is the sea calmer in a storm?",
-    "write": "The deep is calm."
+    "ask": "Where is the sea calmer in a storm?"
    },
    {
     "id": "safe",
     "show": "Go inside",
     "pic": "bell",
     "say": "In a storm, the safe place is inside.",
-    "ask": "Where should you go in a storm?",
-    "write": "I go inside."
+    "ask": "Where should you go in a storm?"
    }
   ],
   "sheets": {
-   "words": [
-    "wind",
-    "wave",
-    "rain",
-    "safe"
-   ],
+   "tell": "What do you do in a storm?",
    "pictures": [
     {
      "pic": "boat",

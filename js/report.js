@@ -79,7 +79,7 @@ export function report() {
       notes.length ? h('div', { class: 'small' }, h('b', {}, 'Team notes: '), h('ul', {}, notes.map(n => h('li', {}, `${fmtDate(n.date)}, ${n.role ? roleLabel(n.role) : ''} (${n.type}): “${n.text}”`)))) : null);
   };
 
-  const topicQ = log.filter(e => e.kind === 'topic' && !e.skipped), pagesDone = log.filter(e => e.kind === 'writing');
+  const topicQ = log.filter(e => e.kind === 'topic' && !e.skipped && !e.open), pagesDone = log.filter(e => e.kind === 'writing');
   const checkins = log.filter(e => e.kind === 'checkin');
   const lastCheck = {}; checkins.forEach(c => { lastCheck[c.date] = c.value; });
   const energyCounts = ENERGY.map(en => [en.label, Object.values(lastCheck).filter(v => v === en.id).length]);

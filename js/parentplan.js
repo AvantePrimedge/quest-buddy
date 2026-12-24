@@ -4,7 +4,7 @@ import * as K from './packs.js';
 import * as P from './planner.js';
 import * as L from './plan.js';
 import * as Sheets from './sheets.js';
-import { pagesFor, share, printPages, markWritten } from './topics.js';
+import { pagesFor, share, printPages, markWritten, setWords, levelToday } from './topics.js';
 import { h, toast, fmtDate } from './ui.js';
 import { TRACKS, ENERGY, HELP } from './content.js';
 import { card, field, select, badge, route } from './parent.js';
@@ -23,16 +23,18 @@ export const PLAN_VIEWS = {
   plan() {
     const now = L.weekOf(), t = L.topicFor(now), all = L.topics(), w = S.get().plan.weeks, pending = L.unrated(), quest = P.adventureQuest(), past = L.history().filter(x => x.week !== now);
     const opts = [['', 'Auto: next new topic'], ...all.map(x => [x.id, x.name])], pick = wk => select(opts, (w[wk] || {}).id || '', v => { L.setTopic(wk, v); route('plan'); });
-    const track = d => (TRACKS.find(x => x.id === S.currentTrack(new Date(d + 'T12:00:00'))) || {}).name;
+    const track = trackOf, tid = S.currentTrack(), skill = S.get().quests.filter(q => q.track === tid && q.touchpoint === 'afternoon' && q.status !== 'archived'), ok = skill.filter(q => q.status === 'approved');
     return [
       card(h('h2', {}, `This week: ${t ? t.name : 'no topic yet'}`), h('p', { class: 'muted' }, 'Her buddy names the topic at the start of both sittings. The morning gives her one idea. After school it asks her about that idea before saying it again.'),
         t ? L.progress(t).map(p => h('div', { class: 'idea-row' }, h('div', {}, h('b', {}, p.idea.show), h('div', { class: 'muted small' }, p.idea.say)), h('div', {}, badge(p.heardOn.length ? 'Heard ' + fmtDate(p.heardOn.at(-1)) : 'To come', p.heardOn.length ? 'good' : '')),
           p.answers.map(a => h('div', { class: 'said' }, `${fmtDate(a.date)}: “${said(a)}” `, badge(a.recall ? RECALL.find(r => r[0] === a.recall)[1] : 'Not rated'))))) : null,
         field('Change this week\'s topic', pick(now)),
         h('div', { class: 'row gap wrap' }, t ? h('a', { class: 'btn', href: `#/parent/topic/${t.id}` }, 'Edit this topic') : null, t && t.sheets ? h('a', { class: 'btn', href: '#/parent/print' }, 'Print writing pages') : null, h('a', { class: 'btn', href: '#/parent/topic/new' }, '+ New topic')),
-        h('p', { class: 'small' }, h('b', {}, 'Today\'s quest: '), quest ? quest.title : 'none approved', ' · ', h('b', {}, 'Life-skill track: '), track(now))),
+        h('p', { class: 'small' }, h('b', {}, 'Today\'s quest: '), quest ? quest.title : 'none approved')),
+      card(h('h2', {}, `Life skill this week: ${track(now)}`), h('p', { class: 'muted' }, 'It sits inside her after-school quest, on every second day. The other days keep practising daily living. Her buddy never announces it as a topic.'),
+        ok.length ? h('p', {}, h('b', {}, 'Quests: '), ok.map(q => q.title).join(', ')) : h('p', {}, h('b', {}, 'No approved quest for this skill yet. '), skill.length ? `Waiting for you: ${skill.map(q => q.title).join(', ')}.` : 'Until there is one, every day uses a daily-living quest.'), h('a', { class: 'btn', href: '#/parent/quests' }, 'Open quests')),
       pending.length ? card(h('h2', {}, `Answers to rate (${pending.length})`), pending.slice().reverse().map(e => h('div', { class: 'log-row' }, h('b', {}, e.question), h('div', { class: 'said' }, said(e)), rater(e, 'plan')))) : null,
-      card(h('h2', {}, 'Coming up'), [1, 2, 3, 4].map(n => { const wk = L.addDays(now, n * 7), x = L.topicFor(wk); return h('div', { class: 'idea-row' }, h('div', {}, h('b', {}, week(wk)), h('div', { class: 'muted small' }, `${x ? x.name : 'No topic'} · Track: ${track(wk)}`)), pick(wk)); }),
+      card(h('h2', {}, 'Coming up'), [1, 2, 3, 4].map(n => { const wk = L.addDays(now, n * 7), x = L.topicFor(wk); return h('div', { class: 'idea-row' }, h('div', {}, h('b', {}, week(wk)), h('div', { class: 'muted small' }, `${x ? x.name : 'No topic'} · Life skill: ${track(wk)}`)), pick(wk)); }),
         all.filter(x => !Object.values(w).some(y => y.id === x.id)).length ? null : h('p', { class: 'gap' }, 'There are no new topics left after this. Approve one in Updates, or write your own.')),
       K.waiting().filter(p => p.topic).length ? card(h('h2', {}, 'Waiting for you'), K.waiting().filter(p => p.topic).map(p => h('p', {}, p.topic.name)), h('a', { class: 'btn primary', href: '#/parent/worlds' }, 'Review in Updates')) : null,
       past.length ? card(h('h2', {}, 'Topics so far'), past.map(x => { const a = L.answers(x.topic.id); return h('div', { class: 'idea-row' }, h('div', {}, h('b', {}, x.topic.name), h('div', { class: 'muted small' }, `${week(x.week)} · ${L.progress(x.topic).filter(p => p.heardOn.length).length} of ${x.topic.ideas.length} ideas heard · ${a.length} answers, ${a.filter(e => e.recall === 'yes').length} remembered · ${L.written(x.topic.id).length} writing pages`))); })) : null,
@@ -41,20 +43,19 @@ export const PLAN_VIEWS = {
 
   topic(id) {
     const isNew = id === 'new', src = isNew ? null : L.topicById(id); if (!isNew && !src) return card(h('p', {}, 'Topic not found.'));
-    const t = src ? JSON.parse(JSON.stringify(src)) : { id: S.uid('t'), name: '', pic: 'more', world: 'underwater', ideas: [{}, {}, {}, {}, {}].map((_, i) => ({ id: 'i' + (i + 1), show: '', pic: 'more', say: '', ask: '', write: '' })), sheets: { words: [], pictures: [] } };
-    t.sheets = t.sheets || { words: [], pictures: [] };
+    const t = src ? JSON.parse(JSON.stringify(src)) : { id: S.uid('t'), name: '', pic: 'more', world: 'underwater', ideas: [{}, {}, {}, {}, {}].map((_, i) => ({ id: 'i' + (i + 1), show: '', pic: 'more', say: '', ask: '' })), sheets: { tell: '', pictures: [] } };
+    t.sheets = t.sheets || { tell: '', pictures: [] };
     const inp = (o, k, attrs = {}) => h('input', { value: o[k] || '', oninput: e => { o[k] = e.target.value; }, ...attrs }), pics = (o, k = 'pic') => select(PICTURES.concat(PICTURES.includes(o[k]) ? [] : [o[k]]).map(x => [x, x]), o[k], v => { o[k] = v; });
-    const words = h('input', { value: t.sheets.words.join(', '), placeholder: 'deep, dark, light, glow' });
     return [
       card(h('div', { class: 'row between' }, h('h2', {}, isNew ? 'New topic' : 'Edit topic'), h('a', { class: 'btn', href: '#/parent/plan' }, 'Cancel')),
         field('Topic name', inp(t, 'name', { maxlength: 24 })), field('Picture', pics(t)), field('World', select(K.WORLDS.map(w => [w.id, w.name]), t.world, v => { t.world = v; })),
         h('p', { class: 'muted small' }, 'Lines you write or change are spoken by the iPad voice until they are recorded.')),
-      t.ideas.map((x, i) => card(h('h3', {}, `Idea ${i + 1}`), field('On screen (max 5 words)', inp(x, 'show', { maxlength: 34 })), field('Picture', pics(x)), field('Buddy says', h('textarea', { rows: 2, oninput: e => { x.say = e.target.value; } }, x.say || '')), field('Buddy asks after school', inp(x, 'ask')), field('Short sentence to write', inp(x, 'write')))),
-      card(h('h3', {}, 'Writing pages'), field('Four short words, with commas', words), h('b', {}, 'Name it: picture and word'), [0, 1, 2, 3].map(i => { const p = t.sheets.pictures[i] || (t.sheets.pictures[i] = { pic: 'star', word: '' }); return h('div', { class: 'row gap' }, pics(p), field('', inp(p, 'word', { placeholder: 'word' }))); })),
+      t.ideas.map((x, i) => card(h('h3', {}, `Idea ${i + 1}`), field('On screen (max 5 words)', inp(x, 'show', { maxlength: 34 })), field('Picture', pics(x)), field('Buddy says', h('textarea', { rows: 2, oninput: e => { x.say = e.target.value; } }, x.say || '')), field('Buddy asks after school', inp(x, 'ask')))),
+      card(h('h3', {}, 'Writing pages'), field('Open question for "My idea"', inp(t.sheets, 'tell', { placeholder: 'What would you do down there?' })), h('b', {}, 'Name it: picture and word'), [0, 1, 2, 3].map(i => { const p = t.sheets.pictures[i] || (t.sheets.pictures[i] = { pic: 'star', word: '' }); return h('div', { class: 'row gap' }, pics(p), field('', inp(p, 'word', { placeholder: 'word' }))); })),
       card(h('button', { class: 'btn primary', onclick: () => {
         t.name = t.name.trim(); t.ideas = t.ideas.filter(x => (x.say || '').trim()).map(x => ({ ...x, show: (x.show || x.say).trim().split(/\s+/).slice(0, 5).join(' '), ask: (x.ask || '').trim() || 'What do you remember about it?' }));
         if (!t.name) return toast('Give it a name'); if (!t.ideas.length) return toast('Add at least one idea');
-        t.sheets.words = words.value.split(',').map(x => x.trim()).filter(Boolean).slice(0, 4); t.sheets.pictures = t.sheets.pictures.filter(p => p.word.trim()); if (t.name !== (src || {}).name) t.intro = `This week's topic is ${t.name}.`;
+        t.sheets.pictures = t.sheets.pictures.filter(p => p.word.trim()); if (t.name !== (src || {}).name) t.intro = `This week's topic is ${t.name}.`;
         S.update(s => { s.plan.topics[t.id] = { ...t, editedAt: new Date().toISOString() }; }); toast('Saved'); location.hash = '#/parent/plan';
       } }, 'Save'), !isNew && S.get().plan.topics[t.id] ? h('button', { class: 'btn', onclick: () => { S.update(s => { if (K.all().some(p => p.topic && p.topic.id === t.id)) delete s.plan.topics[t.id]; else s.plan.topics[t.id].archived = true; }); location.hash = '#/parent/plan'; } }, K.all().some(p => p.topic && p.topic.id === t.id) ? 'Undo my changes' : 'Remove topic') : null),
     ];
@@ -65,6 +66,7 @@ export const PLAN_VIEWS = {
     const to = S.today(), rows = L.usage(L.addDays(to, 1 - range), to), t = L.totals(rows), prev = L.totals(L.usage(L.addDays(to, 1 - 2 * range), L.addDays(to, -range))), en = r => (ENERGY.find(e => e.id === r.energy) || {}).label || '';
     const stat = (v, l, sub) => h('div', { class: 'stat' }, h('b', {}, v), l, sub ? h('div', { class: 'muted small' }, sub) : null), games = Object.entries(t.games).sort((a, b) => b[1] - a[1]);
     return [
+      summaryCard(),
       card(h('div', { class: 'row between' }, h('h2', {}, 'Usage'), h('div', { class: 'row gap' }, [7, 14, 28].map(n => h('button', { class: `chip${range === n ? ' sel' : ''}`, onclick: () => { range = n; route('usage'); } }, `${n} days`)))),
         h('div', { class: 'stats' }, stat(`${t.days} of ${range}`, 'days used', `Before that: ${prev.days}`), stat(mins(t.perDay), 'on a day she used it', `${mins(t.minutes)} in total`), stat(t.mornings, 'mornings finished'), stat(t.afternoons, 'after-school sittings finished'), stat(`${t.questsDone} of ${t.quests}`, 'quests completed'), stat(t.asked, 'days she asked to start')),
         h('p', { class: 'muted small' }, 'Minutes count only while her side is open and in use. Time doing a quest away from the screen can be missed.')),
@@ -79,21 +81,37 @@ export const PLAN_VIEWS = {
   // ---------------- PRINT ----------------
   print() {
     const s = S.get().plan, all = L.topics().filter(t => t.sheets), t = all.find(x => x.id === printing.topic) || L.topicFor() || all[0]; if (!t) return card(h('p', {}, 'No topic yet.'));
-    const set = (k, v) => { S.update(() => { s.writing[k] = v; }); route('print'); }, box = h('div', { class: 'sheets' }, 'Drawing the pages…'); let pages = []; const lv = Sheets.LEVELS.find(l => l.id === s.writing.level);
-    Sheets.fonts().then(() => { pages = pagesFor(t); box.replaceChildren(...pages.map(p => h('div', { class: 'sheet' }, h('b', {}, p.name), p.canvas, h('div', { class: 'row gap wrap' }, h('button', { class: 'btn sm', onclick: () => printPages([p]) }, 'Print this one'), h('button', { class: 'btn sm', onclick: () => { markWritten(t, p, { by: 'parent' }); toast('Added to her log'); route('print'); } }, 'She wrote it'))))); });
+    const set = (k, v) => { S.update(() => { s.writing[k] = v; }); route('print'); }, box = h('div', { class: 'sheets' }, 'Drawing the pages…'); let pages = []; const lv = Sheets.LEVELS.find(l => l.id === s.writing.level), own = h('div', {});
+    Sheets.fonts().then(() => { pages = pagesFor(t); const redraw = () => { pages = pagesFor(t); box.querySelectorAll('canvas').forEach((c, i) => c.replaceWith(pages[i].canvas)); };
+      own.replaceChildren(...pages.filter(p => p.speak).map(p => field(`${p.name}: ${p.ask}`, h('textarea', { rows: 2, placeholder: 'She hasn\'t said this one yet. She can say it on her Write page, or type what she tells you.', onchange: e => { setWords(t, p, e.target.value); redraw(); } }, L.wordsOf(p.entry)))));
+      box.replaceChildren(...pages.map((p, i) => h('div', { class: 'sheet' }, h('b', {}, p.name), p.canvas, h('div', { class: 'row gap wrap' }, h('button', { class: 'btn sm', onclick: () => printPages([pages[i]]) }, 'Print this one'), h('button', { class: 'btn sm', onclick: () => { markWritten(t, p, { by: 'parent' }); toast('Added to her log'); route('print'); } }, 'She wrote it'))))); });
     const done = L.written(t.id).slice().reverse();
     return [
       card(h('h2', {}, 'Writing pages'), field('Topic', select(all.map(x => [x.id, x.name]), t.id, v => { printing.topic = v; route('print'); })),
-        h('span', { class: 'f-label' }, 'How much she writes'), h('div', { class: 'chips' }, Sheets.LEVELS.map(l => h('button', { class: `chip${l.id === s.writing.level ? ' sel' : ''}`, onclick: () => set('level', l.id) }, l.name))), h('p', { class: 'muted small' }, lv.about),
-        h('span', { class: 'f-label' }, 'Words on a page'), h('div', { class: 'chips' }, [2, 3, 4].map(n => h('button', { class: `chip${n === s.writing.count ? ' sel' : ''}`, onclick: () => set('count', n) }, n))),
+        h('span', { class: 'f-label' }, 'How much she writes'), h('div', { class: 'chips' }, Sheets.LEVELS.map(l => h('button', { class: `chip${l.id === s.writing.level ? ' sel' : ''}`, onclick: () => set('level', l.id) }, l.name))), h('p', { class: 'muted small' }, lv.about + (levelToday() !== s.writing.level ? ' Today is a tired day, so these pages are for tracing.' : '')),
+        h('h3', {}, 'Her words'), h('p', { class: 'muted small' }, `She says it to her buddy, then writes it. Check what the iPad heard before you print. Up to ${Sheets.MAX_WORDS} words fit on a page.`), own,
+        h('span', { class: 'f-label' }, 'Pictures on "Name it"'), h('div', { class: 'chips' }, [2, 3, 4].map(n => h('button', { class: `chip${n === s.writing.count ? ' sel' : ''}`, onclick: () => set('count', n) }, n))),
         field('Count writing toward this goal (optional)', select([['', 'No goal'], ...S.get().goals.filter(g => g.status === 'current' || g.status === 'placeholder').map(g => [g.id, g.text])], s.writing.goalId || '', v => set('goalId', v || null))),
         h('div', { class: 'row gap wrap' }, h('button', { class: 'btn primary', onclick: () => pages.length && printPages(pages) }, 'Print all'), h('button', { class: 'btn', onclick: () => pages.length && share(t, pages) }, 'Share as PDF')),
-        h('p', { class: 'muted small' }, 'If Print does nothing on the iPad, tap Share as PDF and choose Print there. Page 3 uses what she said out loud to her buddy, when there is an answer. Ask her OT which level fits.')),
+        h('p', { class: 'muted small' }, 'If Print does nothing on the iPad, tap Share as PDF and choose Print there. Ask her OT which level fits.')),
       card(box),
       done.length ? card(h('h2', {}, 'Done on paper'), done.map(e => h('div', { class: 'log-row' }, h('div', {}, h('b', {}, e.title), h('span', { class: 'muted small' }, ` · ${fmtDate(e.date)} · ${(Sheets.LEVELS.find(l => l.id === e.level) || {}).name || ''}`)), h('div', { class: 'chips' }, HELP.map(x => h('button', { class: `chip${e.help === x.id ? ' sel' : ''}`, onclick: () => { S.update(() => { e.help = x.id; e.edited = new Date().toISOString(); }); route('print'); } }, x.label)))))) : null,
     ];
   },
 };
+
+export const trackOf = d => (TRACKS.find(x => x.id === S.currentTrack(new Date(d + 'T12:00:00'))) || {}).name;
+// ---------------- WEEKLY SUMMARY ----------------
+// Sent from the iPad by a parent, through Messages, Mail or anything else in the share sheet. Nothing is sent by itself.
+let sumWeek = 0;
+export function summaryCard() {
+  const wk = L.addDays(L.weekOf(), sumWeek * 7), todo = [K.waiting().length && `Approve new activities: ${K.waiting().map(p => p.title).join(', ')}`, L.unrated().length && `Rate ${L.unrated().length} topic answer${L.unrated().length > 1 ? 's' : ''}`].filter(Boolean);
+  const text = L.summary(wk, { help: HELP, track: trackOf(wk), todo: sumWeek ? [] : todo }), copy = async () => { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { toast('Press and hold the text to copy it'); } };
+  const el = card(h('div', { class: 'row between' }, h('h2', {}, 'Weekly summary'), h('div', { class: 'row gap' }, [[0, 'This week'], [-1, 'Last week']].map(([n, l]) => h('button', { class: `chip${sumWeek === n ? ' sel' : ''}`, onclick: () => { sumWeek = n; el.replaceWith(summaryCard()); } }, l)))),
+    h('pre', { class: 'summary' }, text), h('div', { class: 'row gap wrap' }, h('button', { class: 'btn primary', onclick: async () => { if (!navigator.share) return copy(); try { await navigator.share({ text }); } catch (e) { if (e.name !== 'AbortError') copy(); } } }, 'Send to a phone'), h('button', { class: 'btn', onclick: copy }, 'Copy')),
+    h('p', { class: 'muted small' }, 'You choose who gets it. It leaves out her name, her energy and her exact words.'));
+  return el;
+}
 
 // Stacked minutes per day. Tap or hover a day for its numbers; the table below holds the same data.
 function bars(rows) {

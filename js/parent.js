@@ -11,7 +11,7 @@ import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui
 import { SUPPORTS, TRACKS, TOUCHPOINTS, HELP, ENERGY } from './content.js';
 import { tickChore } from './kid.js';
 import { toCSV, backupJSON } from './report.js';
-import { PLAN_VIEWS, updatesCard } from './parentplan.js';
+import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan.js';
 
 let unlockedAt = 0;
 const UNLOCK_MS = 10 * 60 * 1000;
@@ -93,11 +93,13 @@ const VIEWS = {
     const stale = s.log.length > 0 && (!lb || (new Date(S.today()) - new Date(lb)) / 864e5 >= 7);
     return [
       setup,
+      K.waiting().length ? card(h('h2', {}, 'New activities are waiting'), h('p', {}, K.waiting().map(p => `${p.title} (${K.WORLDS.find(w => w.id === p.world).name})`).join(', '), '. She sees them once you approve them.'), h('a', { class: 'btn primary', href: '#/parent/worlds' }, 'Review')) : null,
+      [5, 6, 0].includes(new Date().getDay()) ? weeklyCard() : null,
       stale ? card(h('h2', {}, '💾 Time to back up'), h('p', {}, lb ? `Last backup ${fmtDate(lb)}.` : 'No backup yet.', ' Her log lives only on this iPad. If the iPad is lost or reset, it\'s gone.'), h('a', { class: 'btn primary', href: '#/parent/log' }, 'Back up now')) : null,
       card(h('h2', {}, fmtDate(S.today())),
         h('div', { class: 'facts' },
           h('div', {}, h('b', {}, 'Energy: '), e ? `${e.face} ${e.label} (${e.load})` : 'Not checked in yet'),
-          h('div', {}, h('b', {}, 'This week\'s track: '), (TRACKS.find(t => t.id === S.currentTrack()) || {}).name),
+          h('div', {}, h('b', {}, 'Life skill this week: '), (TRACKS.find(t => t.id === S.currentTrack()) || {}).name),
           h('div', {}, h('b', {}, 'This week\'s topic: '), (topicFor() || {}).name || 'none'),
           h('div', {}, h('b', {}, 'Sittings: '), `Morning ${(d.sit || {}).am ? '✓' : '—'} · After school ${d.pearl ? '✓' : d.q && !d.q.done ? 'stopped part-way' : '—'}`),
           h('div', {}, h('b', {}, 'Done: '), TOUCHPOINTS.map(t => `${t.name} ${P.sessionDone(t.id) ? '✓' : '—'}`).join(' · '))),
@@ -105,10 +107,10 @@ const VIEWS = {
         h('p', { class: 'muted small' }, 'Changing energy here is logged as a parent check-in.')),
       card(h('h2', {}, 'Set today\'s quests'),
         field('After-school quest', select([['', `Auto: ${aft.core ? aft.core.title : 'none approved'}`], ...aftAll.map(q => [q.id, `${q.title}${q.stretch ? ' (stretch)' : ''}`])], d.pin || '', v => { S.update(() => { d.pin = v || null; }); route('today'); })),
-        h('div', { class: 'muted small' }, `Track activity: ${aft.trackQ ? aft.trackQ.title : 'none approved for this track'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
+        h('div', { class: 'muted small' }, `Life skill quest: ${aft.trackQ ? aft.trackQ.title : 'none approved for this week'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
         field('Big quest', select([['', `Auto: ${(P.chooseBig() || {}).title || 'none approved'}`], ...bigAll.map(q => [q.id, q.title])], d.pinBig || '', v => { S.update(() => { d.pinBig = v || null; }); route('today'); })),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.settings.holidayMode ? true : null, onchange: ev => { S.update(st => { st.settings.holidayMode = ev.target.checked; }); route('today'); } }), ' School holidays (show Big quest every day)'),
-        field('Track this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
+        field('Life skill this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
       gaps.length ? card(h('h2', {}, 'Gaps to fill'), h('ul', {}, [...new Set(gaps)].map(g => h('li', {}, g))), h('a', { class: 'btn', href: '#/parent/quests' }, 'Go to quests')) : null,
     ];
   },
@@ -148,12 +150,12 @@ const VIEWS = {
     return [
       updatesCard(),
       card(h('h2', {}, 'Worlds'),
-        h('p', { class: 'muted' }, `Each day she finishes or tries earns one pearl, on tired days too. If she only does the morning, the pearl is there next time. ${K.PEARLS_TO_OPEN} pearls open the next world. Pearls are never lost.`),
-        h('ul', { class: 'checklist' }, K.WORLDS.map(w => h('li', {}, `${w.name}: ${K.isOpen(w.id) ? (w.ready ? 'open' : 'unlocked, not built yet') : 'locked'}, ${K.pearls(w.id)} pearl${K.pearls(w.id) === 1 ? '' : 's'}`)))),
+        h('p', { class: 'muted' }, `Each day she finishes or tries earns one pearl, on tired days too. If she only does the morning, the pearl is there next time. A world opens in its own week, or sooner with ${K.PEARLS_TO_OPEN} pearls from the world before it. Pearls are never lost and open worlds stay open.`),
+        h('ul', { class: 'checklist' }, K.WORLDS.map(w => h('li', {}, `${w.name}: ${K.isOpen(w.id) ? (K.canPlay(w) ? 'open' : w.ready ? 'waiting for your approval' : 'not built yet') : 'locked'}, ${K.pearls(w.id)} pearl${K.pearls(w.id) === 1 ? '' : 's'}`)))),
       card(h('h2', {}, 'New activities'),
         h('p', { class: 'muted' }, 'New packs arrive by themselves when the iPad is online. She sees one only after you approve it, and its world glows on her map.'),
         packs.filter(p => !p.starter).map(p => { const st = K.statusOf(p); const set = v => { S.update(x => { x.adv.packs[p.id] = v; }); K.addQuests(); route('worlds'); };
-          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Foods', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Creatures', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
+          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Things to feed or pack', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Finds', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
           return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, p.title), h('div', { class: 'pills' }, badge(st === 'approved' ? 'Approved' : st === 'declined' ? 'Hidden' : 'Needs approval', st === 'approved' ? 'good' : 'warn'), badge(K.WORLDS.find(w => w.id === p.world).name)),
             h('details', {}, h('summary', {}, 'See everything in it'), parts.map(([t, xs]) => h('div', {}, h('b', {}, t), h('ul', {}, xs.map(x => h('li', {}, x))))))),
             h('div', { class: 'q-act' }, st !== 'approved' ? h('button', { class: 'btn primary', onclick: () => set('approved') }, 'Approve') : null, st !== 'declined' ? h('button', { class: 'btn', onclick: () => set('declined') }, st === 'approved' ? 'Hide' : 'Not this one') : null)); })),

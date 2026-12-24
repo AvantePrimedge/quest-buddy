@@ -52,9 +52,16 @@ const S = {
   crab() { for (const at of [0, .16, .5, .66, 1, 1.16, 1.5, 1.66]) noise({ type: 'bandpass', f: 2600, q: 4, peak: .55, a: .002, hold: .01, r: .04, at }); },
   rain() { noise({ type: 'highpass', f: 2500, peak: .13, a: .3, hold: 1.8, r: .5 }); for (let i = 0; i < 26; i++) tone([[0, 1500 + Math.random() * 2000]], { peak: .04, hold: 0, r: .03, at: Math.random() * 2.2 }); },
   tap() { noise({ type: 'bandpass', f: 1500, q: .6, peak: .4, a: .1, hold: 1.8, r: .2 }); for (let i = 0; i < 14; i++) tone([[0, 500 + Math.random() * 400], [.05, 1100]], { peak: .06, hold: .01, r: .04, at: .1 + i * .13 }); },
+  // space
+  rocket() { noise({ f: 90, f2: 900, q: .7, peak: .7, a: .9, hold: .8, r: 1.3 }); noise({ type: 'bandpass', f: 1400, f2: 500, q: .6, peak: .16, a: .5, hold: 1, r: 1.2 }); tone([[0, 38], [1.6, 70]], { type: 'sawtooth', peak: .16, a: .6, hold: 1, r: 1 }); },
+  radio() { noise({ type: 'bandpass', f: 1900, q: 1.4, peak: .16, a: .01, hold: 1.7, r: .1 }); for (const at of [.1, .75, 1.4]) tone([[0, 1180]], { type: 'square', peak: .06, a: .004, hold: .16, r: .03, at }); },
+  breath() { for (const at of [0, 1.7]) { noise({ type: 'bandpass', f: 500, f2: 1500, q: 1.1, peak: .5, a: .35, hold: .1, r: .25, at }); noise({ type: 'bandpass', f: 1100, f2: 320, q: 1.1, peak: .42, a: .15, hold: .15, r: .5, at: at + .8 }); } },
+  marswind() { for (const [at, f] of [[0, 260], [1.2, 340]]) noise({ type: 'bandpass', f, f2: f * 1.9, q: 2.4, peak: .7, a: .8, hold: .3, r: .9, at }); },
+  clang1() { for (const [f, p] of [[210, .2], [437, .13], [691, .08], [1130, .05]]) tone([[0, f]], { peak: p, a: .003, hold: 0, r: .7, wet: .5 }); noise({ type: 'lowpass', f: 1800, f2: 300, peak: .4, a: .002, hold: .01, r: .08 }); },
+  clang() { this.clang1(); setTimeout(() => this.clang1(), 900); },
   crunch() { for (const at of [0, .6, 1.2]) for (let i = 0; i < 6; i++) noise({ type: 'bandpass', f: 1200 + Math.random() * 2200, q: 1.5, peak: .4, a: .002, hold: .012, r: .03, at: at + i * .035 + Math.random() * .01 }); },
 };
-export const LENGTH = { whale: 4400, dolphin: 1500, bubbles: 2300, waves: 3500, thunder: 2700, boat: 2400, bell: 2700, crab: 1800, rain: 2700, tap: 2200, crunch: 1600 };
+export const LENGTH = { whale: 4400, dolphin: 1500, bubbles: 2300, waves: 3500, thunder: 2700, boat: 2400, bell: 2700, crab: 1800, rain: 2700, tap: 2200, crunch: 1600, rocket: 3200, radio: 2000, breath: 3200, marswind: 3300, clang: 1900 };
 export function play(name, arg) { if (!unlock() || ac.state !== 'running' || !S[name]) return; S[name](arg); }
 
 // The buddy's own voice: she picks one of these.

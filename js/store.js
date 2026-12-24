@@ -50,7 +50,7 @@ function fresh() {
     inbox: [],
     world: [],
     adv: { pearls: {}, crew: [], art: [], packs: {}, seen: {}, levels: {} }, // her worlds
-    plan: { weeks: {}, topics: {}, writing: { level: 1, count: 4, goalId: null } }, // topic per week (keyed by its Monday), parent-written topics, writing pages
+    plan: { weeks: {}, topics: {}, writing: { level: 2, count: 4, goalId: null } }, // topic per week (keyed by its Monday), parent-written topics, writing pages
     deviceId: uid('d'),        // with each record's own id and time, lets two copies be merged one day
   };
 }

@@ -3,11 +3,13 @@
 import { draw } from './art.js';
 
 export const LEVELS = [
-  { id: 1, name: 'Trace', about: 'She writes over grey letters.' },
-  { id: 2, name: 'Copy', about: 'She sees the word and writes it underneath.' },
+  { id: 1, name: 'Trace', about: 'She writes over grey letters. Tired days always use this one.' },
+  { id: 2, name: 'Copy', about: 'She sees her words and writes them underneath.' },
   { id: 3, name: 'On her own', about: 'Pictures and questions only. She writes from memory.' },
 ];
-export const KINDS = [{ id: 'words', name: 'Topic words' }, { id: 'pictures', name: 'Name it' }, { id: 'own', name: 'My own words' }];
+// Every page starts with her saying it. The first two print her own words.
+export const KINDS = [{ id: 'own', name: 'My answer', speak: true }, { id: 'tell', name: 'My idea', speak: true }, { id: 'pictures', name: 'Name it' }];
+export const MAX_WORDS = 8; // on one page
 const W = 1240, H = 1754, M = 90, INK = '#000', GREY = '#a8a8a8', FONT = 'Andika'; // A4 at 150 dots per inch
 let ready = null;
 export const fonts = () => ready || (ready = Promise.all([document.fonts.load(`100px ${FONT}`), document.fonts.load('600 40px Sora'), document.fonts.load('700 40px Sora')]));
@@ -24,28 +26,22 @@ const model = (g, t, x, y, size, level, max) => text(g, t, x + 14, y, size, { co
 // Break a sentence into lines that fit at full writing size.
 function wrap(g, t, size, max) { g.font = `400 ${size}px ${FONT}`; const out = []; for (const w of t.split(/\s+/)) { const last = out.at(-1); if (last && g.measureText(last + ' ' + w).width <= max) out[out.length - 1] = last + ' ' + w; else out.push(w); } return out; }
 
-const DO = { words: ['Trace each word.', 'Copy each word.', 'Write each word in a sentence.'], pictures: ['Trace the names.', 'Copy the names.', 'Write the names.'], own: ['Say it. Then trace it.', 'Say it. Then copy it.', 'Say it. Then write it.'] };
+const DO = ['Say it. Then trace it.', 'Say it. Then copy it.', 'Say it. Then write it.'];
 
-// said: her own spoken answer to this idea, if she gave one. Writing her own words is the point of page 3.
-export function page(kind, topic, { level = 1, count = 4, idea, said } = {}) {
+// ask: the question at the top. words: what she said out loud, checked by a grown-up.
+export function page(kind, topic, { level = 1, count = 4, ask, words = '' } = {}) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
   const full = W - 2 * M, n = KINDS.findIndex(k => k.id === kind);
-  draw(g, topic.pic, W - M - 75, 150, 150, { t: 1.3, ink: true }); text(g, topic.name, M, 140, 66, { font: 'Sora', weight: 700, max: full - 190 }); text(g, DO[kind][level - 1], M, 212, 44, { font: 'Sora', weight: 600, max: full - 190 });
+  draw(g, topic.pic, W - M - 75, 150, 150, { t: 1.3, ink: true }); text(g, topic.name, M, 140, 66, { font: 'Sora', weight: 700, max: full - 190 }); text(g, DO[level - 1], M, 212, 44, { font: 'Sora', weight: 600, max: full - 190 });
   g.fillStyle = INK; g.fillRect(M, 252, full, 5); const top = 290, bottom = H - 110, area = bottom - top;
-  if (kind === 'words') {
-    const list = topic.sheets.words.slice(0, count), row = area / list.length, size = Math.min(150, row * (level === 2 ? .36 : .5));
-    list.forEach((w, i) => { const y = top + row * i;
-      if (level === 1) { const b = y + row * .72; rule(g, M, b, full, size); g.font = `400 ${size}px ${FONT}`; const step = Math.max(g.measureText(w).width + 70, full / 2); model(g, w, M, b, size, 1); if (step < full - 100) { g.fillStyle = INK; } } // word, then room to write it again
-      else if (level === 2) { text(g, w, M + 14, y + row * .4, size); rule(g, M, y + row * .86, full, size); }
-      else { text(g, w, M, y + row * .26, size * .5, { weight: 400 }); rule(g, M, y + row * .82, full, size * .85); } });
-  } else if (kind === 'pictures') {
+  if (kind === 'pictures') {
     const list = topic.sheets.pictures.slice(0, count), row = area / list.length, art = Math.min(300, row * .86), x = M + 340, size = Math.min(140, row * (level === 2 ? .34 : .44));
     list.forEach((p, i) => { const y = top + row * i; draw(g, p.pic, M + 150, y + row * .5, art, { t: 1.3, ink: true }); const b = y + row * (level === 2 ? .86 : .68); if (level === 2) text(g, p.word, x + 14, y + row * .4, size); rule(g, x, b, full - 340, size); if (level === 1) model(g, p.word, x, b, size, 1, full - 340); });
   } else {
-    const q = wrap(g, idea.ask, 56, full), size = 120, step = 235; q.forEach((l, i) => text(g, l, M, top + 66 + i * 74, 56)); let y = top + 66 + q.length * 74 + 110;
-    const words = (said || idea.write || idea.show).trim().split(/\s+/).slice(0, 8).join(' '), lines = wrap(g, words, size, full - 28);
+    const q = wrap(g, ask, 56, full), size = 120, step = 235; q.forEach((l, i) => text(g, l, M, top + 66 + i * 74, 56)); let y = top + 66 + q.length * 74 + 110;
+    const lines = wrap(g, words.trim().split(/\s+/).slice(0, MAX_WORDS).join(' '), size, full - 28);
     if (level < 3) for (const l of lines) { if (level === 1) { if (y > bottom) break; rule(g, M, y, full, size); model(g, l, M, y, size, 1, full); y += step; } else { if (y + step * .8 > bottom) break; model(g, l, M, y - 20, size * .8, 2, full); y += step * .72; rule(g, M, y, full, size); y += step * .92; } }
-    while (y <= bottom && level !== 2) { rule(g, M, y, full, size); y += step; if (level === 1 && y > top + area * .72) break; }
+    while (y <= bottom && (level !== 2 || !words.trim())) { rule(g, M, y, full, size); y += step; if (level === 1 && y > top + area * .72) break; }
   }
   text(g, `Page ${n + 1} of 3`, M, H - 56, 28, { font: 'Sora', weight: 600 }); text(g, 'Quest Buddy', W - M, H - 56, 28, { font: 'Sora', weight: 600, align: 'right' });
   return c;

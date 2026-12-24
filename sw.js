@@ -6,7 +6,7 @@ const FILES = ['./', 'index.html', 'input.html', 'styles.css', 'manifest.webmani
   'js/app.js', 'js/store.js', 'js/voice.js', 'js/content.js', 'js/planner.js', 'js/kid.js', 'js/parent.js', 'js/report.js', 'js/ui.js', 'js/input.js',
   'js/adventure.js', 'js/art.js', 'js/fx.js', 'js/packs.js', 'js/stage.js', 'js/plan.js', 'js/topics.js', 'js/sheets.js', 'js/parentplan.js', 'changes.json',
   'fonts/sora-latin-600-normal.woff2', 'fonts/sora-latin-700-normal.woff2',
-  'fonts/andika-latin-400-normal.woff2', 'packs/index.json', 'packs/underwater-1.json', 'packs/underwater-2.json', 'audio/manifest.json',
+  'fonts/andika-latin-400-normal.woff2', 'packs/index.json', 'packs/underwater-1.json', 'packs/underwater-2.json', 'packs/space-1.json', 'audio/manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== AUDIO).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -251,58 +251,48 @@
  ],
  "topic": {
   "id": "t-deep",
-  "name": "Deep sea life",
+  "name": "Underwater",
   "pic": "angler",
-  "intro": "This week's topic is deep sea life.",
+  "intro": "This week we explore the underwater world.",
   "ideas": [
    {
     "id": "dark",
     "show": "The deep is dark",
     "pic": "moon",
     "say": "Sunlight only reaches the top of the sea. The deep sea is dark.",
-    "ask": "Why is the deep sea dark?",
-    "write": "The deep sea is dark."
+    "ask": "Why is the deep sea dark?"
    },
    {
     "id": "light",
     "show": "Animals make light",
     "pic": "more",
     "say": "Many deep sea animals make their own light.",
-    "ask": "What do many deep sea animals make?",
-    "write": "They make light."
+    "ask": "What do many deep sea animals make?"
    },
    {
     "id": "push",
     "show": "Deep water pushes",
     "pic": "wave",
     "say": "Water pushes harder the deeper you go.",
-    "ask": "What does the water do as you go deeper?",
-    "write": "Deep water pushes."
+    "ask": "What does the water do as you go deeper?"
    },
    {
     "id": "hearts",
     "show": "Three hearts",
     "pic": "octopus",
     "say": "An octopus has three hearts.",
-    "ask": "How many hearts does an octopus have?",
-    "write": "It has three hearts."
+    "ask": "How many hearts does an octopus have?"
    },
    {
     "id": "bones",
     "show": "No brain, no bones",
     "pic": "jelly",
     "say": "A jellyfish has no brain, and no bones.",
-    "ask": "What does a jellyfish not have?",
-    "write": "It has no bones."
+    "ask": "What does a jellyfish not have?"
    }
   ],
   "sheets": {
-   "words": [
-    "deep",
-    "dark",
-    "light",
-    "glow"
-   ],
+   "tell": "What would you do down there?",
    "pictures": [
     {
      "pic": "whale",

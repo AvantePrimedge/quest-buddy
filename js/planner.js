@@ -27,12 +27,16 @@ export function chooseAfternoon() {
 
 // The one quest inside her world adventure. Anything else approved for the afternoon waits under "More".
 // A quest she has started stays today's quest until it's done.
-export const adventureQuest = () => { const q = S.day().q; return (q && !q.done && S.get().quests.find(x => x.id === q.id && x.status === 'approved')) || chooseAfternoon().core; };
+// The week's life-skill track takes every second day's quest. It isn't named to her as a second topic.
+export function adventureQuest() {
+  const d = S.day(), q = d.q, going = q && !q.done && S.get().quests.find(x => x.id === q.id && x.status === 'approved'); if (going) return going;
+  const { core, trackQ } = chooseAfternoon(); return trackQ && !d.pin && d.energy !== 'low' && dayIndex() % 2 ? trackQ : core || trackQ;
+}
 export const questDone = () => !!(S.day().q && S.day().q.done);
 // Which half of the day this is. Before school is short: the topic, one game and getting ready. The rest waits for after school.
 export function sitting(now = new Date()) { const st = S.get().settings; return st.splitDay && now.getHours() < st.afternoonFrom ? 'am' : 'pm'; }
 const doneToday = q => !!q && S.get().log.some(e => e.kind === 'quest' && e.questId === q.id && e.date === S.today());
-export const moreAfter = () => { const c = chooseAfternoon(); return doneToday(c.core) || (!c.core && !!(c.trackQ || c.stretch)); };
+export const moreAfter = () => { const c = chooseAfternoon(); return doneToday(c.core) || doneToday(c.trackQ) || (!c.core && !!(c.trackQ || c.stretch)); };
 
 export function screensFor(q, energy) { return questScreens(q, energy); }
 
@@ -100,7 +104,8 @@ export function build(tp) {
     if (doneToday(core)) { /* already done in her world today */ }
     else if (core) { screens.push(...questScreens(core, energy)); meta.quests.push(core); }
     else meta.gaps.push('No approved daily-living quest yet.');
-    if (energy !== 'low' && trackQ) { screens.push(...questScreens(trackQ, energy)); meta.quests.push(trackQ); }
+    if (doneToday(trackQ)) { /* already done */ }
+    else if (energy !== 'low' && trackQ) { screens.push(...questScreens(trackQ, energy)); meta.quests.push(trackQ); }
     else if (!trackQ) meta.gaps.push(`No approved ${TRACKS.find(t => t.id === track).name} quest for this week's track.`);
     if (stretch && energy === 'good') { screens.push(...questScreens(stretch, energy, { stretch: true })); meta.quests.push(stretch); }
     else if (stretch && energy === 'ok') { screens.push({ type: 'stretchOffer', quest: stretch, then: questScreens(stretch, energy, { stretch: true }) }); meta.quests.push(stretch); }

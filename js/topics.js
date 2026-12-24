@@ -8,7 +8,7 @@ import * as K from './packs.js';
 import * as Sheets from './sheets.js';
 import { layer, big, leave, backdrop, buddyPic, soundIcon } from './adventure.js';
 import { askScreen } from './kid.js';
-import { pic } from './stage.js';
+import { pic, show as stage } from './stage.js';
 import { h, mount, toast, deliverFile } from './ui.js';
 
 const say = t => V.speak(t);
@@ -64,21 +64,41 @@ function one(t, onBack) {
 }
 
 // ---------- writing pages ----------
-export const lastSaid = (t, idea) => { const a = L.answers(t.id).filter(e => e.ideaId === idea.id && (e.answers[0] || {}).text).at(-1); return a ? a.answers[0].text : ''; };
-// Page 3 uses the last idea she answered out loud, so she writes her own words. Otherwise it uses today's idea.
-export function pagesFor(t, o = {}) {
-  const w = { ...S.get().plan.writing, ...o }, p = L.progress(t), ans = p.filter(x => x.answers.some(e => (e.answers[0] || {}).text)).sort((a, b) => a.answers.at(-1).ts < b.answers.at(-1).ts ? -1 : 1).at(-1), idea = ans ? ans.idea : (p.filter(x => x.heardOn.length).at(-1) || p[0] || {}).idea;
-  return Sheets.KINDS.filter(k => k.id === 'own' ? idea : t.sheets && (t.sheets[k.id] || []).length).map(k => ({ ...k, canvas: Sheets.page(k.id, t, { level: w.level, count: w.count, idea, said: idea && lastSaid(t, idea) }) }));
+// Tired days drop to tracing.
+export const levelToday = () => S.day().energy === 'low' ? 1 : S.get().plan.writing.level;
+// What each page asks. "My answer" uses the last idea she answered out loud, or the newest one she has heard.
+function prompts(t) {
+  const p = L.progress(t).map(x => ({ ...x, said: L.spoken(t.id, x.idea.id) })), idea = (p.filter(x => x.said).sort((a, b) => a.said.ts < b.said.ts ? -1 : 1).at(-1) || p.filter(x => x.heardOn.length).at(-1) || p[0] || {}).idea;
+  return { own: idea && { ideaId: idea.id, ask: idea.ask, pic: idea.pic }, tell: { ideaId: 'tell', ask: (t.sheets && t.sheets.tell) || 'What did you like best this week?', pic: t.pic } };
 }
+export function pagesFor(t, o = {}) {
+  const w = { ...S.get().plan.writing, level: levelToday(), ...o }, ps = prompts(t);
+  return Sheets.KINDS.filter(k => k.speak ? ps[k.id] : t.sheets && (t.sheets.pictures || []).length).map(k => { const p = ps[k.id], entry = p ? L.spoken(t.id, p.ideaId) : null; return { ...k, ...p, entry, level: w.level, ready: !k.speak || !!entry, canvas: Sheets.page(k.id, t, { level: w.level, count: w.count, ask: p && p.ask, words: L.wordsOf(entry) }) }; });
+}
+// A grown-up types what she said when speech-to-text got it wrong, or when only her voice was saved.
+export function setWords(t, p, text) { if (p.entry) L.fixWords(p.entry, text); else if (text.trim()) logSaid(t, p, { answers: [{ text: text.trim() }], outcome: 'answered', typedBy: 'adult' }); }
+// Words said for a page aren't a memory check, so they're marked open and never counted as recall.
+const logSaid = (t, p, extra) => S.addLog({ kind: 'topic', topicId: t.id, ideaId: p.ideaId, open: true, title: `${t.name}: ${p.name}`, question: p.ask, touchpoint: 'writing', recall: null, ...extra });
 export async function share(t, pages) { const r = await deliverFile(`${t.name}.pdf`, await Sheets.pdf(pages.map(p => p.canvas)), 'application/pdf'); if (r === 'downloaded') toast('Saved as a PDF. Open it to print.'); return r; }
 export function printPages(pages) { // the browser's own print window
   document.querySelectorAll('.print-pages').forEach(x => x.remove()); const box = h('div', { class: 'print-pages' }, pages.map(p => h('img', { src: p.canvas.toDataURL('image/png'), alt: '' }))); document.body.append(box);
   Promise.all([...box.children].map(i => i.decode())).then(() => { document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); box.remove(); }, { once: true }); window.print(); });
 }
-export function markWritten(t, k, extra) { S.addLog({ kind: 'writing', topicId: t.id, sheet: k.id, level: S.get().plan.writing.level, goalId: S.get().plan.writing.goalId || null, title: `${t.name}: ${k.name}`, outcome: 'done', ...extra }); }
+export function markWritten(t, k, extra) { S.addLog({ kind: 'writing', topicId: t.id, sheet: k.id, level: k.level || S.get().plan.writing.level, goalId: S.get().plan.writing.goalId || null, title: `${t.name}: ${k.name}`, outcome: 'done', ...extra }); }
 async function write(t, onBack) {
-  await Sheets.fonts(); const pages = pagesFor(t), done = k => L.written(t.id).some(e => e.sheet === k.id);
-  screen('Write', 'Print a page. Then write on it.', onBack,
-    h('div', { class: 'picks' }, pages.map(p => h('div', { class: 'paper' }, p.canvas, h('button', { class: 'btn-big', onclick: () => { FX.play('pop'); printPages([p]); } }, 'Print'),
-      h('button', { class: 'btn-small' + (done(p) ? ' on' : ''), onclick: e => { if (done(p)) return say('You wrote this one.'); markWritten(t, p); e.currentTarget.classList.add('on'); e.currentTarget.textContent = 'Done ✓'; FX.play('win'); say('Nice work.'); } }, done(p) ? 'Done ✓' : 'I wrote it')))));
+  await Sheets.fonts(); const pages = pagesFor(t), done = k => L.written(t.id).some(e => e.sheet === k.id), again = () => write(t, onBack), text = 'Say it to me. Then print it, and write it.';
+  screen('Write', text, onBack,
+    h('div', { class: 'picks' }, pages.map(p => h('div', { class: 'paper' }, p.canvas,
+      p.ready ? h('button', { class: 'btn-big', onclick: () => { FX.play('pop'); V.stopSpeaking(); p.speak ? check(t, p, again) : printPages([p]); } }, 'Print') : h('button', { class: 'btn-big', onclick: () => { FX.play('pop'); tellIt(t, p, again); } }, 'Say it'),
+      p.ready ? h('button', { class: 'btn-small' + (done(p) ? ' on' : ''), onclick: e => { if (done(p)) return say('You wrote this one.'); markWritten(t, p); e.currentTarget.classList.add('on'); e.currentTarget.textContent = 'Done ✓'; FX.play('win'); say('Nice work.'); } }, done(p) ? 'Done ✓' : 'I wrote it') : null,
+      p.ready && p.speak && !done(p) ? h('button', { class: 'btn-small', onclick: () => { FX.play('pop'); tellIt(t, p, again); } }, 'Say it again') : null))));
+}
+function tellIt(t, p, next) {
+  leave(); askScreen({ title: 'Write', prompt: p.ask, show: 'Tell me', icon: p.pic, alone: true, onAnswer: a => { logSaid(t, p, { answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); next(); }, onSkip: next });
+}
+// Speech-to-text can mishear her, so an adult checks the words before anything is printed.
+function check(t, p, onBack) {
+  leave(); stage(false); const box = h('div', { class: 'sheets one' }); let page = p; const ta = h('textarea', { rows: 2, 'aria-label': 'Her words', oninput: () => { setWords(t, page, ta.value); draw(); } }, L.wordsOf(p.entry)), draw = () => { page = pagesFor(t).find(x => x.id === p.id); box.replaceChildren(h('div', { class: 'sheet' }, page.canvas)); };
+  mount(h('main', { class: 'adult' }, h('h1', {}, 'Grown-up: check her words'), h('p', { class: 'muted' }, `Fix anything the iPad misheard. Keep it in her words. Up to ${Sheets.MAX_WORDS} words fit on the page.`), h('p', {}, h('b', {}, p.ask)), h('div', { class: 'field' }, ta),
+    h('div', { class: 'row gap wrap' }, h('button', { class: 'btn primary', onclick: () => printPages([page]) }, 'Print'), h('button', { class: 'btn', onclick: () => share(t, [page]) }, 'Share as PDF'), h('button', { class: 'btn', onclick: onBack }, 'Back')), box)); draw();
 }

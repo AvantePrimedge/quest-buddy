@@ -1,0 +1,225 @@
+{
+ "id": "space-1",
+ "world": "space",
+ "title": "First flight",
+ "date": "2027-01-04",
+ "about": "A week topic with 5 ideas and 3 writing pages, 5 sounds, 5 things to pack, 11 story pieces and 6 finds.",
+ "sounds": [
+  {
+   "sound": "rocket",
+   "pic": "rocket",
+   "say": "A rocket, taking off."
+  },
+  {
+   "sound": "radio",
+   "pic": "station",
+   "say": "A radio call from space."
+  },
+  {
+   "sound": "breath",
+   "pic": "astronaut",
+   "say": "An astronaut, breathing in a helmet."
+  },
+  {
+   "sound": "marswind",
+   "pic": "mars",
+   "say": "Wind. There is wind on Mars."
+  },
+  {
+   "sound": "clang",
+   "pic": "tank",
+   "say": "An air tank, clanging."
+  }
+ ],
+ "foods": [
+  {
+   "pic": "telescope",
+   "say": "a telescope"
+  },
+  {
+   "pic": "flag",
+   "say": "a flag"
+  },
+  {
+   "pic": "tank",
+   "say": "an air tank"
+  },
+  {
+   "pic": "rover",
+   "say": "a rover"
+  },
+  {
+   "pic": "astronaut",
+   "say": "a space suit"
+  }
+ ],
+ "reels": {
+  "who": [
+   {
+    "pic": "astronaut",
+    "say": "The astronaut"
+   },
+   {
+    "pic": "rocket",
+    "say": "The rocket"
+   },
+   {
+    "pic": "rover",
+    "say": "The rover"
+   },
+   {
+    "pic": "comet",
+    "say": "The comet"
+   }
+  ],
+  "does": [
+   {
+    "move": "light",
+    "pic": "more",
+    "show": "lights up",
+    "say": "lights up"
+   },
+   {
+    "move": "spin",
+    "pic": "create",
+    "show": "circles",
+    "say": "goes around"
+   },
+   {
+    "move": "hide",
+    "pic": "moon",
+    "show": "hides",
+    "say": "hides near"
+   },
+   {
+    "move": "fly",
+    "pic": "wave",
+    "show": "zooms",
+    "say": "zooms over"
+   }
+  ],
+  "what": [
+   {
+    "pic": "luna",
+    "say": "the Moon."
+   },
+   {
+    "pic": "mars",
+    "say": "the red planet."
+   },
+   {
+    "pic": "station",
+    "say": "the Space Station."
+   }
+  ]
+ },
+ "creatures": [
+  {
+   "id": "s1-luna",
+   "pic": "luna",
+   "color": "#c4d2e2",
+   "name": "The Moon",
+   "say": "The Moon. Footprints there can last for millions of years."
+  },
+  {
+   "id": "s1-planet",
+   "pic": "planet",
+   "color": "#f0c68a",
+   "name": "Saturn",
+   "say": "Saturn. Its rings are made of ice and rock."
+  },
+  {
+   "id": "s1-mars",
+   "pic": "mars",
+   "color": "#e8693f",
+   "name": "Mars",
+   "say": "Mars. It is red because of rusty dust."
+  },
+  {
+   "id": "s1-jupiter",
+   "pic": "jupiter",
+   "color": "#e2a878",
+   "name": "Jupiter",
+   "say": "Jupiter. It is the biggest planet."
+  },
+  {
+   "id": "s1-comet",
+   "pic": "comet",
+   "color": "#8fe6ff",
+   "name": "Comet",
+   "say": "A comet. It is a ball of ice and dust, with a long tail."
+  },
+  {
+   "id": "s1-station",
+   "pic": "station",
+   "color": "#ffd75e",
+   "name": "Space Station",
+   "say": "The Space Station. It goes around the Earth about sixteen times a day."
+  }
+ ],
+ "quests": [],
+ "topic": {
+  "id": "t-space",
+  "name": "Space",
+  "pic": "rocket",
+  "intro": "This week we explore space.",
+  "ideas": [
+   {
+    "id": "sun",
+    "show": "The Sun is a star",
+    "pic": "sun",
+    "say": "The Sun is a star. It is the closest star to us.",
+    "ask": "What is the Sun?"
+   },
+   {
+    "id": "moon",
+    "show": "Sunlight lights the Moon",
+    "pic": "luna",
+    "say": "The Moon makes no light. It shines because the Sun lights it up.",
+    "ask": "Why does the Moon shine?"
+   },
+   {
+    "id": "spin",
+    "show": "The Earth spins",
+    "pic": "earth",
+    "say": "The Earth spins. That is why we have day and night.",
+    "ask": "Why do we have day and night?"
+   },
+   {
+    "id": "float",
+    "show": "Astronauts float",
+    "pic": "astronaut",
+    "say": "Astronauts float in the Space Station. Even their food floats.",
+    "ask": "What happens to astronauts in the Space Station?"
+   },
+   {
+    "id": "quiet",
+    "show": "Space is silent",
+    "pic": "listen",
+    "say": "Space is silent. There is no air to carry sound.",
+    "ask": "Why is space silent?"
+   }
+  ],
+  "sheets": {
+   "tell": "What would you do on the Moon?",
+   "pictures": [
+    {
+     "pic": "rocket",
+     "word": "rocket"
+    },
+    {
+     "pic": "sun",
+     "word": "sun"
+    },
+    {
+     "pic": "planet",
+     "word": "planet"
+    },
+    {
+     "pic": "flag",
+     "word": "flag"
+    }
+   ]
+  }
+ }
+}

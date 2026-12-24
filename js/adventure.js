@@ -6,7 +6,7 @@ import * as FX from './fx.js';
 import * as P from './planner.js';
 import * as K from './packs.js';
 import * as Stage from './stage.js';
-import { draw, globe, ocean, rays, COLOURS } from './art.js';
+import { draw, globe, ocean, cosmos, rays, COLOURS } from './art.js';
 import { h, mount } from './ui.js';
 import * as Kid from './kid.js';
 import * as Topics from './topics.js';
@@ -37,6 +37,18 @@ export const soundIcon = () => h('span', { class: 'ico-sound', 'aria-hidden': 't
 const chevron = d => h('span', { class: 'ico-sound', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" width="52" height="52"><path d="${d}" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` });
 export const big = (label, onclick, cls = '') => h('button', { class: 'btn-big ' + cls, onclick }, label);
 
+// ---------- what changes from world to world ----------
+// Same four games everywhere, so nothing has to be learned twice. Only the place, the things and the words change.
+const PLACES = {
+  underwater: { mine: 'Your ocean', grows: 'Your ocean is growing. Touch anything.', touch: 'Choose one, or touch the water.', rest: 'Good dive. Time for a rest, then our quest.', enter: ' Tap to dive in.', go: 'Dive in', spin: "Let's see what's down here. Tap spin.", extras: [{ pic: 'fish' }, { pic: 'squid' }], reels: ['manta', 'wave', 'ship'],
+    feed: { name: 'Feed', pic: 'feed', who: 'angler', ask: 'The anglerfish is hungry. Remember the order.', end: ['All gone. Look at it glow.', 'That was the right order.'] } },
+  space: { mine: 'Your space', grows: 'Your space is growing. Touch anything.', touch: 'Choose one, or touch the stars.', rest: 'Good trip. Time for a rest, then our quest.', enter: ' Tap to blast off.', go: 'Blast off', spin: "Let's see what's out here. Tap spin.", extras: [{ pic: 'comet' }, { pic: 'station' }], reels: ['astronaut', 'create', 'mars'],
+    feed: { name: 'Pack', pic: 'bag', who: 'rocket', ask: 'The rocket is packing. Remember the order.', end: ['All packed. Engines on.', 'That was the right order.'] } },
+};
+let at = null; // the world she is in, or this week's world on every other screen
+const here = () => { if (ses) return ses.world; if (at) return at; const t = topicFor(), w = t && K.WORLDS.find(x => x.id === t.world); return w && PLACES[w.id] && K.isOpen(w.id) ? w.id : 'underwater'; };
+const place = () => PLACES[here()] || PLACES.underwater;
+
 // ---------- the ocean ----------
 const motes = []; // drifting lights and sonar rings, shared by every scene
 function spark(x, y, n = 8, spread = 14) { for (let i = 0; i < n && motes.length < 160; i++) motes.push({ x: x + rnd(-spread, spread), y: y + rnd(-spread, spread), vx: rnd(-46, 46), vy: rnd(-60, 20), r: rnd(1.6, 4.6), life: rnd(1, 2.2), c: any(['127,240,255', '223,250,255', '120,255,215']) }); }
@@ -57,13 +69,22 @@ function sea(g, W, H, t, { calm = false, growth = 0 } = {}) {
   const cx = W * (1.2 - ((t * .017 + .42) % 1.5)), cy = H * (.27 + .04 * Math.sin(t * .23)); g.fillStyle = 'rgba(170,235,250,.55)'; g.beginPath(); for (const [x, y, s, p] of water.fish) { const fx = cx + x * W * .13 + Math.sin(t * .7 + p) * 7, fy = cy + y * H * .07 + Math.sin(t * .9 + p * 2) * 5; g.moveTo(fx - s, fy); g.quadraticCurveTo(fx, fy - s * .5, fx + s, fy); g.lineTo(fx + s * 1.6, fy - s * .42); g.lineTo(fx + s * 1.6, fy + s * .42); g.lineTo(fx + s, fy); g.quadraticCurveTo(fx, fy + s * .5, fx - s, fy); } g.fill();
   g.fillStyle = 'rgba(200,248,255,.5)'; g.beginPath(); for (const [x, y, r, v] of water.snow) { const px = (x + Math.sin(t * .3 + y) * 14 + W) % W, py = (y + t * v * (calm ? .6 : 1)) % H; g.moveTo(px + r, py); g.arc(px, py, r, 0, TAU); } g.fill();
 }
-const growth = () => Math.min(9, K.pearls('underwater'));
+// Open space: stars that twinkle, a planet drifting past and now and then a shooting star.
+let stars = null;
+function sky(g, W, H, t, { calm = false, growth = 0 } = {}) {
+  Stage.cached('sky' + growth, (q, w, hh) => cosmos(q, w, hh, growth));
+  if (!stars || stars.W !== W || stars.H !== H) stars = { W, H, dots: Array.from({ length: 80 }, () => [rnd(0, W), rnd(0, H * .8), rnd(.8, 2.6), rnd(0, 9)]) };
+  g.fillStyle = '#fff'; for (const [x, y, r, p] of stars.dots) { g.globalAlpha = .3 + .5 * Math.sin(t * .7 + p) ** 2; g.beginPath(); g.arc((x + t * (calm ? 1 : 2) * r) % W, y, r, 0, TAU); g.fill(); } g.globalAlpha = 1;
+  const k = (t % 11) / 1.6; if (k < 1 && !calm) { const n = Math.floor(t / 11), x = W * (.15 + (n * .37 % .5)) + k * W * .3, y = H * (.06 + (n * .23 % .18)) + k * H * .12, q = g.createLinearGradient(x, y, x - W * .1, y - H * .04); q.addColorStop(0, `rgba(255,255,255,${1 - k})`); q.addColorStop(1, 'rgba(160,140,255,0)'); g.strokeStyle = q; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - W * .1, y - H * .04); g.stroke(); }
+}
+const scenery = (g, W, H, t, o) => (here() === 'space' ? sky : sea)(g, W, H, t, o);
+const growth = () => Math.min(9, K.pearls(here()));
 
 // Living ocean: she can tap, hold and drag anywhere and something always answers.
 function reefScene({ calm = false, fish = true } = {}) {
   let swim = []; let finger = null, pulse = 0;
-  const crew = S.get().adv.crew;
-  const kinds = !fish ? [] : crew.length ? crew.slice(-6) : [{ pic: 'fish' }, { pic: 'squid' }];
+  const crew = S.get().adv.crew.filter(c => (c.world || 'underwater') === here());
+  const kinds = !fish ? [] : crew.length ? crew.slice(-6) : place().extras;
   return {
     resize(W, H) { swim = kinds.map((c, i) => ({ ...c, x: rnd(.1, .9) * W, y: rnd(.16, .56) * H, vx: (i % 2 ? 1 : -1) * rnd(16, 34), ph: i * 2, sz: c.pic === 'whale' ? H * .28 : H * .17, rush: 0 })); },
     down(x, y) {
@@ -73,7 +94,7 @@ function reefScene({ calm = false, fish = true } = {}) {
     move(x, y, pressed) { if (finger && pressed && Math.hypot(finger.x - x, finger.y - y) > 18) { spark(x, y, 2, 6); finger = { x, y }; } },
     up() { finger = null; },
     draw(g, W, H, t, dt) {
-      sea(g, W, H, t, { calm, growth: growth() });
+      scenery(g, W, H, t, { calm, growth: growth() });
       for (const s of swim) {
         if (finger) { s.x += (finger.x - s.x) * dt * .7; s.y += (finger.y - s.y) * dt * .7; if (Math.abs(finger.x - s.x) > 8) s.vx = Math.sign(finger.x - s.x) * Math.abs(s.vx); }
         s.x += s.vx * dt * (calm ? .5 : 1) * (1 + s.rush * 9); if (s.x < s.sz * .4) s.vx = Math.abs(s.vx); if (s.x > W - s.sz * .4) s.vx = -Math.abs(s.vx); s.rush = Math.max(0, s.rush - dt * .8);
@@ -119,9 +140,9 @@ export function maker(done) {
 // ---------- map: one world at a time ----------
 let mapAt = 0, placed = false;
 export function map(first) {
-  const me = ++live; let shift = 0; FX.music(S.get().settings.music);
-  const W = K.WORLDS, topic = topicFor(); if (!placed) { placed = true; const i = topic ? W.findIndex(w => w.id === topic.world) : 0; if (i > 0 && K.isOpen(W[i].id) && W[i].ready) mapAt = i; } // open on this week's world
-  const state = i => { const w = W[i], open = K.isOpen(w.id); return { w, open, ready: open && w.ready, prev: W[i - 1] }; };
+  const me = ++live; let shift = 0; at = null; FX.music(S.get().settings.music);
+  const W = K.WORLDS, topic = topicFor(); if (!placed) { placed = true; const i = topic ? W.findIndex(w => w.id === topic.world) : 0; if (i > 0 && K.isOpen(W[i].id) && K.canPlay(W[i])) mapAt = i; } // open on this week's world
+  const state = i => { const w = W[i], open = K.isOpen(w.id); return { w, open, ready: open && K.canPlay(w), prev: W[i - 1] }; };
   Stage.setScene({
     draw(g, w, hh, t, dt) {
       Stage.cached('map', (q, a, b) => { const gr = q.createRadialGradient(a / 2, b * .4, 40, a / 2, b * .4, a * .7); gr.addColorStop(0, '#0d3a56'); gr.addColorStop(.55, '#05182b'); gr.addColorStop(1, '#01070f'); q.fillStyle = gr; q.fillRect(0, 0, a, b); for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(255,255,255,${.2 + (i % 5) * .13})`; q.beginPath(); q.arc((i * 197.3) % a, (i * 331.7) % b, 1 + i % 3, 0, TAU); q.fill(); } });
@@ -133,7 +154,7 @@ export function map(first) {
   });
   const waits = () => P.sitting() === 'am' && !!(S.day().sit || {}).am, half = () => P.sitting() === 'pm' && !S.day().pearl && (S.day().played > .2 || !!S.day().q); // half-way through the day
   const go = d => { if (!W[mapAt + d]) return FX.play('soft'); mapAt += d; shift = d; FX.play('note', mapAt + 2); render(); say(line()); };
-  const line = () => { const s = state(mapAt); return waits() ? 'Morning done. The rest is after school.' : s.ready && half() ? `${s.w.name}. Carry on where you stopped.` : s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}. Tap to dive in.`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
+  const line = () => { const s = state(mapAt); return waits() ? 'Morning done. The rest is after school.' : s.ready && half() ? `${s.w.name}. Carry on where you stopped.` : s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}.${PLACES[s.w.id].enter}`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
   const enter = () => { const s = state(mapAt); if (!s.ready || waits()) { FX.play('soft'); return say(line()); } FX.play('open'); live++; hub(s.w.id); };
   const render = () => {
     const s = state(mapAt), n = s.open ? K.pearls(s.w.id) : K.pearls(s.prev.id);
@@ -141,12 +162,12 @@ export function map(first) {
     const nowHr = new Date().getHours(), more = P.moreAfter();
     const dock = (id, icon, label, fn) => h('button', { class: `dock${id && P.sessionDone(id) ? ' done' : ''}`, onclick: () => { live++; FX.play('pop'); fn(); } }, pic(icon, 64), h('span', {}, label));
     mount(h('main', { class: 'kid over map' },
-      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), topic ? h('button', { class: 'topic-chip', 'aria-label': 'My topics', onclick: () => { live++; FX.play('pop'); Topics.page(() => map(false)); } }, pic(topic.pic, 54), h('span', {}, topic.name)) : h('div', { class: 'kid-top-title' }, buddy().name), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
+      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), topic ? h('button', { class: 'topic-chip', 'aria-label': 'My topics', onclick: () => { live++; FX.play('pop'); Topics.page(() => map(false)); } }, pic(topic.pic, 54), h('span', {}, 'My topics')) : h('div', { class: 'kid-top-title' }, buddy().name), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
       h('div', { class: 'kid-body map-body' },
         h('button', { class: 'arrow left', 'aria-label': 'Back', disabled: mapAt === 0, onclick: () => go(-1) }, chevron('M15 4l-8 8 8 8')), h('button', { class: 'arrow right', 'aria-label': 'Next world', disabled: mapAt === W.length - 1, onclick: () => go(1) }, chevron('M9 4l8 8-8 8')),
         h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, s.w.name),
         showPearls ? h('div', { class: 'pearls', role: 'img', 'aria-label': `${n} of ${K.PEARLS_TO_OPEN} pearls` }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, i) => h('span', { class: i < n ? 'on' : '' }))) : null,
-        s.ready && waits() ? h('div', { class: 'mid-word' }, 'More after school') : s.ready ? big(K.isNew(s.w.id) ? 'New: dive in' : half() ? 'Carry on' : 'Dive in', enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
+        s.ready && waits() ? h('div', { class: 'mid-word' }, 'More after school') : s.ready ? big(half() ? 'Carry on' : K.isNew(s.w.id) ? 'See what\'s new' : PLACES[s.w.id].go, enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
       h('div', { class: 'dock-row' },
         nowHr < 12 || !more ? dock('morning', 'sunrise', 'Morning', () => Kid.play('morning')) : dock(null, 'more', 'More', () => Kid.play('afternoon')),
         P.isBigDay() && P.approved('big').length ? dock('big', 'anchor', 'Big quest', () => Kid.play('big')) : null,
@@ -168,14 +189,14 @@ function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = 
 const playOver = () => { if (!ses) return false; bank(); return !S.day().pearl && S.day().played >= S.get().settings.playMinutes; };
 const morningOver = () => P.sitting() === 'am' && (ses.full > 0 || S.day().played >= S.get().settings.morningMinutes);
 export function hub(world, back) {
-  const me = ++live; if (!ses) { ses = { world, start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
+  const me = ++live; if (!ses) { at = world; ses = { world, start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
   const over = playOver(); if (morningOver()) return morningDone();
   const am = P.sitting() === 'am', left = P.adventureQuest() && !P.questDone();
   const fresh = K.isNew(world); K.markSeen(world);
   const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .34, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
-  const time = over && !am; const text = time ? 'Good dive. Time for a rest, then our quest.' : am && !back ? 'Choose one game for this morning.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : 'Choose one, or touch the water.';
+  const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose one game for this morning.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
-    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
+    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
     foot: [am ? null : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest() : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null] });
   say(text); return me;
 }
@@ -219,7 +240,7 @@ function sonar(g, x, y, r, t, on) {
 async function listenGame(round = 0, lastSound) {
   const me = ++live; if (round >= 4 || (round && playOver())) return backToHub();
   const pool = K.content(ses.world, 'sounds'), L = level('listen'), fresh = pool.filter(p => p.sound !== lastSound);
-  const target = round === 0 ? fresh[0].pack === 'underwater-1' ? any(fresh) : any(fresh.filter(p => p.pack === fresh[0].pack)) : any(fresh);
+  const target = round === 0 ? fresh[0].pack === K.approved(ses.world)[0].id ? any(fresh) : any(fresh.filter(p => p.pack === fresh[0].pack)) : any(fresh);
   const opts = shuffle([target, ...shuffle(pool.filter(p => p.sound !== target.sound)).slice(0, L)]);
   let hinted = false, done = false, heard = 0, lvl = 0;
   const sc = reefScene({ calm: true, fish: false }); sc.buddyAt = null; const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); heard = Math.max(0, heard - dt); lvl += ((heard ? 1 : 0) - lvl) * dt * 6; sonar(g, W / 2, H * .31, H * .2, t, lvl); }; Stage.setScene(sc);
@@ -236,10 +257,11 @@ async function listenGame(round = 0, lastSound) {
 
 // Game 2: remember the order and feed the anglerfish.
 async function feedGame(round = 0) {
+  const F = place().feed;
   const me = ++live; if (round >= 3 || (round && playOver())) return backToHub();
   const L = level('feed'), n = L === 1 ? 2 : L, pool = shuffle(K.content(ses.world, 'foods')), want = pool.slice(0, n), foods = shuffle(pool.slice(0, Math.min(pool.length, n + 1)));
   let i = 0, puff = 0, open = 0, hinted = false, busy = true, fly = null;
-  const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const goal = i / n; puff += (goal - puff) * dt * 5; open = Math.max(0, open - dt); draw(g, 'angler', W / 2, H * .31, H * .42, { t, puff, open: open > 0 || !!fly });
+  const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const goal = i / n; puff += (goal - puff) * dt * 5; open = Math.max(0, open - dt); draw(g, F.who, W / 2, H * .31, H * .42, { t, puff, open: open > 0 || !!fly });
     if (fly) { fly.k += dt * 2.4; const k = Math.min(1, fly.k); draw(g, fly.pic, fly.x + (W / 2 + H * .07 - fly.x) * k, fly.y + (H * .33 - fly.y) * k - Math.sin(k * Math.PI) * 70, 130 * (1 - k * .7), { t, talk: true }); if (k >= 1) { fly = null; open = .15; } } }; Stage.setScene(sc);
   const slots = h('div', { class: 'slots', 'aria-hidden': 'true' }, want.map(f => h('span', {}, pic(f.pic, 80))));
   const words = want.map((f, k) => (k === 0 ? 'First, ' : k === n - 1 ? 'Then ' : 'Next, ') + f.say + '.');
@@ -248,12 +270,12 @@ async function feedGame(round = 0) {
   let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 8, help); };
   const row = h('div', { class: 'picks' }, foods.map(f => h('button', { class: 'pick', 'data-f': f.pic, 'aria-label': f.say, onclick: async e => {
     if (busy) return; stop(); const b = e.currentTarget, r = b.getBoundingClientRect();
-    if (f === want[i]) { busy = true; b.classList.remove('glow'); b.classList.add('gone'); fly = { pic: f.pic, x: r.left + r.width / 2, y: r.top + r.height / 2, k: 0 }; await wait(430); if (!alive(me)) return; FX.play('snap'); slots.children[i].classList.add('ate'); i++; busy = false;
-      if (i === n) { busy = true; scored('feed', !hinted); await wait(500); FX.play('glow'); cheer(); await wait(800); if (alive(me)) await say(any(['All gone. Look at it glow.', 'That was the right order.'])); await wait(300); if (alive(me)) feedGame(round + 1); } else arm(); }
+    if (f === want[i]) { busy = true; b.classList.remove('glow'); b.classList.add('gone'); fly = { pic: f.pic, x: r.left + r.width / 2, y: r.top + r.height / 2, k: 0 }; await wait(430); if (!alive(me)) return; FX.play(F.who === 'angler' ? 'snap' : 'clang1'); slots.children[i].classList.add('ate'); i++; busy = false;
+      if (i === n) { busy = true; scored('feed', !hinted); await wait(500); FX.play(F.who === 'rocket' ? 'rocket' : 'glow'); cheer(); await wait(800); if (alive(me)) await say(any(F.end)); await wait(300); if (alive(me)) feedGame(round + 1); } else arm(); }
     else { FX.play('swoosh'); b.classList.add('wob'); setTimeout(() => b.classList.remove('wob'), 600); await say('Not that one yet.'); if (alive(me)) help(); }
   } }, pic(f.pic, 118))));
-  layer({ title: 'Feed', onExit: () => hub(ses.world, true), again: async () => { busy = true; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
-  if (round === 0) await say('The anglerfish is hungry. Remember the order.'); await tell(); if (alive(me)) { busy = false; arm(); }
+  layer({ title: F.name, onExit: () => hub(ses.world, true), again: async () => { busy = true; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
+  if (round === 0) await say(F.ask); await tell(); if (alive(me)) { busy = false; arm(); }
 }
 
 // Game 3: mirror art. One slow drag draws a whole pattern of light, and every stroke plays notes.
@@ -287,7 +309,7 @@ async function reelGame(round = 0) {
     if (stage > 2) { if (does.move === 'light') { o.talk = true; const k = .5 + .5 * Math.sin(a * 1.8), q = g.createRadialGradient(tx, ty, 6, tx, ty, s * .8); q.addColorStop(0, `rgba(160,245,255,${.25 + .5 * k})`); q.addColorStop(1, 'rgba(60,200,255,0)'); g.fillStyle = q; g.fillRect(tx - s, ty - s, s * 2, s * 2); } else if (does.move === 'spin') { x = W / 2 + Math.cos(a * 2.2) * s * .8; y = cy + Math.sin(a * 2.2) * s * .3; tx = W / 2 - Math.cos(a * 2.2) * s * .8; ty = cy - Math.sin(a * 2.2) * s * .3; } else if (does.move === 'hide') { x = Math.max(s * .5, W * .5 - s * 1.2) - s * (0 + Math.max(0, Math.sin(a * 1.6)) * -.5); y = cy + s * .25; tx += Math.sin(a * 3) * 30; } else if (does.move === 'fly') { x = W * .5 + Math.sin(a * 1.4) * W * .27; y = cy - s * .42 + Math.sin(a * 6) * 12; tx = W * .5; ty = cy + s * .4; o.rot = Math.cos(a * 1.4) * .2; } }
     if (big && stage > 2) draw(g, what.pic, tx, ty, s, { t: a }); g.save(); if (does.move === 'hide' && stage > 2) g.globalAlpha = .55 + .45 * Math.cos(a * 1.3); draw(g, who.pic, x, y, s, o); g.restore();
   }; Stage.setScene(sc);
-  const cell = p => h('span', { class: 'reel' }, pic(p, 110)); const reels = h('div', { class: 'reels' }, cell('manta'), cell('wave'), cell('ship'));
+  const cell = p => h('span', { class: 'reel' }, pic(p, 110)); const reels = h('div', { class: 'reels' }, place().reels.map(cell));
   const spin = async () => {
     if (btn.disabled) return; btn.disabled = true; btn.classList.add('hidden'); stop(); V.stopSpeaking(); const L = [list('who'), list('does'), list('what')], fin = [who, does, what];
     for (let k = 0; k < 16; k++) { if (!alive(me)) return; for (let r = 0; r < 3; r++) { const stopAt = 5 + r * 5; if (k < stopAt) reels.children[r].replaceChildren(pic(any(L[r]).pic, 110)); else if (k === stopAt) { reels.children[r].replaceChildren(pic(fin[r].pic, 110)); reels.children[r].classList.add('set'); FX.play('note', r * 2 + 2); } } FX.play('tick'); await wait(110); }
@@ -296,7 +318,7 @@ async function reelGame(round = 0) {
   };
   const btn = big('Spin', spin, 'spin'); const mid = h('div', { class: 'stack' }, reels, btn);
   layer({ title: 'Story', onExit: () => hub(ses.world, true), mid: [h('div', { class: 'spacer' }), mid] });
-  let stop = nudge(me, 9, () => { btn.classList.add('glow'); say('Tap spin.'); }); say(round ? 'Spin again.' : "Let's see what's down here. Tap spin.");
+  let stop = nudge(me, 9, () => { btn.classList.add('glow'); say('Tap spin.'); }); say(round ? 'Spin again.' : place().spin);
 }
 
 // ---------- calm break ----------
@@ -344,7 +366,7 @@ export function questScene(sc, onWash) {
 // ---------- surprise: hold the chest, meet a creature, earn a pearl ----------
 export function surprise(world, next) {
   if (S.day().pearl) return next(); // one pearl a day
-  const me = ++live; FX.music(S.get().settings.music); const got = S.get().adv.crew, all = K.content(world, 'creatures'); let c = all.find(x => !got.some(y => y.id === x.id));
+  at = world; const me = ++live; FX.music(S.get().settings.music); const got = S.get().adv.crew, all = K.content(world, 'creatures'); let c = all.find(x => !got.some(y => y.id === x.id));
   if (!c) { const b = any(all); c = { ...b, id: b.id + '-' + Date.now().toString(36), color: any(COLOURS.filter(k => k.c !== b.color)).c }; }
   let hold = 0, down = false, opened = false, rise = 0; const sc = reefScene({ calm: true }); const base = sc.draw;
   sc.down = (x, y) => { down = true; spark(x, y, 7); ring(x, y); FX.play('note', 0); }; sc.up = () => { down = false; }; sc.move = () => {};
@@ -355,7 +377,7 @@ export function surprise(world, next) {
   layer({ title: 'A find', mid: h('div', { class: 'spacer' }), foot: holdBtn }); say('You found something. Press and hold to open it.');
   nudge(me, 12, () => { if (!opened) { hold = Math.max(hold, .6); down = true; say("Let me help."); } });
   async function openIt() {
-    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, pic: c.pic, color: c.color, name: c.name, say: c.say }); });
+    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, pic: c.pic, color: c.color, name: c.name, say: c.say, world }); });
     const i = K.WORLDS.findIndex(w => w.id === world), nx = K.WORLDS[i + 1], opens = nx && n === K.PEARLS_TO_OPEN;
     layer({ title: '', again: () => say(c.say), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, c.name), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < n ? 'on' : '' })))], foot: big('Next', () => freePlay(next)) });
     await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : 'And you earned a pearl.');
@@ -365,7 +387,7 @@ function freePlay(next) {
   const me = ++live, start = Date.now(), mins = S.get().settings.surpriseMinutes; const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .42, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
   const url = videoId(S.get().settings.endVideo); const end = () => { clearInterval(iv); live++; backdrop(); next(); };
   const iv = setInterval(() => { if (!alive(me)) return clearInterval(iv); if (minutes(start) >= mins) { clearInterval(iv); say('That is all for today. You did well.'); } }, 4000);
-  layer({ title: 'Your ocean', mid: null, foot: [url ? big('My video', () => video(url, end, start, mins), 'secondary') : null, big('Finish ✓', end)] }); say('Your ocean is growing. Touch anything.');
+  layer({ title: place().mine, mid: null, foot: [url ? big('My video', () => video(url, end, start, mins), 'secondary') : null, big('Finish ✓', end)] }); say(place().grows);
 }
 export function videoId(u) { const m = /(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null; }
 function video(id, end, start, mins) {
