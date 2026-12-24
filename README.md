@@ -33,7 +33,7 @@ The first time she opens it, she styles and names two girls: herself and her sis
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
 | **Weekends and holidays** | The same two sittings at any time of day. On Saturday and Sunday the big quest takes the quest spot once one is approved, and a Write button opens the pages to print. In the holidays the big quest has its own button. |
 
-**A world a week.** The week's topic is a world, with five ideas, one a day. Underwater and Space are switched on, each with two topics. The other five are written and come back as each is redrawn in the new look (`packs/index.json` lists what's on). Parents choose the order in the learning plan. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
+**A world a week.** The week's topic is a world, with five ideas, one a day. All seven are on, each with two topics (`packs/index.json` lists what's on). A world needs a parent's approval before she can enter it. Parents choose the order in the learning plan. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
 **Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. Agree it with her OT.
 
