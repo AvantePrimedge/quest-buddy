@@ -1,5 +1,5 @@
-// Starter content. Everything here is a DRAFT drawn only from the Project Brief.
-// Goals are placeholders until her OT and psychologist redraft them.
+// Starter content. Everything here is a DRAFT.
+// Goals are placeholders until a parent and the care team redraft them.
 // Quests start as status "draft" and must be approved in the parent view.
 
 export const SUPPORTS = [
@@ -28,8 +28,7 @@ export const TOUCHPOINTS = [
   { id: 'big', name: 'Big quest', icon: '🗺️', by: 'parent' },
 ];
 
-// Help levels. These map directly to the brief's success measures
-// ("supervision only", "one prompt").
+// Help levels, from no help to hands-on.
 export const HELP = [
   { id: 'own', label: 'On her own', short: 'Own', score: 4 },
   { id: 'supervision', label: 'Supervision only', short: 'Supervised', score: 3 },
@@ -44,7 +43,7 @@ export const ENERGY = [
   { id: 'low', label: 'Tired', face: '😴', load: 'Light day, no stretch' },
 ];
 
-// Items that grow her world (she loves animals and nature).
+// Items that grow her world.
 export const WORLD_ITEMS = ['🌳','🌻','🐶','🐱','🐠','🦋','🐢','🌷','🐰','🍄','🐦','🌈','🐞','🦊','🌵','🐝','🐬','🍎','🐴','🌸','🦉','🐸','🌲','⭐'];
 
 export function starterGoals() {
@@ -52,7 +51,7 @@ export function starterGoals() {
     { id: 'g1', text: 'Prepare a simple meal with supervision only', status: 'placeholder', baseline: null },
     { id: 'g2', text: 'Complete morning routine with one prompt', status: 'placeholder', baseline: null },
     { id: 'g3', text: 'Pay for items and check change', status: 'placeholder', baseline: null },
-    { id: 'g4', text: '[Memory / learning goal: to draft with OT and psychologist]', status: 'placeholder', baseline: null },
+    { id: 'g4', text: '[Memory / learning goal: to draft with the care team]', status: 'placeholder', baseline: null },
   ];
 }
 
@@ -125,7 +124,7 @@ export function starterQuests() {
         { say: 'What would you like to save for? Tell me your idea.', show: 'My saving goal', icon: '🤔', ask: true, core: true },
         { say: 'Put some of your chore money in your savings.', show: 'Save some', icon: '🐷', core: true },
       ],
-      gap: 'Pocket-money rules not set yet (open item in the brief).' },
+      gap: 'Pocket-money rules not set yet.' },
 
     { ...D, id: 'q-shopcook', touchpoint: 'big', track: 'money', goalId: 'g1', supportId: 'parent', icon: '🛒', stretch: true, safety: 'adult-kitchen',
       title: 'Shop then cook', intro: 'Big quest! You plan a meal, shop for it, pay, and cook it.',
@@ -139,20 +138,20 @@ export function starterQuests() {
   ];
 }
 
-// Chores: shared family roster. Only names and placeholders, no chores invented for siblings.
+// Chores: shared family roster. Only names and placeholders, no chores invented for the other kids.
 export function starterKids() {
   return [
     { id: 'her', name: '', focus: true, placeholder: 'Her' },
-    { id: 'k2', name: '', placeholder: 'Brother 1' },
-    { id: 'k3', name: '', placeholder: 'Brother 2' },
-    { id: 'k4', name: '', placeholder: 'Sister' },
+    { id: 'k2', name: '', placeholder: 'Child 2' },
+    { id: 'k3', name: '', placeholder: 'Child 3' },
+    { id: 'k4', name: '', placeholder: 'Child 4' },
   ];
 }
 
 export function starterChores() {
-  // Brief: she starts with 2-3 chores her OT is happy with. None are named in the brief.
+  // Start with 2-3 chores. A parent chooses them.
   return [
-    { id: 'c1', kidId: 'her', title: 'Chore 1 (OT to choose)', icon: '🧹', when: 'morning', value: null },
-    { id: 'c2', kidId: 'her', title: 'Chore 2 (OT to choose)', icon: '🧺', when: 'afternoon', value: null },
+    { id: 'c1', kidId: 'her', title: 'Chore 1 (to choose)', icon: '🧹', when: 'morning', value: null },
+    { id: 'c2', kidId: 'her', title: 'Chore 2 (to choose)', icon: '🧺', when: 'afternoon', value: null },
   ];
 }

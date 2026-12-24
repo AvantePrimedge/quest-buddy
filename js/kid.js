@@ -470,7 +470,7 @@ function closeSession() {
   run = null;
 }
 
-// 2-tap grown-up log. Help level per quest is the core NDIS evidence.
+// 2-tap grown-up log. Help level per quest is the core evidence in the report.
 function adultLog() {
   A.leave(); FX.music(false); Stage.show(false);
   say('Pass me to your helper, please.');

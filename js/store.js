@@ -148,7 +148,8 @@ export function addLog(entry) {
 
 export function replaceAll(obj) {
   if (!obj || typeof obj !== 'object' || !obj.settings || !Array.isArray(obj.log)) throw new Error('Not a Quest Buddy backup');
-  state = migrate(obj);
+  const pin = get().settings.pinHash; // this iPad keeps its own PIN, whatever the backup holds
+  state = migrate(obj); state.settings.pinHash = pin;
   save();
 }
 

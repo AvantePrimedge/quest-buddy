@@ -1,7 +1,7 @@
 // Draws every picture. Rendered pictures (girls.js) come first; the outline versions below are used for printing,
 // for small icons, and while a picture is still arriving.
 // Style: deep ocean. Dark bodies, lit edges and living light on a dark background, which is also the
-// clearest combination for low vision. No smiling faces; a creature shows it is speaking by pulsing its lights.
+// clearest combination to see. No smiling faces; a creature shows it is speaking by pulsing its lights.
 const TAU = Math.PI * 2;
 const ICE = '#dffaff', CYAN = '#7ff0ff', DEEP = '#031626';
 

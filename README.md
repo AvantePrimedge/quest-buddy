@@ -1,6 +1,6 @@
 # Quest Buddy (v3)
 
-A daily program and iPad app that builds her independence in daily living and her readiness for the real world. She does the quests; a recorded voice guides her. The Project Brief is the source of truth. This README covers the app only.
+A daily program and iPad app that builds a child's independence in daily living. She does the quests; a recorded voice guides her. This README covers the app only. Anything about a particular child belongs on the iPad or in private notes, never in this public repo.
 
 - **Cost:** $0. It's static files on GitHub Pages and uses the iPad's built-in voice and speech-to-text.
 - **Data:** everything stays on her iPad. There is no server, no account and no analytics. Exports leave the iPad only when you share them.
@@ -10,9 +10,9 @@ A daily program and iPad app that builds her independence in daily living and he
 
 1. Open the site in **Safari**, tap **Share → Add to Home Screen**, then open Quest Buddy from the new icon. Do all setup there, because the Home Screen app keeps its own data, separate from Safari.
 2. **Start setup**: choose a parent PIN.
-3. **Parent view → Quests**: read each starter quest, edit it with her OT's input, and approve it. Only approved quests reach her.
-4. **Goals**: replace the placeholders with the goals you redraft with her OT and psychologist. Her first two weeks in the app become the starting point by themselves.
-5. **Roster**: add first names (optional) and her 2–3 OT-approved chores.
+3. **Parent view → Quests**: read each starter quest, edit it with a therapist's input if you have one, and approve it. Only approved quests reach her.
+4. **Goals**: replace the placeholders with your own. Her first two weeks in the app become the starting point by themselves.
+5. **Roster**: add first names (optional) and her 2–3 chores.
 6. **Settings → Voice and microphone**: test both. For a more natural free voice, download an enhanced "English (Australia)" voice in iPad **Settings → Accessibility → Spoken Content → Voices**.
 7. **Settings → 2-minute input link**: share it with support workers, teachers and therapists.
 8. **Today → Try a session yourself**: go through a morning or an after-school sitting as she will. It runs on a copy, so nothing goes in her log. Tap **End trial** when you're done.
@@ -35,7 +35,7 @@ The first time she opens it, she styles and names two girls: herself and her sis
 
 **A world a week.** The week's topic is a world, with five ideas, one a day. All seven are on, each with two topics (`packs/index.json` lists what's on). A world needs a parent's approval before she can enter it. Parents choose the order in the learning plan. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
-**Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. Agree it with her OT.
+**Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. An OT can advise which fits.
 
 **Games:** Listen (guess the sound), Feed or Pack (remember an order), Create (mirror drawing in light that plays notes) and Story (spin a scene, watch it, say how it feels). Listen and Feed get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
 
@@ -63,7 +63,7 @@ After each session the adult running it fills a **2-tap grown-up check**:
 - **Did she ask to start?**
 - **Who ran it.**
 
-That check is the NDIS evidence. The log also records how many hints the app gave (`app_hints_not_prompts` in the CSV) in each quest, and which games she played.
+That check is what the progress report counts. The log also records how many hints the app gave (`app_hints_not_prompts` in the CSV) in each quest, and which games she played.
 
 ## Input from the team (under 2 minutes, no login)
 
@@ -90,17 +90,23 @@ Behind the PIN on her iPad: **Learning plan** (this week and the next four, idea
 
   It counts only what was logged and makes no claims beyond that. You write the "What more funding would unlock" section yourself.
 - **CSV.** Every log entry as one row.
-- **Backup.** A JSON file. Do it weekly, because the iPad is the only copy. Restore it from Settings.
+- **Backup.** A file locked with a password you choose (AES-256-GCM, key from PBKDF2-SHA-256 with 600,000 rounds, in `js/backup.js`). Do it weekly, because the iPad is the only copy. The password is typed once; after that a backup is one tap. **A forgotten password can't be reset, and the backup can't be opened without it.** Restore from Settings. Older backups without a password still open. The parent PIN isn't in the file, and restoring keeps the PIN already on the iPad.
+
+The report and the CSV are made to share, so they aren't locked.
+
+## Parent PIN
+
+Five wrong PINs start a pause: 1 minute, then 5, then 15 after each further miss (`js/lock.js`). It survives a reload, always ends by itself, and is forgotten after a day. The PIN keeps a child or a passer-by out of the parent view. It doesn't encrypt what's on the iPad, so set an iPad passcode as well.
 
 ## Assumptions and gaps (flagged, not invented)
 
-- **Placeholder goals.** Goals 1–3 are the brief's examples. Goal 4 is an empty slot for a memory and learning goal, which the morning recall maps to.
-- **Starter quests.** Claude drafted them from the brief only, and all start as "needs approval".
+- **Placeholder goals.** Goals 1–3 are examples. Goal 4 is an empty slot for a memory and learning goal, which the morning recall maps to.
+- **Starter quests.** Claude drafted them, and all start as "needs approval".
   - Missing: recipes, specific chores, money amounts, and the morning routine order. Each gap is marked on its quest.
-  - Movement and water quests are deliberately empty until her exercise physiologist or play physio sets them.
-  - The safety, body and growing up, friendships, and faith and values quests are drafts in `packs/life-skills-1.json`. They aren't tied to a world, so the file isn't in `packs/index.json`. Growing up, friendships and "My body rules" stay unapproved until her psychologist has seen them. Quests can carry `cover` (the name she sees), and a step can `wait` for a grown-up.
+  - Movement and water quests are deliberately empty until an exercise physiologist or physio sets them.
+  - The safety, body and growing up, friendships, and faith and values quests are drafts in `packs/life-skills-1.json`. They aren't tied to a world, so the file isn't in `packs/index.json`. Growing up, friendships and "My body rules" stay unapproved until a psychologist has reviewed them. Quests can carry `cover` (the name she sees), and a step can `wait` for a grown-up.
 - **Rewards.** TV time, outings and pocket-money rules are open items. Chores have an optional $ amount, left blank.
-- **Energy.** The check-in has three levels. The brief describes good days and hard days; "Okay" is my addition.
+- **Energy.** The check-in has three levels: great, okay and tired.
 - **Recall questions.** If you don't write questions for tonight's chapter, the app asks the generic "What happened?" and "Who was in it?".
 - **Voice capture.** It uses Safari speech-to-text. If that isn't available, it saves a short voice recording on the iPad instead. Recordings are never exported and are deleted after 30 days. If neither works, the helper types what she said.
 - **Not yet tested on a real iPad:**
@@ -118,7 +124,7 @@ Behind the PIN on her iPad: **Learning plan** (this week and the next four, idea
 
 The pack arrives on the iPad the next time it's online. It waits in **Parent view → Worlds** until a parent approves it. Quests inside a pack also need their own approval. A new world needs an entry in `PLACES` and a background in `js/adventure.js`, and a pack with a `topic` (five ideas, an open question and four pictures).
 
-Food quests follow the food rules in the Project Brief, and the adult checks the labels.
+Food quests follow the family's food rules (halal, no nuts, no fish), and the adult checks the labels.
 
 ## Built to grow without a rebuild
 
@@ -142,6 +148,8 @@ Food quests follow the food rules in the Project Brief, and the adult checks the
 - `kid.js`: her screens
 - `parent.js`
 - `report.js`
+- `lock.js`: the pause after wrong PINs
+- `backup.js`: password-locked backups and restoring them
 - `adventure.js`: her map, ocean, games, quest scenes and surprise
 - `art.js`: pictures drawn in code, and the way in to the rendered ones
 - `girls.js`, `pictures.js`: the two girls, rendered pictures and world scenes, coloured on the iPad

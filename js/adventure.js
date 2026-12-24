@@ -404,7 +404,7 @@ async function exploreGame(round = 0) {
 }
 
 // ---------- calm break ----------
-// The brief asks for a short break about every 15 minutes: one before the quest and one after it.
+// A short break about every 15 minutes: one before the quest and one after it.
 async function rest(then, label) {
   const me = ++live; endPlayLog(); FX.music(false); const T0 = Stage.now(); S.addLog({ kind: 'break', touchpoint: 'afternoon' });
   const sc = reefScene({ calm: true }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const k = .5 - .5 * Math.cos((t - T0) / 8 * TAU); g.beginPath(); g.arc(W / 2, H * .4, H * (.17 + k * .15), 0, TAU); g.fillStyle = 'rgba(127,220,255,.2)'; g.fill(); draw(g, 'jelly', W / 2, H * .43, H * (.34 + k * .2), { t: t * .5 }); }; Stage.setScene(sc);
