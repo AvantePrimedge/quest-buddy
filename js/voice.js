@@ -35,6 +35,7 @@ export async function keepClipsOffline() {
   // Fetch every clip once in the background so she can use it offline. The service worker keeps them.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true })); // or the first clips miss the cache
     for (const f of Object.values(manifest)) { try { await fetch('audio/' + f); } catch (e) { break; } }
   }
 }
