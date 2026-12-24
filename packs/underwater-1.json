@@ -1,316 +1,52 @@
 {
- "id": "underwater-1",
- "world": "underwater",
- "title": "First dive",
- "date": "2026-12-23",
- "starter": true,
- "sounds": [
-  {
-   "sound": "whale",
-   "pic": "whale",
-   "say": "A whale, singing."
-  },
-  {
-   "sound": "bubbles",
-   "pic": "bubbles",
-   "say": "Bubbles, rising up."
-  },
-  {
-   "sound": "boat",
-   "pic": "boat",
-   "say": "That's a ship's horn."
-  },
-  {
-   "sound": "crab",
-   "pic": "crab",
-   "say": "A crab, clicking its claws."
-  },
-  {
-   "sound": "waves",
-   "pic": "wave",
-   "say": "Waves, rolling in."
-  },
-  {
-   "sound": "tap",
-   "pic": "tap",
-   "say": "Running water, from a tap."
-  },
-  {
-   "sound": "crunch",
-   "pic": "crunch",
-   "say": "Someone biting an apple."
-  }
- ],
- "foods": [
-  {
-   "pic": "squid",
-   "say": "a squid"
-  },
-  {
-   "pic": "crab",
-   "say": "a crab"
-  },
-  {
-   "pic": "fish",
-   "say": "a fish"
-  },
-  {
-   "pic": "jelly",
-   "say": "a jellyfish"
-  },
-  {
-   "pic": "star",
-   "say": "a sea star"
-  }
- ],
- "reels": {
-  "who": [
-   {
-    "pic": "octopus",
-    "say": "The octopus"
-   },
-   {
-    "pic": "whale",
-    "say": "The whale"
-   },
-   {
-    "pic": "angler",
-    "say": "The anglerfish"
-   },
-   {
-    "pic": "squid",
-    "say": "The squid"
-   }
+  "id": "underwater-1",
+  "world": "underwater",
+  "title": "First dive",
+  "date": "2026-12-23",
+  "starter": true,
+  "sounds": [
+    {"sound": "whale", "pic": "whale", "say": "A whale, singing."},
+    {"sound": "bubbles", "pic": "bubbles", "say": "Bubbles, rising up."},
+    {"sound": "boat", "pic": "boat", "say": "That's a ship's horn."},
+    {"sound": "crab", "pic": "crab", "say": "A crab, clicking its claws."},
+    {"sound": "waves", "pic": "wave", "say": "Waves, rolling in."},
+    {"sound": "tap", "pic": "tap", "say": "Running water, from a tap."},
+    {"sound": "crunch", "pic": "crunch", "say": "Someone biting an apple."}
   ],
-  "does": [
-   {
-    "move": "light",
-    "pic": "more",
-    "show": "lights up",
-    "say": "lights up"
-   },
-   {
-    "move": "spin",
-    "pic": "create",
-    "show": "circles",
-    "say": "swims around"
-   },
-   {
-    "move": "hide",
-    "pic": "moon",
-    "show": "hides",
-    "say": "hides near"
-   },
-   {
-    "move": "fly",
-    "pic": "wave",
-    "show": "glides",
-    "say": "glides over"
-   }
+  "foods": [
+    {"pic": "squid", "say": "a squid"},
+    {"pic": "crab", "say": "a crab"},
+    {"pic": "fish", "say": "a fish"},
+    {"pic": "jelly", "say": "a jellyfish"},
+    {"pic": "star", "say": "a sea star"},
+    {"pic": "seahorse", "say": "a seahorse"}
   ],
-  "what": [
-   {
-    "pic": "ship",
-    "say": "a sunken ship."
-   },
-   {
-    "pic": "helmet",
-    "say": "an old diving helmet."
-   },
-   {
-    "pic": "bottle",
-    "say": "a message in a bottle."
-   }
+  "reels": {"who": [{"pic": "octopus", "say": "The octopus"}, {"pic": "whale", "say": "The whale"}, {"pic": "angler", "say": "The anglerfish"}, {"pic": "squid", "say": "The squid"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "lights up"}, {"move": "spin", "pic": "create", "show": "circles", "say": "swims around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides near"}, {"move": "fly", "pic": "wave", "show": "glides", "say": "glides over"}], "what": [{"pic": "ship", "say": "a sunken ship."}, {"pic": "helmet", "say": "an old diving helmet."}, {"pic": "bottle", "say": "a message in a bottle."}]},
+  "creatures": [
+    {"id": "u1-octopus", "pic": "octopus", "color": "#ff8a5c", "name": "Octopus", "say": "An octopus. It has three hearts, and blue blood.", "more": "An octopus can change colour in less than a second."},
+    {"id": "u1-angler", "pic": "angler", "color": "#9d8bff", "name": "Anglerfish", "say": "An anglerfish. The light on her head is made by glowing bacteria.", "more": "Only the female anglerfish has the light on her head."},
+    {"id": "u1-seahorse", "pic": "seahorse", "color": "#ffd75e", "name": "Seahorse", "say": "A seahorse. The dads carry the babies.", "more": "A seahorse holds on to sea grass with its tail."},
+    {"id": "u1-turtle", "pic": "turtle", "color": "#3ff0b0", "name": "Sea turtle", "say": "A sea turtle. When it rests, it can hold its breath for hours.", "more": "A sea turtle often goes back to the beach where it hatched, to lay its eggs."},
+    {"id": "u1-jelly", "pic": "jelly", "color": "#ff78c4", "name": "Jellyfish", "say": "A jellyfish. It has no brain, and no bones.", "more": "Jellyfish were in the sea before the dinosaurs."},
+    {"id": "u1-star", "pic": "star", "color": "#ff9a4d", "name": "Sea star", "say": "A sea star. If it loses an arm, it can grow a new one.", "more": "A sea star has a tiny eye at the end of each arm."}
+  ],
+  "quests": [
+    {"id": "q-sandwich", "touchpoint": "afternoon", "goalId": "g1", "supportId": "ot", "icon": "sandwich", "safety": "adult-kitchen", "title": "Cheese sandwich", "intro": "Today's quest is real food. You're making a cheese sandwich. A grown-up stays with you.", "steps": [{"say": "First, wash your hands. Tap the hands to start the music. Keep washing until it stops.", "hint": "Soap first. Rub the tops, then in between your fingers.", "show": "Wash hands", "icon": "hands", "scene": "wash", "core": true}, {"say": "Now find the bread, the cheese and the spread. Put them on the bench.", "hint": "The cheese is in the fridge. You can ask your helper where things are.", "show": "Find the food", "icon": "gather", "scene": "gather", "core": true}, {"say": "What goes on the bread first? Tell me your idea.", "show": "What goes first?", "icon": "bread", "ask": true, "ideas": ["Spread", "Cheese"], "core": false}, {"say": "Now spread it, right to the edges.", "hint": "Hold the bread still with one hand. Slide the spreader with the other.", "show": "Spread it", "icon": "spread", "scene": "spread", "core": true}, {"say": "Put the cheese on top.", "hint": "One slice, flat in the middle.", "show": "Add cheese", "icon": "cheese", "scene": "cheese", "core": true}, {"say": "Now put the lid on. Press it down gently.", "hint": "The lid is your second piece of bread.", "show": "Lid on", "icon": "sandwich", "scene": "lid", "core": true}, {"say": "Put it on a plate, and take it to the table. You made that.", "hint": "Use two hands to carry the plate.", "show": "To the table", "icon": "table", "scene": "table", "core": true}, {"say": "Last one. Put the food away, and wipe the bench.", "hint": "Cheese back in the fridge first.", "show": "Tidy up", "icon": "cloth", "scene": "tidy", "core": false}], "gap": "Adult: read the labels first. Use halal cheese (check the rennet), and a nut-free spread and bread. Use pre-sliced cheese and a blunt spreader. OT to confirm the spreading tool and grip."},
+    {"id": "x-float", "touchpoint": "afternoon", "track": "science", "world": "underwater", "goalId": null, "supportId": "parent", "icon": "wave", "safety": "adult-kitchen", "title": "Float or sink", "intro": "Science time. Some things float, and some things sink. Let's find out which.", "steps": [{"say": "Get a big bowl. Ask your helper to put water in it.", "show": "Bowl of water", "icon": "pour", "core": true, "hint": "Half full is enough."}, {"say": "Find four small things. Try a coin, a spoon, a leaf and a lid.", "show": "Find four things", "icon": "gather", "core": true, "hint": "Ask your helper what can get wet."}, {"say": "Pick up the first one. Will it float, or will it sink?", "show": "Float or sink?", "icon": "idea", "core": false, "ask": true, "ideas": ["It will float", "It will sink"]}, {"say": "Put it in the water, gently. Watch what it does.", "show": "Put it in", "icon": "wave", "core": true, "hint": "Let go slowly, just above the water."}, {"say": "Now test the others, one at a time.", "show": "Test the others", "icon": "bubbles", "core": true, "hint": "Say your guess first. Then let go."}, {"say": "Why do you think some of them float?", "show": "Why do they float?", "icon": "idea", "core": false, "ask": true, "ideas": ["They are light for their size", "They have air inside"]}, {"say": "Dry your things, and wipe the table.", "show": "Dry and tidy", "icon": "cloth", "core": true, "hint": "Use a towel."}], "gap": "Adult: stay with her at the water, and empty the bowl straight after. Things float when they are light for their size, not just light: a big log floats and a small coin sinks."}
+  ],
+  "topic": {"id": "t-deep", "name": "Underwater", "pic": "angler", "intro": "This week we explore the underwater world.", "ideas": [{"id": "dark", "show": "The deep is dark", "pic": "moon", "say": "Sunlight only reaches the top of the sea. The deep sea is dark.", "ask": "Why is the deep sea dark?"}, {"id": "light", "show": "Animals make light", "pic": "more", "say": "Many deep sea animals make their own light.", "ask": "What do many deep sea animals make?"}, {"id": "push", "show": "Deep water pushes", "pic": "wave", "say": "Water pushes harder the deeper you go.", "ask": "What does the water do as you go deeper?"}, {"id": "hearts", "show": "Three hearts", "pic": "octopus", "say": "An octopus has three hearts.", "ask": "How many hearts does an octopus have?"}, {"id": "bones", "show": "No brain, no bones", "pic": "jelly", "say": "A jellyfish has no brain, and no bones.", "ask": "What does a jellyfish not have?"}], "sheets": {"tell": "What would you do down there?", "pictures": [{"pic": "whale", "word": "whale"}, {"pic": "crab", "word": "crab"}, {"pic": "octopus", "word": "octopus"}, {"pic": "star", "word": "star"}]}},
+  "explore": [
+    {"id": "u1-breathe", "pic": "whale", "show": "Whales breathe air", "say": "Whales are not fish. They come up to breathe air.", "ask": "Which one comes up to breathe air?", "opts": [["whale", "Whale"], ["fish", "Fish"], ["crab", "Crab"], ["jelly", "Jellyfish"]]},
+    {"id": "u1-ink", "pic": "octopus", "show": "Octopuses squirt ink", "say": "An octopus squirts dark ink, then swims away.", "ask": "Which one squirts ink?", "opts": [["octopus", "Octopus"], ["turtle", "Turtle"], ["star", "Sea star"], ["crab", "Crab"]]},
+    {"id": "u1-eggs", "pic": "turtle", "show": "Turtles nest on beaches", "say": "Sea turtles live in the sea, but they lay their eggs on the beach.", "ask": "Which one lays eggs on the beach?", "opts": [["turtle", "Sea turtle"], ["whale", "Whale"], ["squid", "Squid"], ["manta", "Manta ray"]]},
+    {"id": "u1-shell", "pic": "crab", "show": "A skeleton outside", "say": "A crab wears its skeleton on the outside, like armour.", "ask": "Which one has its skeleton on the outside?", "opts": [["crab", "Crab"], ["whale", "Whale"], ["octopus", "Octopus"], ["fish", "Fish"]]},
+    {"id": "u1-tides", "pic": "luna", "show": "The Moon makes tides", "say": "The Moon pulls on the sea. That makes the tide go in and out.", "ask": "What makes the tide go in and out?", "opts": [["luna", "The Moon"], ["ship", "Ships"], ["whale", "Whales"], ["rain", "Rain"]]},
+    {"id": "u1-float", "pic": "ship", "show": "Ships are hollow", "say": "A metal ship is heavy, but it floats. It is hollow, and full of air.", "ask": "What is inside a ship that helps it float?", "opts": [["bubbles", "Air"], ["coin", "Coins"], ["wave", "Water"], ["fish", "Fish"]]},
+    {"id": "u1-arms", "pic": "octopus", "show": "Eight arms", "say": "An octopus has eight arms, covered in suckers.", "ask": "How many arms does an octopus have?", "opts": [["", "Eight"], ["", "Six"], ["", "Four"], ["", "Ten"]]},
+    {"id": "u1-big", "pic": "whale", "show": "The biggest animal", "say": "The blue whale is the biggest animal we know of. Bigger than any dinosaur we have found.", "ask": "Which one is the biggest?", "opts": [["whale", "Blue whale"], ["octopus", "Octopus"], ["turtle", "Sea turtle"], ["manta", "Manta ray"]]},
+    {"id": "u1-light", "pic": "angler", "show": "Living lights", "say": "Deep down, many animals make their own light.", "ask": "Which one makes its own light?", "opts": [["angler", "Anglerfish"], ["turtle", "Sea turtle"], ["crab", "Crab"], ["seahorse", "Seahorse"]]},
+    {"id": "u1-sound", "pic": "listen", "show": "Sound is fast in water", "say": "Sound travels about four times faster in water than in air.", "ask": "Where does sound travel faster?", "opts": [["wave", "In water"], ["cloud", "In the air"]]},
+    {"id": "u1-salt", "pic": "wave", "show": "The sea is salty", "say": "Rivers carry salt from rocks into the sea.", "ask": "Where does the salt in the sea come from?", "opts": [["", "Rocks"], ["", "Fish"], ["", "Clouds"], ["", "Ships"]]},
+    {"id": "u1-most", "pic": "earth", "show": "Mostly sea", "say": "Most of the Earth is covered by sea.", "ask": "What covers most of the Earth?", "opts": [["wave", "Sea"], ["snow", "Ice"], ["", "Forest"], ["", "Sand"]]}
   ]
- },
- "creatures": [
-  {
-   "id": "u1-octopus",
-   "pic": "octopus",
-   "color": "#ff8a5c",
-   "name": "Octopus",
-   "say": "An octopus. It has three hearts, and blue blood."
-  },
-  {
-   "id": "u1-angler",
-   "pic": "angler",
-   "color": "#9d8bff",
-   "name": "Anglerfish",
-   "say": "An anglerfish. The light on her head is made by glowing bacteria."
-  },
-  {
-   "id": "u1-seahorse",
-   "pic": "seahorse",
-   "color": "#ffd75e",
-   "name": "Seahorse",
-   "say": "A seahorse. The dads carry the babies."
-  },
-  {
-   "id": "u1-turtle",
-   "pic": "turtle",
-   "color": "#3ff0b0",
-   "name": "Sea turtle",
-   "say": "A sea turtle. When it rests, it can hold its breath for hours."
-  },
-  {
-   "id": "u1-jelly",
-   "pic": "jelly",
-   "color": "#ff78c4",
-   "name": "Jellyfish",
-   "say": "A jellyfish. It has no brain, and no bones."
-  },
-  {
-   "id": "u1-star",
-   "pic": "star",
-   "color": "#ff9a4d",
-   "name": "Sea star",
-   "say": "A sea star. If it loses an arm, it can grow a new one."
-  }
- ],
- "quests": [
-  {
-   "id": "q-sandwich",
-   "touchpoint": "afternoon",
-   "goalId": "g1",
-   "supportId": "ot",
-   "icon": "sandwich",
-   "safety": "adult-kitchen",
-   "title": "Cheese sandwich",
-   "intro": "Today's quest is real food. You're making a cheese sandwich. A grown-up stays with you.",
-   "steps": [
-    {
-     "say": "First, wash your hands. Tap the hands to start the music. Keep washing until it stops.",
-     "hint": "Soap first. Rub the tops, then in between your fingers.",
-     "show": "Wash hands",
-     "icon": "hands",
-     "scene": "wash",
-     "core": true
-    },
-    {
-     "say": "Now find the bread, the cheese and the spread. Put them on the bench.",
-     "hint": "The cheese is in the fridge. You can ask your helper where things are.",
-     "show": "Find the food",
-     "icon": "gather",
-     "scene": "gather",
-     "core": true
-    },
-    {
-     "say": "What goes on the bread first? Tell me your idea.",
-     "show": "What goes first?",
-     "icon": "bread",
-     "ask": true,
-     "ideas": [
-      "Spread",
-      "Cheese"
-     ],
-     "core": false
-    },
-    {
-     "say": "Now spread it, right to the edges.",
-     "hint": "Hold the bread still with one hand. Slide the spreader with the other.",
-     "show": "Spread it",
-     "icon": "spread",
-     "scene": "spread",
-     "core": true
-    },
-    {
-     "say": "Put the cheese on top.",
-     "hint": "One slice, flat in the middle.",
-     "show": "Add cheese",
-     "icon": "cheese",
-     "scene": "cheese",
-     "core": true
-    },
-    {
-     "say": "Now put the lid on. Press it down gently.",
-     "hint": "The lid is your second piece of bread.",
-     "show": "Lid on",
-     "icon": "sandwich",
-     "scene": "lid",
-     "core": true
-    },
-    {
-     "say": "Put it on a plate, and take it to the table. You made that.",
-     "hint": "Use two hands to carry the plate.",
-     "show": "To the table",
-     "icon": "table",
-     "scene": "table",
-     "core": true
-    },
-    {
-     "say": "Last one. Put the food away, and wipe the bench.",
-     "hint": "Cheese back in the fridge first.",
-     "show": "Tidy up",
-     "icon": "cloth",
-     "scene": "tidy",
-     "core": false
-    }
-   ],
-   "gap": "Adult: read the labels first. Use halal cheese (check the rennet), and a nut-free spread and bread. Use pre-sliced cheese and a blunt spreader. OT to confirm the spreading tool and grip."
-  }
- ],
- "topic": {
-  "id": "t-deep",
-  "name": "Underwater",
-  "pic": "angler",
-  "intro": "This week we explore the underwater world.",
-  "ideas": [
-   {
-    "id": "dark",
-    "show": "The deep is dark",
-    "pic": "moon",
-    "say": "Sunlight only reaches the top of the sea. The deep sea is dark.",
-    "ask": "Why is the deep sea dark?"
-   },
-   {
-    "id": "light",
-    "show": "Animals make light",
-    "pic": "more",
-    "say": "Many deep sea animals make their own light.",
-    "ask": "What do many deep sea animals make?"
-   },
-   {
-    "id": "push",
-    "show": "Deep water pushes",
-    "pic": "wave",
-    "say": "Water pushes harder the deeper you go.",
-    "ask": "What does the water do as you go deeper?"
-   },
-   {
-    "id": "hearts",
-    "show": "Three hearts",
-    "pic": "octopus",
-    "say": "An octopus has three hearts.",
-    "ask": "How many hearts does an octopus have?"
-   },
-   {
-    "id": "bones",
-    "show": "No brain, no bones",
-    "pic": "jelly",
-    "say": "A jellyfish has no brain, and no bones.",
-    "ask": "What does a jellyfish not have?"
-   }
-  ],
-  "sheets": {
-   "tell": "What would you do down there?",
-   "pictures": [
-    {
-     "pic": "whale",
-     "word": "whale"
-    },
-    {
-     "pic": "crab",
-     "word": "crab"
-    },
-    {
-     "pic": "octopus",
-     "word": "octopus"
-    },
-    {
-     "pic": "star",
-     "word": "star"
-    }
-   ]
-  }
- }
 }

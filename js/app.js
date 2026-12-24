@@ -8,6 +8,7 @@ import * as FX from './fx.js';
 import * as Stage from './stage.js';
 import { leave } from './adventure.js';
 import { forecast } from './weather.js';
+import { stop as stopPreview } from './preview.js';
 import { report, fridge } from './report.js';
 
 S.load();
@@ -15,9 +16,10 @@ V.configure(S.get().settings.voice);
 S.pruneAudio(S.get().settings.audioKeepDays);
 
 function router() {
-  V.stopSpeaking(); leave();
+  V.stopSpeaking(); leave(); stopPreview();
   const [, a, b, c] = (location.hash || '#/').split('/');
   if (a) { Stage.show(false); FX.music(false); }
+  if (a === 'preview') { location.replace('#/parent/worlds'); return; } // reloaded during a preview: nothing to keep
   if (a === 'parent') return Parent.route(b || 'today', c);
   if (a === 'report') return Parent.guard(report);
   if (a === 'roster') return Parent.guard(fridge);

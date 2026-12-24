@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { starterQuests, TOUCHPOINTS } from '../js/content.js';
 const root = new URL('..', import.meta.url).pathname, set = new Set(), src = f => fs.readFileSync(root + 'js/' + f, 'utf8');
-for (const f of ['adventure.js', 'kid.js', 'topics.js', 'today.js']) for (const m of src(f).replace(/(^|\s)\/\/.*$/gm, '').matchAll(/'((?:[^'\\]|\\.)*)'|"([^"]*)"/g)) {
+for (const f of ['adventure.js', 'kid.js', 'topics.js', 'today.js', 'everyday.js']) for (const m of src(f).replace(/(^|\s)\/\/.*$/gm, '').matchAll(/'((?:[^'\\]|\\.)*)'|"([^"]*)"/g)) {
   const t = (m[1] ?? m[2]).replace(/\\'/g, "'").trim(); if (/^[A-Z][^{}<>=;]*[.!?]$/.test(t) && t.length > 2 && !/iPad|parent PIN/.test(t)) set.add(t);
 }
 const names = src('adventure.js').match(/const NAMES = \[(.*?)\]/)[1].match(/[A-Z]\w+/g); names.forEach(n => set.add(`I'm ${n}.`));
@@ -18,4 +18,8 @@ for (const q of starterQuests()) set.add(`Your quest is ${q.title.toLowerCase()}
 for (let i = 1; i <= 21; i++) set.add(`This week you did ${i} quest${i > 1 ? 's' : ''}.`);
 for (let i = 1; i <= 6; i++) { set.add(`You have ${i} chore${i > 1 ? 's' : ''} left.`); set.add(`And ${i} chore${i > 1 ? 's' : ''}.`); }
 ["Today's idea.", "Here it is again.", "Welcome back.", "Hi! How is your energy today?", "Thanks for telling me. Let's keep today light.", 'Pass me to your helper, please.', "It's show the family night.", 'Show everyone your finds.', "Remember last night's story?", "What happened in last night's story?", 'Who was in the story?', "Sleep well. I'll ask you about it in the morning.", "I didn't hear that. Tap the microphone and try again.", 'Here are some ideas.', 'Goodnight.', 'All done. See you soon.', "Every day counts, even quiet ones. I'm proud of you.", 'Trying is the win.', 'Good day. Here is what you did.', 'Ticked.', 'Great. A full day, with a stretch quest.', 'Want to try a stretch quest?', "Stop for now? That's okay.", 'That took guts.', 'Quest complete.', 'Ready for a quest?'].forEach(t => set.add(t));
+for (const c of eval(src('adventure.js').match(/const PAINT = (\[.*?\])/)[1])) for (const z of ['in the middle', 'halfway out', 'around the edge']) { set.add(`${c[0].toUpperCase() + c.slice(1)} ${z}.`); set.add(`Then ${c} ${z}.`); }
+all(lst('DAYS'), d => [`Tomorrow is ${d}.`, `Today is ${d}.`]); all(lst('MONTHS'), m => [`Last month was ${m}.`]); all(['two', 'three', 'four', 'five'], n => [`Saturday is in ${n} days.`]); ['Saturday is tomorrow.', 'Count the days.', 'This one is from another day.', "What's your idea?", 'Do you remember this one?', 'Something new.', 'Not yet.', 'What comes next?', 'Listen to all of them.', 'Then tap them in order.', 'Tap them in order.', 'Here it is again.', 'What happens next?', 'Tell me your idea.'].forEach(t => set.add(t));
+for (const p of fs.readdirSync(root + 'packs').filter(f => f !== 'index.json').map(f => JSON.parse(fs.readFileSync(root + 'packs/' + f, 'utf8')))) { for (const e of p.explore || []) e.opts.forEach(o => set.add(o[1] + '.')); for (const c of p.creatures || []) if (c.more) set.add(c.more); for (const q of p.quests || []) q.steps.forEach(s => set.add(s.show + '.')); }
+for (const q of starterQuests()) q.steps.forEach(s => set.add(s.show + '.'));
 fs.writeFileSync(root + 'voice/lines.json', JSON.stringify([...set].sort(), null, 1)); console.log(set.size, 'lines');

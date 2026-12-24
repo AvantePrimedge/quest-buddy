@@ -242,3 +242,10 @@ button { cursor: pointer; touch-action: manipulation; }
 .credit { display: block; margin-top: 8px; text-align: center; font-size: .85rem; color: #b9d6e4; }
 .today .mic { width: 130px; height: 130px; }
 @media (max-height: 900px) { .today .kid-body { gap: 10px; } .today .mic { width: 104px; height: 104px; } .today .mic svg { width: 64px; height: 64px; } .today .pick { min-height: 128px; } .today .pick.word { min-height: 84px; } .cal span { font-size: 3.6rem; } .today .kid-actions { padding-top: 6px; } }
+
+/* preview bar, patterns, spoken choices */
+.preview-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex; justify-content: center; align-items: center; gap: 18px; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); background: #ffb861; color: #14100a; } .preview-bar .btn { background: #14100a; color: #fff; border-color: #14100a; }
+.previewing .kid { height: calc(100vh - 68px); height: calc(100dvh - 68px); }
+.parts { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 110px; display: flex; gap: 6px; padding: 5px 8px; border-radius: 20px; background: rgba(2, 14, 28, .84); } .parts span { display: grid; border-radius: 16px; padding: 2px; border: 3px solid transparent; transition: opacity .3s; } .parts .off { opacity: 0; } .parts .on { border-color: #3ff0b0; background: rgba(6, 78, 62, .92); }
+.pick.plain { min-height: 120px; font-size: 1.9rem; padding: 12px 26px; }
+.pick.said { border-color: #fff; box-shadow: 0 0 40px rgba(127, 240, 255, .75); }

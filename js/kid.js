@@ -3,8 +3,10 @@ import * as S from './store.js';
 import * as V from './voice.js';
 import * as FX from './fx.js';
 import * as P from './planner.js';
+import * as Lv from './levels.js';
 import * as A from './adventure.js';
 import * as T from './topics.js';
+import * as E from './everyday.js';
 import * as Today from './today.js';
 import * as L from './plan.js';
 import { questScene, buddyPic, soundIcon } from './adventure.js';
@@ -68,7 +70,7 @@ export function home() {
     const d = S.day();
     if (!buddy().kind) return A.maker(() => home());
     // The day opens with the day, date and weather. Each sitting then opens with the week's topic, and her energy if she hasn't said it yet.
-    A.latePearl(() => { if (!d.today) return Today.start(() => home()); const sit = P.sitting(); if (sit === 'pm' && P.justFinished()) return A.map(first); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (!d.energy) return checkin(first); A.map(first); });
+    A.latePearl(() => { if (!d.today) return Today.start(() => home()); const sit = P.sitting(); if (sit === 'pm' && P.justFinished()) return A.map(first); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (E.due(sit)) return E.start(sit, () => home()); if (!d.energy) return checkin(first); A.map(first); }); // an everyday topic added after the sitting began
   });
 }
 
@@ -130,11 +132,12 @@ function growWorld(star) { S.update(st => st.world.push({ e: star ? 'star' : 'pe
 let run = null;
 
 // One quest from her world. before(next) runs before the grown-up check, after() once it is saved.
-export function runQuest(q, { minutes, before, after }) {
+// extra: a science experiment she chose herself. It is logged, but it isn't the day's quest.
+export function runQuest(q, { minutes, before, after, extra }) {
   run = { tp: q.touchpoint === 'big' ? 'big' : 'afternoon', screens: P.screensFor(q, S.day().energy), i: 0, meta: { quests: [q] }, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), minutes, before, after };
   // Stopped part-way earlier today? Carry on from that step, with the same record.
-  const was = S.day().q; run.adventure = true;
-  if (was && was.id === q.id && !was.done) {
+  const was = S.day().q; run.adventure = !extra; run.extra = extra;
+  if (!extra && was && was.id === q.id && !was.done) {
     const at = run.screens.findIndex(x => x.step && q.steps.indexOf(x.step) >= was.step); run.i = at < 0 ? run.screens.length - 1 : at;
     if (was.r) run.results.set(q.id, { quest: q, ...was.r, outcome: null }); run.logId = was.logId; if (run.i > 1) run.screens.splice(run.i, 0, { type: 'resume', quest: q });
   }
@@ -229,6 +232,16 @@ const SCREENS = {
         h('button', { class: 'btn-small', onclick: quit(() => { r.skipped++; next(); }) }, 'Skip')],
     }));
     say(st.say); wait();
+  },
+
+  // Her idea first: she works out the next step before the buddy says it.
+  whatNext(sc) {
+    const r = result(sc.quest), text = 'What comes next?'; let clean = true, over = false, timer = 0;
+    const go = () => { clearTimeout(timer); r.nextAsked = (r.nextAsked || 0) + 1; if (clean) r.nextOwn = (r.nextOwn || 0) + 1; Lv.scored('quest', clean); next(); };
+    const row = h('div', { class: 'picks' }, sc.opts.map(s => h('button', { class: 'pick wide', 'data-ok': s === sc.step ? '1' : null, onclick: async e => { const b = e.currentTarget; if (over) return;
+      if (s === sc.step) { over = true; clearTimeout(timer); b.classList.add('right'); FX.play('win'); await say("That's it."); if (b.isConnected) go(); } else { clean = false; b.classList.add('away'); FX.play('soft'); say('Not yet. What comes next?'); } } }, icon(s.icon, 130), h('span', {}, s.show))));
+    mount(frame({ top: '', onHome: () => { clearTimeout(timer); stopAsk(); }, speakText: text, body: [progress(), h('div', { class: 'big-word' }, text), row] }));
+    say(text); timer = setTimeout(() => { if (!row.isConnected || over) return; clean = false; row.querySelector('[data-ok]').classList.add('glow'); say(sc.step.show + '.'); }, 9000);
   },
 
   resume(sc) {
@@ -446,6 +459,7 @@ function finish(stopped) {
 }
 
 function closeSession() {
+  if (run.extra) { const { after } = run; run = null; return after(); }
   S.update(() => { const d = S.day(); d.sessions[run.tp] = new Date().toISOString(); });
   const text = run.tp === 'evening' ? 'Goodnight.' : 'All done. See you soon.';
   mount(frame({ top: buddy().name, speakText: text, body: [buddyFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight' : 'All done')],
@@ -500,7 +514,7 @@ function saveLog(a) {
   for (const r of run.results.values()) {
     const q = r.quest, entry = { kind: 'quest', questId: q.id, title: q.title, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
       deliveredBy: a.by, help: a.help[q.id] || null, outcome: r.outcome, stretch: r.stretch, askedToStart: a.asked,
-      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note };
+      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, nextAsked: r.nextAsked || 0, nextOwn: r.nextOwn || 0, level: Lv.set('quest').l, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note };
     const old = run.logId && S.get().log.find(e => e.id === run.logId); // finishing a quest she stopped earlier today updates that entry
     if (old) S.update(() => Object.assign(old, entry, { help: entry.help || old.help, note: [old.note, a.note].filter(Boolean).join(' ') || '', edited: new Date().toISOString() }));
     const saved = old || S.addLog(entry); if (run.adventure) S.update(() => { const d = S.day(); if (d.q) Object.assign(d.q, { logId: saved.id, done: r.outcome === 'done' || r.outcome === 'tried' }); });

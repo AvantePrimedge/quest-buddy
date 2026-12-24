@@ -3,6 +3,7 @@
 // later arrive as quests with source:'generated', status:'draft', and go through the
 // same parent approval before they can appear here.
 import * as S from './store.js';
+import * as Lv from './levels.js';
 import { TRACKS } from './content.js';
 
 
@@ -33,6 +34,11 @@ export function adventureQuest() {
   const wd = new Date().getDay(), big = (wd === 0 || wd === 6) && d.energy !== 'low' && !d.pin && chooseBig(); if (big) return big; // weekends make room for the big quest
   const { core, trackQ } = chooseAfternoon(); return trackQ && !d.pin && d.energy !== 'low' && dayIndex() % 2 ? trackQ : core || trackQ;
 }
+// A science experiment for the world she's in, once a parent has approved it and she hasn't done it today. The one she did longest ago comes next.
+export function experiment(world) {
+  const last = q => S.get().log.filter(e => e.kind === 'quest' && e.questId === q.id).map(e => e.date).sort().at(-1) || '', all = S.get().quests.filter(q => q.world === world && q.track === 'science' && q.status === 'approved');
+  if (S.day().energy === 'low' || all.some(q => last(q) === S.today())) return null; return all.sort((a, b) => (last(a) < last(b) ? -1 : 1))[0] || null;
+}
 export const questDone = () => !!(S.day().q && S.day().q.done);
 // Which sitting this is. School days go by the clock: about 15 minutes before school and 35 after.
 // Weekends and holidays have the same two sittings at any time, so the second one opens once the first is done.
@@ -58,12 +64,15 @@ export function isBigDay(date = new Date()) {
   return wd === 0 || wd === 6 || S.get().settings.holidayMode;
 }
 
+const mixed = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
 function questScreens(q, energy, { stretch = false } = {}) {
   const light = energy === 'low';
   const steps = q.steps.filter(st => !light || st.core !== false);
+  // How often she picks the next step herself. Never the first step, and never on tired days.
+  const can = steps.length > 3 ? steps.filter((st, i) => i > 0 && !st.ask) : [], L = light ? 1 : Lv.level('quest'), asks = L === 1 ? [] : L === 2 ? [can[1], can.at(-2)] : L === 3 ? can.filter((_, i) => i % 2) : can;
   return [
     { type: 'intro', quest: q, stretch },
-    ...steps.map((st, i) => ({ type: st.ask ? 'ask' : 'step', quest: q, step: st, i, n: steps.length })),
+    ...steps.flatMap((st, i) => [...(asks.includes(st) ? [{ type: 'whatNext', quest: q, step: st, opts: mixed([st, ...steps.filter((x, k) => k > i && !x.ask && x.icon !== st.icon).slice(0, 2), ...steps.filter((x, k) => k < i - 1 && !x.ask && x.icon !== st.icon).reverse()].slice(0, 3)) }] : []), { type: st.ask ? 'ask' : 'step', quest: q, step: st, i, n: steps.length }]),
     { type: 'questDone', quest: q, stretch },
   ];
 }

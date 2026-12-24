@@ -4,6 +4,7 @@ import * as S from './store.js';
 import * as V from './voice.js';
 import * as FX from './fx.js';
 import * as W from './weather.js';
+import * as Lv from './levels.js';
 import { layer, big, leave, backdrop } from './adventure.js';
 import { MIC } from './kid.js';
 import { pic } from './stage.js';
@@ -50,20 +51,26 @@ function ask({ title, text, show, top, options, right, parse, clue, tell }) {
 }
 async function good(title, mid, text) { leave(); backdrop(); FX.play('win'); layer({ title, cls: 'veil today', mid }); await say(text); await wait(500); }
 const calendar = (month, n) => h('div', { class: 'cal', 'aria-hidden': 'true' }, h('b', {}, month), h('span', {}, n));
-const three = (at, n, wrap) => { const from = -Math.floor(Math.random() * 3); return [0, 1, 2].map(i => wrap(at + from + i, n)); };
+const few = (at, count, wrap) => { const from = -Math.floor(Math.random() * count); return Array.from({ length: count }, (_, i) => wrap(at + from + i)); };
+const dayOption = x => ({ v: (x + 7) % 7, label: DAYS[(x + 7) % 7] });
+export const hearMonth = t => { const x = plain(t), i = MONTHS.findIndex(m => x.includes(` ${m.toLowerCase()} `)); return i < 0 ? null : i; };
+export const hearCount = t => { const m = /\b([1-5])\b/.exec(t); if (m) return +m[1]; const x = plain(t); for (let n = 5; n; n--) if (x.includes(` ${ONES[n]} `)) return n; return null; };
 
 export async function start(next) {
-  const now = new Date(), day = now.getDay(), date = now.getDate(), month = MONTHS[now.getMonth()], before = new Date(now); before.setDate(date - 1); const coming = W.forecast(), out = {};
+  const now = new Date(), day = now.getDay(), date = now.getDate(), month = MONTHS[now.getMonth()], before = new Date(now); before.setDate(date - 1); const coming = W.forecast(), L = Lv.level('today'), many = L === 1 ? 3 : 4, out = { level: L };
   const go = async fn => { const r = await fn(); return S.today() === S.today(now) ? r : null; };
-  let r = await go(() => ask({ title: 'Today', text: 'What day is it today?', show: 'What day is it?', top: pic('sunrise', 150), right: day, parse: hearDay, options: three(day, 7, x => ({ v: (x + 7) % 7, label: DAYS[(x + 7) % 7] })), clue: `Yesterday was ${DAYS[before.getDay()]}. Try again.`, tell: `Today is ${DAYS[day]}.` }));
+  let r = await go(() => ask({ title: 'Today', text: 'What day is it today?', show: 'What day is it?', top: pic('sunrise', 150), right: day, parse: hearDay, options: few(day, many, dayOption), clue: `Yesterday was ${DAYS[before.getDay()]}. Try again.`, tell: `Today is ${DAYS[day]}.` }));
   out.dayHelp = r.help; await good('Today', [pic('sunrise', 190), h('div', { class: 'big-word' }, DAYS[day])], r.help === 'told' ? '' : `Today is ${DAYS[day]}.`);
-  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), low = Math.max(1, Math.min(last - 2, date - Math.floor(Math.random() * 3)));
-  r = await ask({ title: DAYS[day], text: `It's ${month}. What is the date?`, show: 'What is the date?', top: calendar(month, '?'), right: date, parse: hearDate, options: [0, 1, 2].map(i => ({ v: low + i, label: String(low + i) })), clue: `Yesterday was the ${ordinal(before.getDate())}. Try again.`, tell: `It's the ${ordinal(date)}.` });
+  if (L > 1) { const t = (day + 1) % 7; r = await ask({ title: DAYS[day], text: 'What day is it tomorrow?', show: 'What day is tomorrow?', top: pic('moon', 150), right: t, parse: hearDay, options: few(t, many, dayOption), clue: `Today is ${DAYS[day]}. Try again.`, tell: `Tomorrow is ${DAYS[t]}.` }); out.tomorrowHelp = r.help; if (r.help !== 'told') await good(DAYS[day], [pic('moon', 170), h('div', { class: 'big-word' }, DAYS[t])], `Tomorrow is ${DAYS[t]}.`); }
+  if (L > 3 && day > 0 && day < 6) { const n = 6 - day; r = await ask({ title: DAYS[day], text: 'How many days until Saturday?', show: 'Days until Saturday?', top: null, right: n, parse: hearCount, options: [1, 2, 3, 4, 5].map(v => ({ v, label: String(v) })), clue: `Today is ${DAYS[day]}. Count the days. Try again.`, tell: n === 1 ? 'Saturday is tomorrow.' : `Saturday is in ${ONES[n]} days.` }); out.countHelp = r.help; }
+  if (L > 2) { const m = now.getMonth(); r = await ask({ title: DAYS[day], text: 'What month is it?', show: 'What month is it?', top: pic('sunrise', 150), right: m, parse: hearMonth, options: few(m, many, x => ({ v: (x + 12) % 12, label: MONTHS[(x + 12) % 12] })), clue: `Last month was ${MONTHS[(m + 11) % 12]}. Try again.`, tell: `It's ${month}.` }); out.monthHelp = r.help; }
+  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate(), low = Math.max(1, Math.min(last - many + 1, date - Math.floor(Math.random() * many)));
+  r = await ask({ title: DAYS[day], text: L > 2 ? 'What is the date?' : `It's ${month}. What is the date?`, show: 'What is the date?', top: calendar(month, '?'), right: date, parse: hearDate, options: Array.from({ length: many }, (_, i) => ({ v: low + i, label: String(low + i) })), clue: `Yesterday was the ${ordinal(before.getDate())}. Try again.`, tell: `It's the ${ordinal(date)}.` });
   out.dateHelp = r.help; await good(DAYS[day], [calendar(month, date), h('div', { class: 'big-word' }, `${date} ${month}`)], r.help === 'told' ? '' : `It's the ${ordinal(date)}.`);
   const f = await Promise.race([coming, wait(2500).then(() => null)]), all = Object.keys(W.KINDS), opt = k => ({ v: k, label: W.KINDS[k].name, pic: W.KINDS[k].pic });
   const credit = h('a', { class: 'credit', href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener noreferrer' }, 'Weather data by Open-Meteo.com');
   if (f) {
-    const others = all.filter(k => k !== f.kind && k !== 'snowy').sort(() => Math.random() - .5).slice(0, 2), sky = () => h('div', { class: 'sky' }, pic(W.KINDS[f.kind].pic, 130), h('b', {}, `${f.max}°`));
+    const others = all.filter(k => k !== f.kind && k !== 'snowy').sort(() => Math.random() - .5).slice(0, many - 1), sky = () => h('div', { class: 'sky' }, pic(W.KINDS[f.kind].pic, 130), h('b', {}, `${f.max}°`));
     r = await ask({ title: 'Weather', text: "Here is today's forecast. What will the weather be?", show: "What's the weather?", top: h('div', {}, sky(), credit), right: f.kind, parse: hearWeather, options: [f.kind, ...others].sort(() => Math.random() - .5).map(opt), clue: 'Look at the picture. Try again.', tell: `It will be ${f.kind}.` });
     out.weatherHelp = r.help; await good('Weather', [sky(), h('div', { class: 'big-word' }, `${W.KINDS[f.kind].name} and ${W.feel(f.max)}`), credit.cloneNode(true)], `${r.help === 'told' ? '' : `It will be ${f.kind}. `}And it will be ${W.feel(f.max)}.`);
   } else {
@@ -71,6 +78,7 @@ export async function start(next) {
     out.weatherHelp = r.help; out.saw = r.value; if (r.value) await good('Weather', [pic(W.KINDS[r.value].pic, 230), h('div', { class: 'big-word' }, W.KINDS[r.value].name)], 'Thanks for looking.');
   }
   const kind = f ? f.kind : r.value; out.need = await need(kind, f && W.feel(f.max));
+  const helps = [out.dayHelp, out.dateHelp]; if (helps.every(x => x === 'own')) Lv.scored('today', true); else if (helps.some(x => x === 'hint' || x === 'told')) Lv.scored('today', false); // picking from choices moves nothing: the iPad may not have heard her
   S.update(() => { S.day().today = { ...out, kind, at: new Date().toISOString() }; }); S.addLog({ kind: 'today', title: 'Day, date and weather', touchpoint: new Date().getHours() < 12 ? 'morning' : 'afternoon', ...out, outcome: 'done', note: `Help shown by the app: day ${out.dayHelp}, date ${out.dateHelp}, weather ${out.weatherHelp}. She chose: ${out.need.join(', ') || 'nothing'}.` });
   next();
 }

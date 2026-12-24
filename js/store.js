@@ -30,7 +30,7 @@ function fresh() {
       playMinutes: 10, questMinutes: 12, surpriseMinutes: 5, bigMinutes: 25, music: true, endVideo: '',
       splitDay: true, afternoonFrom: 12, morningMinutes: 7, // two sittings: about 15 minutes in the morning (7 of play), about 35 after school
       place: '',               // area for the weather forecast, picked by a parent
-      thinkSeconds: 8,         // her idea first: options appear only after this
+      thinkSeconds: 10,        // her idea first: options appear only after this
       breakMinutes: 15,
       saveAudio: 'fallback',   // 'fallback' = only when speech-to-text is unavailable, 'never'
       audioKeepDays: 30,
@@ -50,8 +50,8 @@ function fresh() {
     log: [],
     inbox: [],
     world: [],
-    adv: { pearls: {}, crew: [], art: [], packs: {}, seen: {}, levels: {} }, // her worlds
-    plan: { weeks: {}, topics: {}, writing: { level: 2, count: 4, goalId: null } }, // topic per week (keyed by its Monday), parent-written topics, writing pages
+    adv: { pearls: {}, crew: [], art: [], packs: {}, seen: {}, levels: {}, known: {}, open: {} }, // her worlds. known: Explore facts she has met. open: worlds a parent opened early
+    plan: { weeks: {}, topics: {}, everyday: [], voice: {}, writing: { count: 4, goalId: null } }, // topic per week (keyed by its Monday), parent-written topics, everyday topics, lines recorded in a parent's voice, writing pages
     deviceId: uid('d'),        // with each record's own id and time, lets two copies be merged one day
   };
 }
@@ -87,7 +87,14 @@ function migrate(s) {
 
 export function get() { return state || load(); }
 
+// Preview: a parent tries her side on a copy. Nothing is saved, and the real state comes back at the end.
+let kept = null;
+export const previewing = () => kept !== null;
+export function startPreview() { if (!kept) { kept = state; state = JSON.parse(JSON.stringify(state)); } }
+export function endPreview() { if (kept) { state = kept; kept = null; } }
+
 export function save() {
+  if (kept) return;
   state.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
@@ -159,6 +166,7 @@ function idb() {
   });
 }
 export async function putAudio(id, blob) {
+  if (kept) return id;
   const db = await idb();
   return new Promise((res, rej) => {
     const tx = db.transaction('clips', 'readwrite');
@@ -178,9 +186,10 @@ export async function pruneAudio(days) {
     const db = await idb(); const cutoff = Date.now() - days * 864e5;
     const tx = db.transaction('clips', 'readwrite'); const st = tx.objectStore('clips');
     const r = st.openCursor();
-    r.onsuccess = () => { const c = r.result; if (!c) return; if (c.value.at < cutoff) c.delete(); c.continue(); };
+    r.onsuccess = () => { const c = r.result; if (!c) return; if (c.value.at < cutoff && !String(c.key).startsWith('own-')) c.delete(); c.continue(); };
   } catch (e) {}
 }
+export async function dropAudio(id) { try { const db = await idb(); db.transaction('clips', 'readwrite').objectStore('clips').delete(id); } catch (e) {} }
 export async function clearAudio() {
   try { const db = await idb(); db.transaction('clips', 'readwrite').objectStore('clips').clear(); } catch (e) {}
 }

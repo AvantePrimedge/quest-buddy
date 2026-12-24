@@ -34,13 +34,21 @@ The first time she opens it, she makes her buddy: creature, colour, sound and na
 
 **A world a week.** The week's topic is a world, with five ideas, one a day. Underwater is week one and Space is week two. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
-**Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. Parents set the level (trace, copy, on her own) under Print. Agree it with her OT.
+**Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. Agree it with her OT.
 
 **Games:** Listen (guess the sound), Feed or Pack (remember an order), Create (mirror drawing in light that plays notes) and Story (spin a scene, watch it, say how it feels). Listen and Feed get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
 
 **The buddy steps in.** After about 9 seconds of quiet in a game, or 45 seconds in a real task, the buddy offers a hint.
 
-**Pearls and worlds.** One pearl a day, whether she finished or tried, on tired days too. If she only did the morning, the pearl is waiting next time. A world opens in its own week, or sooner with five pearls from the world before it. An open world without an approved pack says "Nearly ready".
+**Challenge.** Every activity has its own level, listed in `js/levels.js`. She starts at level 2 (writing at 3). A level goes up after 3 clean goes and down after 2 that needed help. Tired days sit one step lower and move nothing. Help still comes within about 10 seconds at every level. Parents see, change or lock each level under **Challenge**.
+
+**No finish line.** Explore gives her facts she hasn't met first, then brings them back as questions, longest ago first. Pearls keep counting, finds return with a second fact, and topics come back once there are no new ones. The app can't invent facts by itself: new learning arrives as packs, and **Worlds** shows how many facts she has left.
+
+**Everyday topics.** A parent adds something coming up in real life in a few lines, recorded in their own voice if they like. It plays after the week's topic on the days they pick. The words and recordings stay on the iPad, and recordings are not in the backup file.
+
+**Experiments.** Each world can hold a science experiment, done with a grown-up. It shows as a button in that world once a parent approves it, and never replaces the day's quest.
+
+**Pearls and worlds.** A parent can open any world at any time, or preview it on a copy where nothing is saved. One pearl a day, whether she finished or tried, on tired days too. If she only did the morning, the pearl is waiting next time. A world opens in its own week, or sooner with five pearls from the world before it. An open world without an approved pack says "Nearly ready".
 
 Rules on every quest:
 
@@ -66,7 +74,7 @@ A parent picks the nearest area in Settings. Once a day the iPad asks [Open-Mete
 
 ## Parent view
 
-Behind the PIN on her iPad: **Learning plan** (this week and the next four, ideas heard, answers to rate, topic editor), **Print**, **Usage** (minutes, sittings, quests, plus a weekly summary to send to a phone), **Updates** (version, what changed, new packs). Nothing is sent by itself and nothing is stored online.
+Behind the PIN on her iPad: **Learning plan** (this week and the next four, ideas heard, answers to rate, topic editor), **Print**, **Usage** (minutes, sittings, quests, plus a weekly summary to send to a phone), **Challenge** (levels), **Everyday** (their own topics), **Worlds** (preview and open worlds, version, what changed, new packs). Nothing is sent by itself and nothing is stored online.
 
 ## Evidence and export
 
@@ -107,7 +115,7 @@ Behind the PIN on her iPad: **Learning plan** (this week and the next four, idea
 2. Record the voice: `node tools/collect_lines.mjs`, then `python tools/make_voice.py MODEL.onnx VOICES.bin`. It's free and only records new lines. The model files are on the [kokoro-onnx releases page](https://github.com/thewh1teagle/kokoro-onnx/releases).
 3. Bump `VERSION` in `sw.js`.
 
-The pack arrives on the iPad the next time it's online. It waits in **Parent view → Updates** until a parent approves it. Quests inside a pack also need their own approval. A new world needs `ready: true` in `js/packs.js`, an entry in `PLACES` and a background in `js/adventure.js`, and a pack with a `topic` (five ideas, an open question and four pictures).
+The pack arrives on the iPad the next time it's online. It waits in **Parent view → Worlds** until a parent approves it. Quests inside a pack also need their own approval. A new world needs an entry in `PLACES` and a background in `js/adventure.js`, and a pack with a `topic` (five ideas, an open question and four pictures).
 
 Food quests: halal, no nuts, no fish, and the adult checks the labels.
 
@@ -139,6 +147,9 @@ Food quests: halal, no nuts, no fish, and the adult checks the labels.
 - `topics.js`: topic screens, My topics and the writing pages
 - `sheets.js`: draws the A4 pages and the PDF
 - `parentplan.js`: learning plan, print, usage and updates
+- `levels.js`: every activity's levels
+- `everyday.js`, `record.js`: everyday topics and lines in a parent's voice
+- `preview.js`: a parent tries her side on a copy
 - `packs.js`: worlds, pearls and content packs
 - `ui.js`
 - `input.js`

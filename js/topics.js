@@ -5,6 +5,8 @@ import * as V from './voice.js';
 import * as FX from './fx.js';
 import * as L from './plan.js';
 import * as K from './packs.js';
+import * as Lv from './levels.js';
+import * as E from './everyday.js';
 import * as Sheets from './sheets.js';
 import { layer, big, leave, backdrop, buddyPic, soundIcon } from './adventure.js';
 import { askScreen } from './kid.js';
@@ -18,25 +20,25 @@ const so_far = n => `You know ${n} thing${n === 1 ? '' : 's'} so far.`;
 
 // ---------- the start of a sitting ----------
 export function start(sit, next) {
-  const t = L.settle(), done = () => { S.update(() => { const d = S.day(); d.topic = { ...d.topic, [sit]: true }; }); next(); };
+  const t = L.settle(), done = () => E.start(sit, finish), finish = () => { S.update(() => { const d = S.day(); d.topic = { ...d.topic, [sit]: true }; }); next(); };
   if (!t) return done();
   const idea = L.ideaToday(t), n = known(t), morning = L.heard(t.id).some(e => e.date === S.today() && idea && e.ideaId === idea.id);
   const back = sit === 'pm' && !!(S.day().sit || {}).am, text = `${back ? 'Welcome back. ' : ''}${t.intro || `This week's topic is ${t.name}.`}${n ? ' ' + so_far(n) : ''}`;
   leave(); backdrop();
-  const go = () => { if (!idea) return done(); if (sit === 'pm' && morning && S.day().energy !== 'low') return question(t, idea, () => tell(t, idea, sit, done, true)); tell(t, idea, sit, done, morning); };
+  const go = () => { if (!idea) return done(); if (sit === 'pm' && morning && S.day().energy !== 'low') { const more = L.earlier(Lv.level('topic') - 1, idea.id), then = () => { const m = more.shift(); return m ? question(m.t, m.idea, () => tell(m.t, m.idea, null, then, true), true) : done(); }; return question(t, idea, () => tell(t, idea, sit, then, true)); } tell(t, idea, sit, done, morning); };
   layer({ title: 'This week', cls: 'veil', again: () => say(text), mid: [pic(t.pic, 250), h('div', { class: 'big-word' }, t.name), lights(t)], foot: big('Next', go) });
   say(text);
 }
 function tell(t, idea, sit, done, again) {
-  L.hear(t, idea, sit === 'am' ? 'morning' : 'afternoon'); leave(); backdrop();
+  if (sit) L.hear(t, idea, sit === 'am' ? 'morning' : 'afternoon'); leave(); backdrop();
   const text = `${again ? 'Here it is again. ' : "Today's idea. "}${idea.say}`;
   layer({ title: t.name, cls: 'veil', again: () => say(idea.say), mid: [pic(idea.pic, 270), h('div', { class: 'big-word' }, idea.show), lights(t)], foot: big('Got it', () => { FX.play('win'); done(); }) });
   say(text);
 }
 // Her idea first: she answers out loud before the buddy says it again.
-function question(t, idea, next) {
-  leave(); const log = extra => S.addLog({ kind: 'topic', topicId: t.id, ideaId: idea.id, title: `${t.name}: ${idea.show}`, question: idea.ask, touchpoint: 'afternoon', recall: null, ...extra });
-  askScreen({ title: t.name, prompt: idea.ask, show: 'What do you remember?', icon: idea.pic, alone: true,
+function question(t, idea, next, before) {
+  leave(); const log = extra => S.addLog({ kind: 'topic', topicId: t.id, ideaId: idea.id, title: `${t.name}: ${idea.show}`, question: idea.ask, touchpoint: 'afternoon', recall: null, level: Lv.set('topic').l, ...(before ? { earlier: true } : {}), ...extra });
+  askScreen({ title: t.name, prompt: before ? `This one is from another day. ${idea.ask}` : idea.ask, show: before ? 'From another day' : 'What do you remember?', icon: idea.pic, alone: true,
     onAnswer: a => { log({ answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); next(); }, onSkip: () => { log({ skipped: true, outcome: 'skipped' }); next(); } });
 }
 
@@ -54,6 +56,7 @@ export function page(onBack) {
   screen('My topics', now ? `These are your topics. This week is ${now.name.toLowerCase()}.` : 'These are your topics.', onBack,
     now ? card(now, 'now') : null, h('div', { class: 'week', role: 'img', 'aria-label': 'Days you dived this week' }, days),
     past.length ? h('div', { class: 'picks' }, past.map(t => card(t, ''))) : null,
+    E.heard().length ? h('div', { class: 'picks' }, E.heard().map(t => h('button', { class: 'pick topic', onclick: () => { FX.play('pop'); E.play(t, me); } }, pic(t.pic, 110), h('span', {}, t.name)))) : null,
     did.length ? [h('div', { class: 'mid-word' }, 'I did this'), h('div', { class: 'picks' }, did.map(e => h('button', { class: 'pick', onclick: () => say(e.title + '.') }, pic(icon(e), 92), h('span', {}, e.title))))] : null);
 }
 function one(t, onBack) {
@@ -65,7 +68,7 @@ function one(t, onBack) {
 
 // ---------- writing pages ----------
 // Tired days drop to tracing.
-export const levelToday = () => S.day().energy === 'low' ? 1 : S.get().plan.writing.level;
+export const levelToday = () => Lv.level('writing');
 // What each page asks. "My answer" uses the last idea she answered out loud, or the newest one she has heard.
 function prompts(t) {
   const p = L.progress(t).map(x => ({ ...x, said: L.spoken(t.id, x.idea.id) })), idea = (p.filter(x => x.said).sort((a, b) => a.said.ts < b.said.ts ? -1 : 1).at(-1) || p.filter(x => x.heardOn.length).at(-1) || p[0] || {}).idea;
@@ -84,7 +87,7 @@ export function printPages(pages) { // the browser's own print window
   document.querySelectorAll('.print-pages').forEach(x => x.remove()); const box = h('div', { class: 'print-pages' }, pages.map(p => h('img', { src: p.canvas.toDataURL('image/png'), alt: '' }))); document.body.append(box);
   Promise.all([...box.children].map(i => i.decode())).then(() => { document.body.classList.add('printing'); addEventListener('afterprint', () => { document.body.classList.remove('printing'); box.remove(); }, { once: true }); window.print(); });
 }
-export function markWritten(t, k, extra) { S.addLog({ kind: 'writing', topicId: t.id, sheet: k.id, level: k.level || S.get().plan.writing.level, goalId: S.get().plan.writing.goalId || null, title: `${t.name}: ${k.name}`, outcome: 'done', ...extra }); }
+export function markWritten(t, k, extra) { S.addLog({ kind: 'writing', topicId: t.id, sheet: k.id, level: k.level || levelToday(), goalId: S.get().plan.writing.goalId || null, title: `${t.name}: ${k.name}`, outcome: 'done', ...extra }); }
 export async function write(t, onBack) {
   await Sheets.fonts(); const pages = pagesFor(t), done = k => L.written(t.id).some(e => e.sheet === k.id), again = () => write(t, onBack), text = 'Say it to me. Then print it, and write it.';
   screen('Write', text, onBack,
@@ -99,6 +102,6 @@ function tellIt(t, p, next) {
 // Speech-to-text can mishear her, so an adult checks the words before anything is printed.
 function check(t, p, onBack) {
   leave(); stage(false); const box = h('div', { class: 'sheets one' }); let page = p; const ta = h('textarea', { rows: 2, 'aria-label': 'Her words', oninput: () => { setWords(t, page, ta.value); draw(); } }, L.wordsOf(p.entry)), draw = () => { page = pagesFor(t).find(x => x.id === p.id); box.replaceChildren(h('div', { class: 'sheet' }, page.canvas)); };
-  mount(h('main', { class: 'adult' }, h('h1', {}, 'Grown-up: check her words'), h('p', { class: 'muted' }, `Fix anything the iPad misheard. Keep it in her words. Up to ${Sheets.MAX_WORDS} words fit on the page.`), h('p', {}, h('b', {}, p.ask)), h('div', { class: 'field' }, ta),
+  mount(h('main', { class: 'adult' }, h('h1', {}, 'Grown-up: check her words'), h('p', { class: 'muted' }, `Fix anything the iPad misheard. Keep it in her words. Up to ${Sheets.maxWords(levelToday())} words fit on the page.`), h('p', {}, h('b', {}, p.ask)), h('div', { class: 'field' }, ta),
     h('div', { class: 'row gap wrap' }, h('button', { class: 'btn primary', onclick: () => printPages([page]) }, 'Print'), h('button', { class: 'btn', onclick: () => share(t, [page]) }, 'Share as PDF'), h('button', { class: 'btn', onclick: onBack }, 'Back')), box)); draw();
 }

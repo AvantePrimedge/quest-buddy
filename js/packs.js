@@ -3,7 +3,7 @@
 import * as S from './store.js';
 
 export const WORLDS = [
-  { id: 'underwater', name: 'Underwater', ready: true }, { id: 'space', name: 'Space', ready: true }, { id: 'earth', name: 'Awesome Earth' },
+  { id: 'underwater', name: 'Underwater' }, { id: 'space', name: 'Space' }, { id: 'earth', name: 'Awesome Earth' },
   { id: 'animals', name: 'Animal Kingdom' }, { id: 'nature', name: 'Nature' }, { id: 'history', name: 'Ancient History' }, { id: 'money', name: 'World of Money' },
 ];
 export const PEARLS_TO_OPEN = 5;
@@ -18,9 +18,15 @@ export const isNew = world => approved(world).some(p => !p.starter && !S.get().a
 export function markSeen(world) { const ps = approved(world).filter(p => !S.get().adv.seen[p.id]); if (ps.length) S.update(s => ps.forEach(p => { s.adv.seen[p.id] = true; })); }
 
 // A world opens in its own week, or sooner when she has five pearls from the world before it. Once open it stays open.
-export function isOpen(id) { const i = WORLDS.findIndex(w => w.id === id), s = S.get(), t = S.today(); return i === 0 || pearls(WORLDS[i - 1].id) >= PEARLS_TO_OPEN || pearls(id) > 0 || Object.entries(s.plan.weeks).some(([w, x]) => w <= t && x.world === id); }
-export const canPlay = w => !!w.ready && approved(w.id).length > 0;
+// Parents can open any world at any time.
+export function isOpen(id) { const i = WORLDS.findIndex(w => w.id === id), s = S.get(), t = S.today(); return i === 0 || !!s.adv.open[id] || pearls(WORLDS[i - 1].id) >= PEARLS_TO_OPEN || pearls(id) > 0 || Object.entries(s.plan.weeks).some(([w, x]) => w <= t && x.world === id); }
+export const built = id => packs.some(p => p.world === id);
+export const canPlay = w => approved(w.id).length > 0;
+// Opening a world also approves what's in it. Closing only undoes a parent's own opening, never one she earned.
+export function push(id) { S.update(s => { s.adv.open[id] = S.today(); packs.filter(p => p.world === id && !p.starter && s.adv.packs[p.id] !== 'declined').forEach(p => { s.adv.packs[p.id] = 'approved'; }); }); addQuests(); }
+export function unpush(id) { S.update(s => { delete s.adv.open[id]; }); }
 export const pearls = id => S.get().adv.pearls[id] || 0;
+export const lit = n => (n ? (n - 1) % PEARLS_TO_OPEN + 1 : 0); // pearls showing in the current row of five
 export function addPearl(id) { S.update(s => { s.adv.pearls[id] = (s.adv.pearls[id] || 0) + 1; }); return pearls(id); }
 
 export async function load() {

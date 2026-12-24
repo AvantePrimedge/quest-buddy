@@ -1,4 +1,5 @@
 import * as FX from './fx.js';
+import * as S from './store.js';
 // Voice layer. The rest of the app only calls speak(), stopSpeaking() and listen().
 // To add a natural voice later, register a provider with the same speak() shape
 // (e.g. one that fetches audio from a TTS service) and select it in settings.voice.provider.
@@ -29,7 +30,7 @@ const providers = {
 // Recorded natural voice. audio/manifest.json maps each line of text to a clip. Any line without a clip
 // (her typed name, a quest a parent wrote) is spoken by the iPad voice instead.
 let manifest = {}, token = 0, playing = null; const buffers = new Map();
-const norm = s => s.trim().replace(/\s+/g, ' ');
+export const norm = s => s.trim().replace(/\s+/g, ' ');
 export async function loadManifest() { try { manifest = await (await fetch('audio/manifest.json')).json(); } catch (e) { manifest = {}; } }
 export async function keepClipsOffline() {
   // Fetch every clip once in the background so she can use it offline. The service worker keeps them.
@@ -40,13 +41,19 @@ export async function keepClipsOffline() {
   }
 }
 export const missing = new Set(); // lines with no clip, for the recording tool
+// Lines a parent recorded come first, even in the middle of a longer line.
+const ownClips = new Map(), own = () => S.get().plan.voice; export const useOwn = () => ownClips.clear();
 function split(text) { // whole line first, then sentence by sentence
-  const t = norm(text); if (manifest[t]) return [t];
-  return t.match(/[^.!?…]+[.!?…]*/g).map(norm).filter(Boolean);
+  const t = norm(text); if (!t) return []; const mine = Object.keys(own()).filter(k => t.includes(k)).sort((a, b) => b.length - a.length)[0];
+  if (mine) { const i = t.indexOf(mine); return [...split(t.slice(0, i)), mine, ...split(t.slice(i + mine.length))]; }
+  if (manifest[t]) return [t];
+  return (t.match(/[^.!?…]+[.!?…]*/g) || []).map(norm).filter(Boolean);
 }
+const decode = b => new Promise((ok, no) => FX.ctx().decodeAudioData(b, ok, no));
 async function clip(text) {
+  const id = own()[text]; if (id && FX.ctx()) { if (!ownClips.has(text)) ownClips.set(text, S.getAudio(id).then(b => b && b.arrayBuffer()).then(b => b && decode(b)).catch(() => null)); const b = await ownClips.get(text); if (b) return b; }
   const f = manifest[text]; if (!f || !FX.ctx()) return null;
-  if (!buffers.has(f)) buffers.set(f, fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => FX.ctx().decodeAudioData(b, ok, no))).catch(() => { buffers.delete(f); return null; }));
+  if (!buffers.has(f)) buffers.set(f, fetch('audio/' + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(decode).catch(() => { buffers.delete(f); return null; }));
   return buffers.get(f);
 }
 providers.clips = {
@@ -88,7 +95,8 @@ function pickVoice(uri) {
 
 export function speak(text) {
   if (muted || !text) return Promise.resolve();
-  const p = providers[cfg.provider] && providers[cfg.provider].available() ? providers[cfg.provider] : providers.browser;
+  const mine = Object.keys(S.get().plan.voice).some(k => norm(text).includes(k)); // a parent's recording is used whichever voice is picked
+  const p = mine ? providers.clips : providers[cfg.provider] && providers[cfg.provider].available() ? providers[cfg.provider] : providers.browser;
   if (!p.available()) return Promise.resolve();
   const me = speaking = ++turn; FX.duck(true);
   return Promise.resolve(p.speak(text, cfg)).finally(() => { if (me === speaking) { speaking = 0; FX.duck(false); } });

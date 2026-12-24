@@ -3,6 +3,7 @@
 // device could show the same plan and numbers later from a synced copy.
 import * as S from './store.js';
 import * as K from './packs.js';
+import * as Lv from './levels.js';
 
 export const iso = d => S.today(d);
 export function weekOf(d = new Date()) { const m = typeof d === 'string' ? new Date(d + 'T12:00:00') : new Date(d); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return iso(m); }
@@ -19,13 +20,13 @@ export function topics() {
 }
 export const topicById = id => topics().find(t => t.id === id);
 
-// The topic for a week: the one that was set, or the next one she hasn't had. With nothing new left, the last one stays.
+// The topic for a week: the one that was set, or the next one she hasn't had. With nothing new left, the one she had longest ago comes back.
 export function topicFor(week = weekOf()) {
   const all = topics(), weeks = S.get().plan.weeks, now = weekOf(); if (!all.length) return null;
   const set = w => weeks[w] && all.find(t => t.id === weeks[w].id); if (week <= now && set(week)) return set(week); if (week < now) return null;
-  const past = Object.keys(weeks).filter(w => w < now).sort(), used = new Set(past.map(w => weeks[w].id)); let last = all.find(t => t.id === (weeks[past.at(-1)] || {}).id) || null;
+  const past = Object.keys(weeks).filter(w => w < now).sort(), used = new Set(past.map(w => weeks[w].id)); const lastHad = Object.fromEntries(past.map(w => [weeks[w].id, w])), oldest = w => { const t = all.slice().sort((a, b) => ((lastHad[a.id] || '') < (lastHad[b.id] || '') ? -1 : 1))[0]; lastHad[t.id] = w; return t; };
   const later = new Set(Object.keys(weeks).filter(w => w >= now).map(w => weeks[w].id)); // already promised to a week
-  for (let w = now; ; w = addDays(w, 7)) { const t = set(w) || all.find(x => !used.has(x.id) && !later.has(x.id)) || last || all[0]; if (w >= week) return t; used.add(t.id); last = t; }
+  for (let w = now; ; w = addDays(w, 7)) { const t = set(w) || all.find(x => !used.has(x.id) && !later.has(x.id)) || oldest(w); if (w >= week) return t; used.add(t.id); lastHad[t.id] = w; }
 }
 export function setTopic(week, id) { S.update(s => { if (id) s.plan.weeks[week] = { id, world: (topicById(id) || {}).world, at: new Date().toISOString() }; else delete s.plan.weeks[week]; }); }
 // Called when she starts, so the week keeps its topic even if a new pack arrives on Wednesday.
@@ -48,9 +49,14 @@ export function ideaToday(t, d = S.day()) {
   const p = progress(t); const next = p.find(x => !x.heardOn.length) || p.slice().sort((a, b) => a.heardOn.at(-1) < b.heardOn.at(-1) ? -1 : 1)[0];
   if (!next) return null; S.update(() => { d.idea = { topicId: t.id, id: next.idea.id }; }); return next.idea;
 }
+// Ideas from earlier days, any topic, to bring back as a question. The one asked longest ago comes first.
+export function earlier(n, skip) {
+  const log = S.get().log, asked = i => log.filter(e => e.kind === 'topic' && !e.open && e.ideaId === i.idea.id && e.topicId === i.t.id).map(e => e.ts).at(-1) || '';
+  return history().flatMap(x => x.topic.ideas.map(idea => ({ t: x.topic, idea }))).filter(i => i.idea.id !== skip && heard(i.t.id).some(e => e.ideaId === i.idea.id && e.date < S.today())).sort((a, b) => (asked(a) < asked(b) ? -1 : 1)).slice(0, n);
+}
 export function hear(t, idea, touchpoint) { if (!heard(t.id).some(e => e.ideaId === idea.id && e.date === S.today() && e.touchpoint === touchpoint)) S.addLog({ kind: 'idea', topicId: t.id, ideaId: idea.id, title: `${t.name}: ${idea.show}`, touchpoint, outcome: 'heard' }); }
 export const unrated = () => S.get().log.filter(e => e.kind === 'topic' && !e.skipped && !e.open && !e.recall);
-export function rate(entry, recall) { S.update(() => { entry.recall = recall; entry.edited = new Date().toISOString(); }); }
+export function rate(entry, recall) { if (!entry.recall) Lv.scored('topic', recall === 'yes'); S.update(() => { entry.recall = recall; entry.edited = new Date().toISOString(); }); }
 
 // ---------- writing pages ----------
 export const written = id => S.get().log.filter(e => e.kind === 'writing' && e.topicId === id);

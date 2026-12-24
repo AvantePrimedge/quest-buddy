@@ -5,6 +5,7 @@ import * as V from './voice.js';
 import * as FX from './fx.js';
 import * as P from './planner.js';
 import * as K from './packs.js';
+import * as Lv from './levels.js';
 import * as Stage from './stage.js';
 import { draw, globe, ocean, cosmos, rays, COLOURS } from './art.js';
 import { h, mount } from './ui.js';
@@ -24,6 +25,7 @@ export const buddyPic = (px = 150, extra = {}) => pic(buddy().kind || 'manta', p
 let live = 0; // changes whenever the screen changes, so late timers and speech know to stop
 const alive = me => me === live;
 export function leave() { live++; }
+export function reset() { ses = null; at = null; } // leaving a parent's preview
 // A see-through layer over the canvas: only its buttons take touches.
 export function layer({ title, onExit, again, mid, foot, cls = '' }) {
   mount(h('main', { class: 'kid over ' + cls },
@@ -41,9 +43,9 @@ export const big = (label, onclick, cls = '') => h('button', { class: 'btn-big '
 // Same four games everywhere, so nothing has to be learned twice. Only the place, the things and the words change.
 const PLACES = {
   underwater: { mine: 'Your ocean', grows: 'Your ocean is growing. Touch anything.', touch: 'Choose one, or touch the water.', rest: 'Good dive. Time for a rest, then our quest.', enter: ' Tap to dive in.', go: 'Dive in', spin: "Let's see what's down here. Tap spin.", extras: [{ pic: 'fish' }, { pic: 'squid' }], reels: ['manta', 'wave', 'ship'],
-    feed: { name: 'Feed', pic: 'feed', who: 'angler', ask: 'The anglerfish is hungry. Remember the order.', end: ['All gone. Look at it glow.', 'That was the right order.'] } },
+    feed: { name: 'Feed', pic: 'feed', who: 'angler', sound: 'snap', done: 'glow', ask: 'The anglerfish is hungry. Remember the order.', end: ['All gone. Look at it glow.', 'That was the right order.'] } },
   space: { mine: 'Your space', grows: 'Your space is growing. Touch anything.', touch: 'Choose one, or touch the stars.', rest: 'Good trip. Time for a rest, then our quest.', enter: ' Tap to blast off.', go: 'Blast off', spin: "Let's see what's out here. Tap spin.", extras: [{ pic: 'comet' }, { pic: 'station' }], reels: ['astronaut', 'create', 'mars'],
-    feed: { name: 'Pack', pic: 'bag', who: 'rocket', ask: 'The rocket is packing. Remember the order.', end: ['All packed. Engines on.', 'That was the right order.'] } },
+    feed: { name: 'Pack', pic: 'bag', who: 'rocket', sound: 'clang1', done: 'rocket', ask: 'The rocket is packing. Remember the order.', end: ['All packed. Engines on.', 'That was the right order.'] } },
 };
 let at = null; // the world she is in, or this week's world on every other screen
 const here = () => { if (ses) return ses.world; if (at) return at; const t = topicFor(), w = t && K.WORLDS.find(x => x.id === t.world); return w && PLACES[w.id] && K.isOpen(w.id) ? w.id : 'underwater'; };
@@ -157,8 +159,8 @@ export function map(first) {
   const line = () => { const s = state(mapAt); return waits() ? 'Morning done. The rest is after school.' : s.ready && half() ? `${s.w.name}. Carry on where you stopped.` : s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}.${PLACES[s.w.id].enter}`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
   const enter = () => { const s = state(mapAt); if (!s.ready || waits()) { FX.play('soft'); return say(line()); } if (P.justFinished()) { live++; return Topics.start('pm', () => map(true)); } FX.play('open'); live++; hub(s.w.id); };
   const render = () => {
-    const s = state(mapAt), n = s.open ? K.pearls(s.w.id) : K.pearls(s.prev.id);
-    const showPearls = !s.open || (W[mapAt + 1] && !K.isOpen(W[mapAt + 1].id));
+    const s = state(mapAt), n = K.lit(s.open ? K.pearls(s.w.id) : K.pearls(s.prev.id));
+    const showPearls = !s.open || s.ready; // pearls never stop counting: every five is a new stage of the same world
     const nowHr = new Date().getHours(), more = P.moreAfter();
     const dock = (id, icon, label, fn) => h('button', { class: `dock${id && P.sessionDone(id) ? ' done' : ''}`, onclick: () => { live++; FX.play('pop'); fn(); } }, pic(icon, 64), h('span', {}, label));
     mount(h('main', { class: 'kid over map' },
@@ -181,7 +183,7 @@ export function map(first) {
 let ses = null; // { world, start, games, hints, last }
 const GAMES = [
   { id: 'listen', name: 'Listen', pic: 'listen', run: listenGame }, { id: 'feed', name: 'Feed', pic: 'feed', run: feedGame },
-  { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: reelGame },
+  { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: reelGame }, { id: 'explore', name: 'Explore', pic: 'idea', run: exploreGame },
 ];
 const minutes = since => (Date.now() - since) / 60000;
 // Play time adds up within each sitting, so closing the app changes nothing. A long gap doesn't count.
@@ -196,8 +198,8 @@ export function hub(world, back) {
   const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .34, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
   const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose a game.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
-    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
-    foot: [am ? (ses.full || S.day().playedAm > 3 ? big('Finish ✓', morningDone) : null) : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest(quest, 'Quest') : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null, P.isBigDay() && !am && topicFor() ? h('button', { class: 'btn-small', onclick: () => { live++; Topics.write(topicFor(), () => hub(ses.world, true)); } }, 'Write') : null] });
+    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.filter(gm => gm.id !== 'explore' || K.content(world, 'explore').length).map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
+    foot: [am ? (ses.full || S.day().playedAm > 3 ? big('Finish ✓', morningDone) : null) : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest(quest, 'Quest') : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null, !am && P.experiment(world) ? h('button', { class: 'btn-small', onclick: () => { FX.play('pop'); experiment(P.experiment(world)); } }, 'Experiment') : null, P.isBigDay() && !am && topicFor() ? h('button', { class: 'btn-small', onclick: () => { live++; Topics.write(topicFor(), () => hub(ses.world, true)); } }, 'Write') : null] });
   say(text); return me;
 }
 function exitAsk() {
@@ -217,13 +219,10 @@ export function latePearl(next) {
   const days = S.get().days, t = S.today(), d = Object.keys(days).filter(k => k < t && k >= addDays(t, -7) && !days[k].pearl && days[k].sit && days[k].sit.am).sort()[0];
   if (!d) return next(); const world = days[d].world || 'underwater', n = K.addPearl(world); S.update(() => { days[d].pearl = world; days[d].pearlLate = true; });
   ++live; backdrop(); FX.play('open'); const text = 'You kept a pearl from last time.';
-  layer({ title: '', cls: 'veil', again: () => say(text), mid: [pic('pearl', 230), h('div', { class: 'big-word' }, 'Your pearl'), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < n ? 'on' : '' })))], foot: big('Next', () => latePearl(next)) }); say(text);
+  layer({ title: '', cls: 'veil', again: () => say(text), mid: [pic('pearl', 230), h('div', { class: 'big-word' }, 'Your pearl'), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < K.lit(n) ? 'on' : '' })))], foot: big('Next', () => latePearl(next)) }); say(text);
 }
-function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Buddy hints used: ${ses.hints}. Levels: ${['listen', 'feed'].map(k => `${GAMES.find(x => x.id === k).name} ${level(k)}`).join(', ')}` }); } }
+function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Buddy hints used: ${ses.hints}. Levels: ${[...new Set(ses.games)].map(k => `${GAMES.find(x => x.id === k).name} ${Lv.level(k)}`).join(', ')}` }); } }
 
-// ---------- levels: harder after 3 wins without a hint, easier after 2 rounds that needed one ----------
-const MAXL = 3, lv = id => S.get().adv.levels[id] || { l: 1, win: 0, help: 0 }, level = id => lv(id).l;
-function scored(id, clean) { const x = { ...lv(id) }; if (clean) { x.win++; x.help = 0; if (x.win >= 3) { x.win = 0; x.l = Math.min(MAXL, x.l + 1); } } else { x.win = 0; x.help++; if (x.help >= 2) { x.help = 0; x.l = Math.max(1, x.l - 1); } } S.update(s => { s.adv.levels[id] = x; }); }
 // The buddy steps in by itself when nothing happens for a while.
 function nudge(me, secs, fn) { let t = setTimeout(run, secs * 1000); function run() { if (!alive(me)) return; if (V.isSpeaking()) { t = setTimeout(run, 1500); return; } fn(); } return () => clearTimeout(t); }
 const cheer = () => { FX.play('win'); const { w, h: hh } = Stage.size(); ring(w / 2, hh * .36, hh * .5); spark(w / 2, hh * .36, 40, hh * .2); };
@@ -236,67 +235,79 @@ function sonar(g, x, y, r, t, on) {
   g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = 4; g.strokeStyle = '#aef6ff'; g.stroke(); g.lineCap = 'round'; g.lineWidth = r * .055;
   for (let i = -7; i <= 7; i++) { const a = Math.cos(i / 8 * 1.5), hh = r * (.05 + a * (.1 + on * .5 * Math.abs(Math.sin(t * 7 + i * 1.7) * Math.cos(t * 4.3 + i * .9)))); g.strokeStyle = `rgba(127,240,255,${.55 + .45 * on})`; g.beginPath(); g.moveTo(x + i * r * .11, y - hh); g.lineTo(x + i * r * .11, y + hh); g.stroke(); } g.restore();
 }
-// Game 1: what made that sound?
-async function listenGame(round = 0, lastSound) {
-  const me = ++live; if (round >= 4 || (round && playOver())) return backToHub();
-  const pool = K.content(ses.world, 'sounds'), L = level('listen'), fresh = pool.filter(p => p.sound !== lastSound);
-  const target = round === 0 ? fresh[0].pack === K.approved(ses.world)[0].id ? any(fresh) : any(fresh.filter(p => p.pack === fresh[0].pack)) : any(fresh);
-  const opts = shuffle([target, ...shuffle(pool.filter(p => p.sound !== target.sound)).slice(0, L)]);
-  let hinted = false, done = false, heard = 0, lvl = 0;
+// Going up is said out loud. Coming down never is.
+const step = async (id, clean, me) => { if (!alive(me)) return; if (Lv.scored(id, clean) === 'up' && alive(me)) { await wait(300); if (alive(me)) await say("You're ready for a harder one."); } };
+
+// Game 1: what made that sound? Higher levels play two or three sounds to put in order.
+async function listenGame(round = 0, last) {
+  const me = ++live; if (round >= 5 || (round && playOver())) return backToHub();
+  const pool = K.content(ses.world, 'sounds'), L = Lv.level('listen'), many = [1, 1, 1, 2, 3][L - 1], pics = [2, 3, 4, 4, 5][L - 1], fresh = pool.filter(p => p.sound !== last), newest = fresh.filter(p => p.pack === fresh[0].pack);
+  const first = any(round === 0 && fresh[0].pack === K.approved(ses.world).at(-1).id ? newest : fresh), rest = shuffle(pool.filter(p => p.sound !== first.sound)), want = shuffle([first, ...rest.slice(0, many - 1)]), opts = shuffle([...want, ...rest.slice(many - 1, pics - 1)]);
+  let hinted = false, busy = true, got = 0, heard = 0, lvl = 0;
   const sc = reefScene({ calm: true, fish: false }); sc.buddyAt = null; const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); heard = Math.max(0, heard - dt); lvl += ((heard ? 1 : 0) - lvl) * dt * 6; sonar(g, W / 2, H * .31, H * .2, t, lvl); }; Stage.setScene(sc);
-  const listen = () => { heard = FX.LENGTH[target.sound] / 1000; FX.play(target.sound); };
-  const row = h('div', { class: 'picks' }, opts.map(o => h('button', { class: 'pick wide', 'data-ok': o === target ? '1' : null, 'aria-label': o.sound, onclick: async e => {
-    if (done) return; stop(); const btn = e.currentTarget;
-    if (o === target) { done = true; btn.classList.add('right'); V.stopSpeaking(); cheer(); scored('listen', !hinted); await wait(500); if (!alive(me)) return; await say(o.say); await wait(500); if (alive(me)) listenGame(round + 1, target.sound); }
-    else { hinted = true; ses.hints++; btn.classList.add('away'); FX.play('soft'); await say('Close. Listen again.'); if (alive(me) && !done) { listen(); arm(); } }
-  } }, pic(o.pic, 140))));
-  let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 9, () => { hinted = true; ses.hints++; const w = [...row.children].find(b => !b.dataset.ok && !b.classList.contains('away')); if (w && row.querySelectorAll('.pick:not(.away)').length > 2) w.classList.add('away'); else row.querySelector('[data-ok]').classList.add('glow'); say('Listen again.').then(() => alive(me) && !done && listen()); }); };
-  layer({ title: 'Listen', onExit: () => hub(ses.world, true), mid: [h('button', { class: 'ear-btn', 'aria-label': 'Hear the sound', onclick: () => { listen(); arm(); } }), h('div', { class: 'big-word' }, 'What is it?'), row] });
-  if (round === 0) await say('Listen. What makes this sound?'); else await wait(200); if (alive(me)) { listen(); arm(); }
+  const listen = async () => { for (const [i, s] of want.entries()) { if (!alive(me)) return; if (i < got) continue; heard = FX.LENGTH[s.sound] / 1000; FX.play(s.sound); if (many > 1) await wait(Math.min(FX.LENGTH[s.sound], 2600) + 350); } };
+  const hear = async () => { if (busy) return; busy = many > 1; stop(); await listen(); busy = false; if (alive(me)) arm(); };
+  const row = h('div', { class: 'picks' }, opts.map(o => h('button', { class: 'pick' + (pics < 5 ? ' wide' : ''), 'data-s': o.sound, 'data-ok': o === want[0] ? '1' : null, 'aria-label': o.sound, onclick: async e => {
+    if (busy) return; stop(); const btn = e.currentTarget;
+    if (o === want[got]) { got++; btn.classList.remove('glow'); btn.classList.add('right'); [...row.children].forEach(b => { b.toggleAttribute('data-ok', got < many && b.dataset.s === want[got].sound); }); if (got < many) { btn.disabled = true; FX.play('pop'); return arm(); }
+      busy = true; V.stopSpeaking(); cheer(); await wait(500); for (const w of want) if (alive(me)) await say(w.say); await step('listen', !hinted, me); await wait(400); if (alive(me)) listenGame(round + 1, want.at(-1).sound); }
+    else { hinted = true; ses.hints++; if (!want.includes(o)) btn.classList.add('away'); FX.play('soft'); busy = true; await say('Close. Listen again.'); busy = false; if (alive(me)) hear(); }
+  } }, pic(o.pic, pics < 5 ? 140 : 112))));
+  let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 9, () => { hinted = true; ses.hints++; const wrong = [...row.children].filter(b => !want.some(w => w.sound === b.dataset.s) && !b.classList.contains('away')); if (wrong.length > 1) wrong[0].classList.add('away'); else row.querySelector('[data-ok]').classList.add('glow'); say('Listen again.').then(() => alive(me) && hear()); }); };
+  layer({ title: 'Listen', onExit: () => hub(ses.world, true), mid: [h('button', { class: 'ear-btn', 'aria-label': 'Hear the sound', onclick: hear }), h('div', { class: 'big-word' }, many > 1 ? 'What order?' : 'What is it?'), row] });
+  if (many > 1) await say(round ? 'Listen. Tap them in order.' : 'Listen to all of them. Then tap them in order.'); else if (round === 0) await say('Listen. What makes this sound?'); else await wait(200); if (alive(me)) { busy = false; hear(); }
 }
 
-// Game 2: remember the order and feed the anglerfish.
+// Game 2: remember the order. More things to hold in mind at each level, and the pictures hide sooner.
 async function feedGame(round = 0) {
   const F = place().feed;
   const me = ++live; if (round >= 3 || (round && playOver())) return backToHub();
-  const L = level('feed'), n = L === 1 ? 2 : L, pool = shuffle(K.content(ses.world, 'foods')), want = pool.slice(0, n), foods = shuffle(pool.slice(0, Math.min(pool.length, n + 1)));
+  const L = Lv.level('feed'), back = L === 6, pool = shuffle(K.content(ses.world, 'foods')), n = Math.min([2, 3, 3, 4, 5, 4][L - 1], pool.length), shown = pool.slice(0, n), want = back ? shown.slice().reverse() : shown, foods = shuffle(pool.slice(0, Math.min(pool.length, n + 1)));
   let i = 0, puff = 0, open = 0, hinted = false, busy = true, fly = null;
   const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const goal = i / n; puff += (goal - puff) * dt * 5; open = Math.max(0, open - dt); draw(g, F.who, W / 2, H * .31, H * .42, { t, puff, open: open > 0 || !!fly });
     if (fly) { fly.k += dt * 2.4; const k = Math.min(1, fly.k); draw(g, fly.pic, fly.x + (W / 2 + H * .07 - fly.x) * k, fly.y + (H * .33 - fly.y) * k - Math.sin(k * Math.PI) * 70, 130 * (1 - k * .7), { t, talk: true }); if (k >= 1) { fly = null; open = .15; } } }; Stage.setScene(sc);
-  const slots = h('div', { class: 'slots', 'aria-hidden': 'true' }, want.map(f => h('span', {}, pic(f.pic, 80))));
-  const words = want.map((f, k) => (k === 0 ? 'First, ' : k === n - 1 ? 'Then ' : 'Next, ') + f.say + '.');
-  const tell = async () => { slots.classList.remove('hide'); for (let k = 0; k < n; k++) { if (!alive(me)) return; slots.children[k].classList.add('on'); await say(words[k]); slots.children[k].classList.remove('on'); } if (alive(me) && L > 1) { await wait(700); slots.classList.add('hide'); } };
+  const slots = h('div', { class: 'slots', 'aria-hidden': 'true' }, shown.map(f => h('span', {}, pic(f.pic, 80)))), slot = k => slots.children[back ? n - 1 - k : k];
+  const lines = xs => xs.map((f, k) => (k === 0 ? 'First, ' : k === n - 1 ? 'Then ' : 'Next, ') + f.say + '.'), words = lines(want);
+  const tell = async () => { slots.classList.remove('hide'); const said = lines(shown); for (let k = 0; k < n; k++) { if (!alive(me)) return; slots.children[k].classList.add('on'); await say(said[k]); slots.children[k].classList.remove('on'); } if (alive(me) && back) await say('Now do it backwards. Start with the last one.'); if (alive(me) && L > 2) { await wait(700); slots.classList.add('hide'); } };
   const help = async () => { hinted = true; ses.hints++; const b = row.querySelector(`[data-f="${want[i].pic}"]`); b && b.classList.add('glow'); await say(words[i]); arm(); };
   let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 8, help); };
   const row = h('div', { class: 'picks' }, foods.map(f => h('button', { class: 'pick', 'data-f': f.pic, 'aria-label': f.say, onclick: async e => {
     if (busy) return; stop(); const b = e.currentTarget, r = b.getBoundingClientRect();
-    if (f === want[i]) { busy = true; b.classList.remove('glow'); b.classList.add('gone'); fly = { pic: f.pic, x: r.left + r.width / 2, y: r.top + r.height / 2, k: 0 }; await wait(430); if (!alive(me)) return; FX.play(F.who === 'angler' ? 'snap' : 'clang1'); slots.children[i].classList.add('ate'); i++; busy = false;
-      if (i === n) { busy = true; scored('feed', !hinted); await wait(500); FX.play(F.who === 'rocket' ? 'rocket' : 'glow'); cheer(); await wait(800); if (alive(me)) await say(any(F.end)); await wait(300); if (alive(me)) feedGame(round + 1); } else arm(); }
+    if (f === want[i]) { busy = true; if (L === 2) slots.classList.add('hide'); b.classList.remove('glow'); b.classList.add('gone'); fly = { pic: f.pic, x: r.left + r.width / 2, y: r.top + r.height / 2, k: 0 }; await wait(430); if (!alive(me)) return; FX.play(F.sound); slot(i).classList.add('ate'); i++; busy = false;
+      if (i === n) { busy = true; await wait(500); FX.play(F.done); cheer(); await wait(800); if (alive(me)) await say(any(F.end)); await step('feed', !hinted, me); await wait(300); if (alive(me)) feedGame(round + 1); } else arm(); }
     else { FX.play('swoosh'); b.classList.add('wob'); setTimeout(() => b.classList.remove('wob'), 600); await say('Not that one yet.'); if (alive(me)) help(); }
   } }, pic(f.pic, 118))));
-  layer({ title: F.name, onExit: () => hub(ses.world, true), again: async () => { busy = true; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
+  layer({ title: F.name, onExit: () => hub(ses.world, true), again: async () => { busy = true; hinted = hinted || L > 1; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
   if (round === 0) await say(F.ask); await tell(); if (alive(me)) { busy = false; arm(); }
 }
 
 // Game 3: mirror art. One slow drag draws a whole pattern of light, and every stroke plays notes.
+// From level 2 the buddy asks for a pattern first. She can keep her picture at any point, finished or not.
+const PAINT = ['blue', 'purple', 'pink', 'orange', 'yellow', 'green'], ZONES = [['middle', 'in the middle', 0, .4], ['halfway', 'halfway out', .4, .7], ['edge', 'around the edge', .7, 1]];
 function artGame() {
+  const L = Lv.level('art'), hues = shuffle(PAINT.map((_, i) => i)), parts = L < 2 ? [] : (L === 2 ? [0, 2] : [0, 1, 2]).map((z, i) => ({ z: ZONES[z], col: hues[i], len: 0, done: false })), words = parts.map((p, i) => `${i ? 'Then ' + PAINT[p.col] : PAINT[p.col][0].toUpperCase() + PAINT[p.col].slice(1)} ${p.z[1]}.`); let helped = false, finished = !parts.length;
   const me = ++live; const { w, h: hh } = Stage.size(), d = Math.min(devicePixelRatio || 1, 2), N = Math.floor(Math.min(w * .92, hh * .66)), cv = document.createElement('canvas'); cv.width = cv.height = N * d; const q = cv.getContext('2d'); q.scale(d, d); q.translate(N / 2, N / 2); q.lineCap = 'round';
   let col = 0, before = null, prev = null, lastNote = -1, strokes = 0; const cy = hh * .44;
   const clear = () => q.clearRect(-N / 2, -N / 2, N, N);
-  const seg = (a, b) => { const v = Math.hypot(a.x - b.x, a.y - b.y); const lw = Math.max(5, 13 - v * .3), c = COLOURS[col].c; q.save(); q.beginPath(); q.arc(0, 0, N / 2 - 4, 0, TAU); q.clip(); for (let i = 0; i < 8; i++) for (const m of [1, -1]) { q.save(); q.rotate(i / 8 * TAU); q.scale(1, m); q.beginPath(); q.moveTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw; q.strokeStyle = c; q.stroke(); q.beginPath(); if (before) q.moveTo(before.x, before.y); q.lineTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw * .3; q.strokeStyle = '#fff'; q.stroke(); q.restore(); } q.restore(); before = a; };
+  const seg = (a, b) => { const v = Math.hypot(a.x - b.x, a.y - b.y); const lw = Math.max(5, 13 - v * .3), c = COLOURS[col].c; q.save(); q.beginPath(); q.arc(0, 0, N / 2 - 4, 0, TAU); q.clip(); for (let i = 0; i < 8; i++) for (const m of [1, -1]) { q.save(); q.rotate(i / 8 * TAU); q.scale(1, m); q.beginPath(); q.moveTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw; q.strokeStyle = c; q.stroke(); q.beginPath(); if (before) q.moveTo(before.x, before.y); q.lineTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw * .3; q.strokeStyle = '#fff'; q.stroke(); q.restore(); } q.restore(); before = a; track(a, b, v); };
+  const track = (a, b, v) => { if (!started || finished) return; const r = Math.hypot(b.x, b.y) / (N / 2), p = parts.find(x => !x.done && x.col === col && r >= x.z[2] && r <= x.z[3]); if (!p) return; p.len += v; if (p.len < N * .16) return; p.done = true; const chip = chips.children[parts.indexOf(p)]; chip.classList.remove('off'); chip.classList.add('on'); FX.play('glow'); if (parts.every(x => x.done)) { finished = true; stop(); cheer(); say("That's the whole pattern. Keep going, or keep it.").then(() => step('art', !helped, me)); } else arm(); };
+  const chips = h('div', { class: 'parts' }, parts.map(p => h('span', { style: { color: COLOURS[p.col].c }, html: `<svg viewBox="0 0 60 60" width="64" height="64"><circle cx="30" cy="30" r="27" fill="none" stroke="#7f9fb5" stroke-width="2"/>${p.z[0] === 'middle' ? '<circle cx="30" cy="30" r="10" fill="currentColor"/>' : `<circle cx="30" cy="30" r="${p.z[0] === 'edge' ? 24 : 16}" fill="none" stroke="currentColor" stroke-width="7"/>`}</svg>` })));
+  let started = false; const tell = async () => { if (!parts.length) return say('Draw slowly with one finger.'); [...chips.children].forEach(c => c.classList.remove('off')); for (const w of words) if (alive(me)) await say(w); if (L === 4 && alive(me)) { await wait(900); [...chips.children].forEach((c, i) => parts[i].done || c.classList.add('off')); } };
+  const arm = () => { stop(); if (parts.length && !finished) stop = nudge(me, 12, () => { const i = parts.findIndex(p => !p.done); helped = true; chips.children[i].classList.remove('off'); sw[parts[i].col].classList.add('glow'); say(words[i]); }); };
   const pt = (x, y) => ({ x: x - innerWidth / 2, y: y - cy });
   Stage.setScene({
-    down(x, y) { before = null; prev = pt(x, y); seg(prev, prev); strokes++; keep.classList.remove('hidden'); this.sing(prev); }, up() { prev = null; },
+    down(x, y) { started = true; before = null; prev = pt(x, y); seg(prev, prev); strokes++; keep.classList.remove('hidden'); this.sing(prev); }, up() { prev = null; if (parts.length) arm(); },
     move(x, y, pressed) { if (!prev || !pressed) return; const p = pt(x, y); if (Math.hypot(p.x - prev.x, p.y - prev.y) < 7) return; seg(prev, p); prev = p; this.sing(p); },
     sing(p) { const n = Math.floor((1 - Math.min(1, Math.hypot(p.x, p.y) / (N / 2))) * 11); if (n !== lastNote) { lastNote = n; FX.play('note', n); } },
     draw(g, W, H, t, dt) { Stage.cached('art', (k, a, b) => { const s = k.createRadialGradient(a / 2, b * .44, 60, a / 2, b * .44, a * .7); s.addColorStop(0, '#0a3a55'); s.addColorStop(1, '#010a14'); k.fillStyle = s; k.fillRect(0, 0, a, b); }); g.save(); g.translate(W / 2, cy); if (!prev) g.rotate(Math.sin(t * .3) * .12); glowing(g, -N / 2, N); g.beginPath(); g.arc(0, 0, N / 2, 0, TAU); g.lineWidth = 4; g.strokeStyle = COLOURS[col].c; g.stroke(); g.restore(); drawSparks(g, dt); },
   });
   const glowing = (k, at, n) => { k.save(); k.beginPath(); k.arc(at + n / 2, at + n / 2, n / 2, 0, TAU); k.fillStyle = '#010b16'; k.fill(); k.globalAlpha = .3; const r = n * .009; for (const [x, y] of [[r, r], [-r, r], [r, -r], [-r, -r]]) k.drawImage(cv, at + x, at + y, n, n); k.globalAlpha = 1; k.drawImage(cv, at, at, n, n); k.restore(); };
   const keep = big('Keep it ✓', async () => { stop(); const o = document.createElement('canvas'); o.width = o.height = 300; glowing(o.getContext('2d'), 0, 300); const url = o.toDataURL('image/jpeg', .75); S.update(s => { s.adv.art.push(url); s.adv.art = s.adv.art.slice(-8); }); cheer(); await say('That looks amazing. I saved it.'); if (alive(me)) backToHub(); }, 'hidden');
-  layer({ title: 'Create', cls: 'arty', onExit: () => hub(ses.world, true), again: () => say('Draw slowly with one finger.'), mid: null,
-    foot: [h('div', { class: 'swatches' }, COLOURS.map((c, i) => h('button', { class: 'sw' + (i === 0 ? ' sel' : ''), 'aria-label': c.name, style: { background: c.c }, onclick: e => { col = i; FX.play('note', i); e.currentTarget.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === e.currentTarget)); } }))), h('button', { class: 'btn-small', onclick: () => { clear(); FX.play('waves'); } }, 'New'), keep] });
-  let stop = nudge(me, 9, () => { if (!strokes) { const a = { x: 40, y: 10 }; let k = 0; const demo = setInterval(() => { if (!alive(me) || strokes || k > 24) return clearInterval(demo); const b = { x: 40 + k * N * .016, y: 10 + Math.sin(k * .5) * 40 }; seg(a, b); a.x = b.x; a.y = b.y; k++; if (k % 3 === 0) FX.play('note', k / 3); }, 60); say('Like this. Your turn.'); } });
-  say('Draw slowly with one finger.');
+  let sw = [], stop = () => {};
+  layer({ title: 'Create', cls: 'arty', onExit: () => hub(ses.world, true), again: () => { if (L === 4) helped = true; tell(); }, mid: parts.length ? [chips, h('div', { class: 'spacer' })] : null,
+    foot: [h('div', { class: 'swatches' }, sw = COLOURS.map((c, i) => h('button', { class: 'sw' + (i === 0 ? ' sel' : ''), 'aria-label': c.name, style: { background: c.c }, onclick: e => { e.currentTarget.classList.remove('glow'); col = i; FX.play('note', i); e.currentTarget.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === e.currentTarget)); } }))), h('button', { class: 'btn-small', onclick: () => { clear(); FX.play('waves'); } }, 'New'), keep] });
+  stop = nudge(me, 9, () => { if (!strokes) { const a = { x: 40, y: 10 }; let k = 0; const demo = setInterval(() => { if (!alive(me) || strokes || k > 24) return clearInterval(demo); const b = { x: 40 + k * N * .016, y: 10 + Math.sin(k * .5) * 40 }; seg(a, b); a.x = b.x; a.y = b.y; k++; if (k % 3 === 0) FX.play('note', k / 3); }, 60); say('Like this. Your turn.'); } });
+  tell();
 }
 
 // Game 4: spin a deep-sea scene, watch it happen, say how it feels.
@@ -314,11 +325,44 @@ async function reelGame(round = 0) {
     if (btn.disabled) return; btn.disabled = true; btn.classList.add('hidden'); stop(); V.stopSpeaking(); const L = [list('who'), list('does'), list('what')], fin = [who, does, what];
     for (let k = 0; k < 16; k++) { if (!alive(me)) return; for (let r = 0; r < 3; r++) { const stopAt = 5 + r * 5; if (k < stopAt) reels.children[r].replaceChildren(pic(any(L[r]).pic, 110)); else if (k === stopAt) { reels.children[r].replaceChildren(pic(fin[r].pic, 110)); reels.children[r].classList.add('set'); FX.play('note', r * 2 + 2); } } FX.play('tick'); await wait(110); }
     await wait(250); for (let r = 0; r < 3; r++) { if (!alive(me)) return; reels.children[r].classList.add('on'); stage = r + 1; await say(fin[r].say); reels.children[r].classList.remove('on'); }
-    FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.buddySound(buddy().sound); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
+    FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); if (!await recall()) return; mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.buddySound(buddy().sound); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
+  };
+  // What does she remember? The scene fades while she thinks, and plays again if she needs it.
+  const recall = async () => {
+    const L = Lv.level('reels'), qs = shuffle([['Who was in it?', who, 'who'], ['Where was it?', what, 'what']]).slice(0, L - 1); if (L > 3) qs.push(['What did it do?', does, 'does']); let clean = true; const was = stage;
+    for (const [q, ans, k] of qs) {
+      stage = 0; const others = shuffle(list(k).filter((x, i, a) => x.pic !== ans.pic && a.findIndex(y => y.pic === x.pic) === i)).slice(0, 2), head = h('div', { class: 'big-word' }, q);
+      await new Promise(ok => { let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 9, () => { clean = false; ses.hints++; row.querySelector('[data-ok]').classList.add('glow'); say(q); }); };
+        const row = h('div', { class: 'picks' }, shuffle([ans, ...others]).map(o => h('button', { class: 'pick wide', 'data-ok': o === ans ? '1' : null, 'aria-label': o.show || o.say, onclick: async e => { const b = e.currentTarget; if (b.disabled) return; stop();
+          if (o === ans) { [...row.children].forEach(x => { x.disabled = true; }); b.classList.add('right'); stage = was; act = 0; cheer(); await say(any(['You remembered.', "That's it."])); await wait(300); head.remove(); row.remove(); ok(); }
+          else { clean = false; ses.hints++; b.classList.add('away'); FX.play('soft'); stage = was; act = 0; await say('Watch again.'); await wait(1500); if (!alive(me)) return; stage = 0; arm(); } } }, pic(o.pic, 130), k === 'does' ? h('span', {}, o.show) : null)));
+        mid.append(head, row); say(q).then(arm); });
+      if (!alive(me)) return false;
+    }
+    if (qs.length) await step('reels', clean, me); if (L === 5 && round === 2 && alive(me)) await new Promise(ok => Kid.askScreen({ title: 'Story', prompt: 'What happens next? Tell me your idea.', show: 'What happens next?', icon: who.pic, alone: true, onAnswer: a => { S.addLog({ kind: 'story', title: 'What happens next', touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); ok(); backToHub(); }, onSkip: () => { ok(); backToHub(); } }));
+    stage = was; return alive(me);
   };
   const btn = big('Spin', spin, 'spin'); const mid = h('div', { class: 'stack' }, reels, btn);
   layer({ title: 'Story', onExit: () => hub(ses.world, true), mid: [h('div', { class: 'spacer' }), mid] });
   let stop = nudge(me, 9, () => { btn.classList.add('glow'); say('Tap spin.'); }); say(round ? 'Spin again.' : place().spin);
+}
+
+// Game 5: find out something new. Facts she hasn't met come first, then they return as questions, longest ago first.
+async function exploreGame(round = 0) {
+  const me = ++live, L = Lv.level('explore'), rounds = L > 2 ? 4 : 3; if (round >= rounds || (round && playOver())) return backToHub();
+  const known = S.get().adv.known, all = K.content(ses.world, 'explore'), unseen = all.filter(x => !known[x.id]), old = all.filter(x => known[x.id] && known[x.id].at < S.today()).sort((a, b) => (known[a.id].last < known[b.id].last ? -1 : 1));
+  const review = !unseen.length || (L > 2 && round === 3), it = review ? old[0] || all.filter(x => known[x.id]).sort((a, b) => (known[a.id].last < known[b.id].last ? -1 : 1))[0] : unseen[0]; if (!it) return backToHub();
+  const guess = !review && L > 3, opts = shuffle([it.opts[0], ...shuffle(it.opts.slice(1)).slice(0, L === 1 ? 1 : L === 5 ? 3 : 2)]); let clean = true;
+  const learn = again => new Promise(ok => { backdrop(); layer({ title: 'Explore', cls: 'veil', onExit: () => hub(ses.world, true), again: () => say(it.say), mid: [pic(it.pic, 260), h('div', { class: 'big-word' }, it.show)], foot: big('Next', () => { V.stopSpeaking(); ok(); }) }); say((again ? '' : 'Something new. ') + it.say); });
+  const meet = right => S.update(s => { const k = s.adv.known[it.id] || { n: 0, right: 0, at: S.today() }; s.adv.known[it.id] = { ...k, n: k.n + 1, right: k.right + (right ? 1 : 0), last: new Date().toISOString() }; });
+  if (!review && !guess) { await learn(); if (!alive(me)) return; }
+  backdrop(); let done = false, stop = () => {}; const lead = guess ? "What's your idea? " : review ? 'Do you remember this one? ' : '';
+  const arm = () => { stop(); stop = nudge(me, 9, () => { if (guess) return say(it.ask).then(() => alive(me) && !done && arm()); clean = false; ses.hints++; row.querySelector('[data-ok]').classList.add('glow'); say(it.say); }); };
+  const row = h('div', { class: 'picks' }, opts.map(o => h('button', { class: 'pick wide' + (o[0] ? '' : ' plain'), 'data-ok': o === it.opts[0] ? '1' : null, onclick: async e => { if (done) return; stop(); const b = e.currentTarget, right = o === it.opts[0];
+    if (guess || right) { done = true; b.classList.add(right ? 'right' : 'sel'); if (right) cheer(); else FX.play('pop'); meet(right && clean); if (guess) { await say(right ? 'You worked it out.' : "Good thinking. Let's find out."); if (!alive(me)) return; await wait(200); if (right) await step('explore', true, me); if (!alive(me)) return; await learn(true); } else { await say(any(['You remembered.', "That's it."])); await step('explore', clean, me); await wait(300); } if (alive(me)) exploreGame(round + 1); }
+    else { clean = false; ses.hints++; b.classList.add('away'); FX.play('soft'); await say(it.say); if (alive(me) && !done) { await say(it.ask); arm(); } } } }, o[0] ? pic(o[0], 130) : null, h('span', {}, o[1]))));
+  const ask = async () => { await say(lead + it.ask); for (const [i, o] of opts.entries()) { if (!alive(me) || done || row.children[i].classList.contains('away')) continue; row.children[i].classList.add('said'); await say(o[1] + '.'); row.children[i].classList.remove('said'); } if (alive(me) && !done) arm(); };
+  layer({ title: 'Explore', cls: 'veil', onExit: () => hub(ses.world, true), again: ask, mid: [pic(L === 1 && !review ? it.pic : 'idea', 150), h('div', { class: 'mid-word' }, it.ask), row] }); ask();
 }
 
 // ---------- calm break ----------
@@ -339,6 +383,11 @@ function quest() {
   if (!q || P.questDone()) { if (!q) say('No quest today.'); return surprise(world, () => { ses = null; map(false); }); }
   ses.quest = q.id; backdrop();
   Kid.runQuest(q, { minutes: S.get().settings[q.touchpoint === 'big' ? 'bigMinutes' : 'questMinutes'], before: next => (S.day().pearl ? next() : rest(() => surprise(world, next), 'Next')), after: () => { ses = null; } });
+}
+// A real science experiment, done with a grown-up. Always her choice, never in place of the day's quest.
+function experiment(q) {
+  live++; bank(); FX.music(false); const world = ses.world; backdrop();
+  Kid.runQuest(q, { minutes: S.get().settings.questMinutes, extra: true, after: () => hub(world, true) });
 }
 // Picture for each quest step. She can touch it: it copies the real job in front of her.
 export function questScene(sc, onWash) {
@@ -367,8 +416,8 @@ export function questScene(sc, onWash) {
 // ---------- surprise: hold the chest, meet a creature, earn a pearl ----------
 export function surprise(world, next) {
   if (S.day().pearl) return next(); // one pearl a day
-  at = world; const me = ++live; FX.music(S.get().settings.music); const got = S.get().adv.crew, all = K.content(world, 'creatures'); let c = all.find(x => !got.some(y => y.id === x.id));
-  if (!c) { const b = any(all); c = { ...b, id: b.id + '-' + Date.now().toString(36), color: any(COLOURS.filter(k => k.c !== b.color)).c }; }
+  at = world; const me = ++live; FX.music(S.get().settings.music); const got = S.get().adv.crew, all = K.content(world, 'creatures'), times = x => got.filter(y => (y.of || y.id) === x.id).length; let c = all.find(x => !times(x));
+  if (!c) { const least = Math.min(...all.map(times)), b = any(all.filter(x => times(x) === least)); c = { ...b, id: b.id + '-' + Date.now().toString(36), of: b.id, say: b.more && times(b) % 2 ? b.more : b.say, color: any(COLOURS.filter(k => k.c !== b.color)).c }; } // met them all: they come back in new colours, with a new fact
   let hold = 0, down = false, opened = false, rise = 0; const sc = reefScene({ calm: true }); const base = sc.draw;
   sc.down = (x, y) => { down = true; spark(x, y, 7); ring(x, y); FX.play('note', 0); }; sc.up = () => { down = false; }; sc.move = () => {};
   sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); if (!opened) { const was = hold; hold = Math.max(0, Math.min(1, hold + (down ? dt / 1.6 : -dt / 6))); if (Math.floor(was * 8) < Math.floor(hold * 8)) FX.play('note', Math.floor(hold * 8)); if (hold >= 1) openIt(); } else rise = Math.min(1, rise + dt * .9);
@@ -378,10 +427,10 @@ export function surprise(world, next) {
   layer({ title: 'A find', mid: h('div', { class: 'spacer' }), foot: holdBtn }); say('You found something. Press and hold to open it.');
   nudge(me, 12, () => { if (!opened) { hold = Math.max(hold, .6); down = true; say("Let me help."); } });
   async function openIt() {
-    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, pic: c.pic, color: c.color, name: c.name, say: c.say, world }); });
-    const i = K.WORLDS.findIndex(w => w.id === world), nx = K.WORLDS[i + 1], opens = nx && n === K.PEARLS_TO_OPEN;
-    layer({ title: '', again: () => say(c.say), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, c.name), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < n ? 'on' : '' })))], foot: big('Next', () => freePlay(next)) });
-    await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : 'And you earned a pearl.');
+    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, of: c.of, pic: c.pic, color: c.color, name: c.name, say: c.say, world }); });
+    const i = K.WORLDS.findIndex(w => w.id === world), nx = K.WORLDS[i + 1], opens = nx && n === K.PEARLS_TO_OPEN && K.canPlay(nx), deeper = n % K.PEARLS_TO_OPEN === 0;
+    layer({ title: '', again: () => say(c.say), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, c.name), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < K.lit(n) ? 'on' : '' })))], foot: big('Next', () => freePlay(next)) });
+    await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : deeper ? 'Five more pearls. This world keeps growing.' : 'And you earned a pearl.');
   }
 }
 function freePlay(next) {

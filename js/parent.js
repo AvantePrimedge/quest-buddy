@@ -13,6 +13,7 @@ import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui
 import { SUPPORTS, TRACKS, TOUCHPOINTS, HELP, ENERGY } from './content.js';
 import { tickChore } from './kid.js';
 import { toCSV, backupJSON } from './report.js';
+import { preview as tryWorld } from './preview.js';
 import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan.js';
 
 let unlockedAt = 0;
@@ -27,7 +28,7 @@ const emoji = i => (/^[a-z]+$/.test(i || '') ? '' : i || ''); // built-in pictur
 export function route(sub = 'today', arg) {
   if (Date.now() - unlockedAt > UNLOCK_MS) return gate(() => route(sub, arg));
   unlockedAt = Date.now();
-  const tabs = [['today', 'Today'], ['plan', 'Learning plan'], ['print', 'Print'], ['usage', 'Usage'], ['worlds', 'Updates'], ['inbox', 'Inbox'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
+  const tabs = [['today', 'Today'], ['plan', 'Learning plan'], ['challenge', 'Challenge'], ['worlds', 'Worlds'], ['everyday', 'Everyday'], ['print', 'Print'], ['usage', 'Usage'], ['inbox', 'Inbox'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
   const newCount = S.get().inbox.filter(i => i.status === 'new').length;
   const body = (VIEWS[sub] || PLAN_VIEWS[sub] || VIEWS.today)(arg);
   mount(h('main', { class: 'adult parent' },
@@ -152,12 +153,14 @@ const VIEWS = {
     return [
       updatesCard(),
       card(h('h2', {}, 'Worlds'),
-        h('p', { class: 'muted' }, `Each day she finishes or tries earns one pearl, on tired days too. If she only does the morning, the pearl is there next time. A world opens in its own week, or sooner with ${K.PEARLS_TO_OPEN} pearls from the world before it. Pearls are never lost and open worlds stay open.`),
-        h('ul', { class: 'checklist' }, K.WORLDS.map(w => h('li', {}, `${w.name}: ${K.isOpen(w.id) ? (K.canPlay(w) ? 'open' : w.ready ? 'waiting for your approval' : 'not built yet') : 'locked'}, ${K.pearls(w.id)} pearl${K.pearls(w.id) === 1 ? '' : 's'}`)))),
+        h('p', { class: 'muted' }, `No world ever finishes. She can go back to any open one, and pearls keep counting. A world opens in its own week, with ${K.PEARLS_TO_OPEN} pearls from the world before it, or whenever you open it here. Opening a world also approves the activities in it.`),
+        K.WORLDS.map(w => { const built = K.built(w.id), open = K.isOpen(w.id) && K.canPlay(w), pushed = S.get().adv.open[w.id], n = K.pearls(w.id), all = K.all().filter(p => p.world === w.id).flatMap(p => p.explore || []), known = all.filter(x => S.get().adv.known[x.id]).length;
+          return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, w.name), h('div', { class: 'pills' }, badge(open ? 'Open' : built ? 'Ready for you' : 'Not built yet', open ? 'good' : ''), pushed ? badge('Opened by you') : null), built ? h('div', { class: 'muted small' }, `${n} pearl${n === 1 ? '' : 's'} · ${known} of ${all.length} Explore facts met`) : null),
+            built ? h('div', { class: 'q-act' }, h('button', { class: 'btn', onclick: () => tryWorld({ world: w.id }) }, 'Preview'), !open ? h('button', { class: 'btn primary', onclick: () => { K.push(w.id); toast(`${w.name} is open`); route('worlds'); } }, 'Open it now') : pushed && !n ? h('button', { class: 'btn', onclick: () => { K.unpush(w.id); route('worlds'); } }, 'Close again') : null) : null); })),
       card(h('h2', {}, 'New activities'),
         h('p', { class: 'muted' }, 'New packs arrive by themselves when the iPad is online. She sees one only after you approve it, and its world glows on her map.'),
         packs.filter(p => !p.starter).map(p => { const st = K.statusOf(p); const set = v => { S.update(x => { x.adv.packs[p.id] = v; }); K.addQuests(); route('worlds'); };
-          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Things to feed or pack', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Finds', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
+          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Things to feed or pack', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Explore facts', p.explore?.map(x => x.say)], ['Finds', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
           return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, p.title), h('div', { class: 'pills' }, badge(st === 'approved' ? 'Approved' : st === 'declined' ? 'Hidden' : 'Needs approval', st === 'approved' ? 'good' : 'warn'), badge(K.WORLDS.find(w => w.id === p.world).name)),
             h('details', {}, h('summary', {}, 'See everything in it'), parts.map(([t, xs]) => h('div', {}, h('b', {}, t), h('ul', {}, xs.map(x => h('li', {}, x))))))),
             h('div', { class: 'q-act' }, st !== 'approved' ? h('button', { class: 'btn primary', onclick: () => set('approved') }, 'Approve') : null, st !== 'declined' ? h('button', { class: 'btn', onclick: () => set('declined') }, st === 'approved' ? 'Hide' : 'Not this one') : null)); })),
@@ -182,7 +185,7 @@ const VIEWS = {
             h('div', { class: 'q-main' },
               h('div', { class: 'q-title' }, `${emoji(q.icon)} ${q.title}`),
               h('div', { class: 'pills' }, badge(q.status === 'approved' ? 'Approved' : 'Needs approval', q.status === 'approved' ? 'good' : 'warn'),
-                q.track !== 'core' ? badge((TRACKS.find(x => x.id === q.track) || {}).name || q.track) : badge('Daily living'),
+                q.track !== 'core' ? badge(q.track === 'science' ? 'Experiment' : (TRACKS.find(x => x.id === q.track) || {}).name || q.track) : badge('Daily living'),
                 q.stretch ? badge('Stretch') : null, q.safety === 'adult-kitchen' ? badge('Adult in kitchen', 'warn') : null,
                 q.safety === 'therapist' ? badge('Therapist approval', 'warn') : null, q.source !== 'starter' && q.source !== 'parent' ? badge('From ' + q.source) : null),
               h('div', { class: 'muted small' }, `Goal: ${goalName(q.goalId)} · Support: ${supName(q.supportId)} · ${q.steps.length} steps`),
@@ -272,7 +275,7 @@ const VIEWS = {
   // ---------------- LOG ----------------
   log() {
     const s = S.get();
-    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing', 'today'].includes(e.kind) && !e.skipped).slice(-60).reverse();
+    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing', 'today', 'everyday', 'story'].includes(e.kind) && !e.skipped).slice(-60).reverse();
     return [
       card(h('h2', {}, 'Export'),
         h('div', { class: 'row gap wrap' },
@@ -418,7 +421,7 @@ function questEditor(id) {
       field('Title (1–3 words)', inp('title', { maxlength: 30 })),
       field('Picture (emoji)', inp('icon', { maxlength: 4 })),
       field('When', select(TOUCHPOINTS.filter(t => t.id !== 'evening').map(t => [t.id, t.name === 'Quest' ? 'After school' : t.name]), q.touchpoint, v => { q.touchpoint = v; })),
-      field('Track', select([['core', 'Daily living (every week)'], ...TRACKS.map(t => [t.id, t.name + ' week'])], q.track, v => { q.track = v; })),
+      field('Track', select([['core', 'Daily living (every week)'], ...TRACKS.map(t => [t.id, t.name + ' week']), ['science', 'Science experiment']], q.track, v => { q.track = v; })),
       field('Goal (required)', select(goals.map(g => [g.id, g.text]), q.goalId, v => { q.goalId = v; })),
       field('Support behind it', select(SUPPORTS.map(x => [x.id, x.name]), q.supportId, v => { q.supportId = v; })),
       field('Safety', select([['none', 'No special safety'], ['adult-kitchen', 'Kitchen: heat or sharp tools, adult required'], ['therapist', 'Movement or water: physio / EP approval, supervised']], q.safety, v => { q.safety = v; })),
