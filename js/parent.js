@@ -4,12 +4,14 @@ import * as V from './voice.js';
 import * as P from './planner.js';
 import * as K from './packs.js';
 import * as Stage from './stage.js';
+import { topicFor } from './plan.js';
 import { videoId } from './adventure.js';
 import { COLOURS } from './art.js';
 import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui.js';
 import { SUPPORTS, TRACKS, TOUCHPOINTS, HELP, ENERGY } from './content.js';
 import { tickChore } from './kid.js';
 import { toCSV, backupJSON } from './report.js';
+import { PLAN_VIEWS, updatesCard } from './parentplan.js';
 
 let unlockedAt = 0;
 const UNLOCK_MS = 10 * 60 * 1000;
@@ -23,14 +25,14 @@ const emoji = i => (/^[a-z]+$/.test(i || '') ? '' : i || ''); // built-in pictur
 export function route(sub = 'today', arg) {
   if (Date.now() - unlockedAt > UNLOCK_MS) return gate(() => route(sub, arg));
   unlockedAt = Date.now();
-  const tabs = [['today', 'Today'], ['inbox', 'Inbox'], ['worlds', 'Worlds'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
+  const tabs = [['today', 'Today'], ['plan', 'Learning plan'], ['print', 'Print'], ['usage', 'Usage'], ['worlds', 'Updates'], ['inbox', 'Inbox'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
   const newCount = S.get().inbox.filter(i => i.status === 'new').length;
-  const body = (VIEWS[sub] || VIEWS.today)(arg);
+  const body = (VIEWS[sub] || PLAN_VIEWS[sub] || VIEWS.today)(arg);
   mount(h('main', { class: 'adult parent' },
     h('div', { class: 'p-head' },
       h('a', { class: 'btn', href: '#/' }, '← Her app'),
       h('h1', {}, 'Parent view')),
-    h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/parent/${id}`, class: id === sub ? 'on' : '' }, label, id === 'inbox' && newCount ? h('span', { class: 'count' }, newCount) : id === 'worlds' && K.waiting().length ? h('span', { class: 'count' }, K.waiting().length) : null))),
+    h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/parent/${id}`, class: id === sub || (id === 'plan' && sub === 'topic') || (id === 'quests' && sub === 'edit') ? 'on' : '' }, label, id === 'inbox' && newCount ? h('span', { class: 'count' }, newCount) : id === 'worlds' && K.waiting().length ? h('span', { class: 'count' }, K.waiting().length) : null))),
     body));
 }
 
@@ -67,14 +69,14 @@ function gate(next) {
   setTimeout(() => input.focus(), 50);
 }
 
-function card(...kids) { return h('section', { class: 'card' }, ...kids); }
-function field(label, el, help) { return h('label', { class: 'field' }, h('span', { class: 'f-label' }, label), el, help ? h('span', { class: 'muted small' }, help) : null); }
-function select(opts, value, onchange) {
+export function card(...kids) { return h('section', { class: 'card' }, ...kids); }
+export function field(label, el, help) { return h('label', { class: 'field' }, h('span', { class: 'f-label' }, label), el, help ? h('span', { class: 'muted small' }, help) : null); }
+export function select(opts, value, onchange) {
   const s = h('select', { onchange: e => onchange(e.target.value) });
   opts.forEach(([v, l]) => s.append(h('option', { value: v, selected: v === value ? true : null }, l)));
   return s;
 }
-function badge(text, tone = '') { return h('span', { class: `pill ${tone}` }, text); }
+export function badge(text, tone = '') { return h('span', { class: `pill ${tone}` }, text); }
 const rerender = (sub, arg) => () => route(sub, arg);
 
 const VIEWS = {
@@ -96,6 +98,8 @@ const VIEWS = {
         h('div', { class: 'facts' },
           h('div', {}, h('b', {}, 'Energy: '), e ? `${e.face} ${e.label} (${e.load})` : 'Not checked in yet'),
           h('div', {}, h('b', {}, 'This week\'s track: '), (TRACKS.find(t => t.id === S.currentTrack()) || {}).name),
+          h('div', {}, h('b', {}, 'This week\'s topic: '), (topicFor() || {}).name || 'none'),
+          h('div', {}, h('b', {}, 'Sittings: '), `Morning ${(d.sit || {}).am ? '✓' : '—'} · After school ${d.pearl ? '✓' : d.q && !d.q.done ? 'stopped part-way' : '—'}`),
           h('div', {}, h('b', {}, 'Done: '), TOUCHPOINTS.map(t => `${t.name} ${P.sessionDone(t.id) ? '✓' : '—'}`).join(' · '))),
         h('div', { class: 'chips' }, ENERGY.map(x => h('button', { class: `chip${d.energy === x.id ? ' sel' : ''}`, onclick: () => { S.update(() => { d.energy = x.id; }); S.addLog({ kind: 'checkin', value: x.id, by: 'parent' }); route('today'); } }, `${x.face} ${x.label}`))),
         h('p', { class: 'muted small' }, 'Changing energy here is logged as a parent check-in.')),
@@ -142,13 +146,14 @@ const VIEWS = {
   worlds() {
     const packs = K.all();
     return [
+      updatesCard(),
       card(h('h2', {}, 'Worlds'),
-        h('p', { class: 'muted' }, `Each session she finishes or tries earns a pearl, on tired days too. ${K.PEARLS_TO_OPEN} pearls open the next world. Pearls are never lost.`),
+        h('p', { class: 'muted' }, `Each day she finishes or tries earns one pearl, on tired days too. If she only does the morning, the pearl is there next time. ${K.PEARLS_TO_OPEN} pearls open the next world. Pearls are never lost.`),
         h('ul', { class: 'checklist' }, K.WORLDS.map(w => h('li', {}, `${w.name}: ${K.isOpen(w.id) ? (w.ready ? 'open' : 'unlocked, not built yet') : 'locked'}, ${K.pearls(w.id)} pearl${K.pearls(w.id) === 1 ? '' : 's'}`)))),
       card(h('h2', {}, 'New activities'),
         h('p', { class: 'muted' }, 'New packs arrive by themselves when the iPad is online. She sees one only after you approve it, and its world glows on her map.'),
         packs.filter(p => !p.starter).map(p => { const st = K.statusOf(p); const set = v => { S.update(x => { x.adv.packs[p.id] = v; }); K.addQuests(); route('worlds'); };
-          const parts = [['Sounds', p.sounds?.map(x => x.say)], ['Foods', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Creatures', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
+          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Foods', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Creatures', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
           return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, p.title), h('div', { class: 'pills' }, badge(st === 'approved' ? 'Approved' : st === 'declined' ? 'Hidden' : 'Needs approval', st === 'approved' ? 'good' : 'warn'), badge(K.WORLDS.find(w => w.id === p.world).name)),
             h('details', {}, h('summary', {}, 'See everything in it'), parts.map(([t, xs]) => h('div', {}, h('b', {}, t), h('ul', {}, xs.map(x => h('li', {}, x))))))),
             h('div', { class: 'q-act' }, st !== 'approved' ? h('button', { class: 'btn primary', onclick: () => set('approved') }, 'Approve') : null, st !== 'declined' ? h('button', { class: 'btn', onclick: () => set('declined') }, st === 'approved' ? 'Hide' : 'Not this one') : null)); })),
@@ -263,7 +268,7 @@ const VIEWS = {
   // ---------------- LOG ----------------
   log() {
     const s = S.get();
-    const entries = s.log.filter(e => ['quest', 'recall', 'input'].includes(e.kind)).slice(-60).reverse();
+    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing'].includes(e.kind) && !e.skipped).slice(-60).reverse();
     return [
       card(h('h2', {}, 'Export'),
         h('div', { class: 'row gap wrap' },
@@ -309,7 +314,10 @@ const VIEWS = {
         micOut,
         field('Voice recordings', select([['fallback', 'Only if speech-to-text isn\'t available'], ['never', 'Never (text only)']], st.saveAudio, v => S.update(x => { x.settings.saveAudio = v; })), `Recordings stay on this iPad, are never exported, and are deleted after ${st.audioKeepDays} days.`)),
       card(h('h2', {}, 'Pacing'),
-        field('Play (minutes)', h('input', { type: 'number', min: 1, max: 30, value: st.playMinutes, onchange: e => S.update(x => { x.settings.playMinutes = Math.min(30, Math.max(1, +e.target.value || 10)); }) })),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.splitDay ? true : null, onchange: e => S.update(x => { x.settings.splitDay = e.target.checked; }) }), ' Two sittings: a short morning, then the rest after school'),
+        field('After-school sitting opens at', select([10, 11, 12, 13, 14, 15].map(n => [String(n), `${n % 12 || 12} ${n < 12 ? 'am' : 'pm'}`]), String(st.afternoonFrom), v => S.update(x => { x.settings.afternoonFrom = +v; }))),
+        field('Longest morning play (minutes)', h('input', { type: 'number', min: 2, max: 15, value: st.morningMinutes, onchange: e => S.update(x => { x.settings.morningMinutes = Math.min(15, Math.max(2, +e.target.value || 5)); }) }), 'The morning is one game, or this many minutes, whichever comes first.'),
+        field('Play over the whole day (minutes)', h('input', { type: 'number', min: 1, max: 30, value: st.playMinutes, onchange: e => S.update(x => { x.settings.playMinutes = Math.min(30, Math.max(1, +e.target.value || 10)); }) })),
         field('Quest before the buddy offers to finish (minutes)', h('input', { type: 'number', min: 3, max: 60, value: st.questMinutes, onchange: e => S.update(x => { x.settings.questMinutes = Math.min(60, Math.max(3, +e.target.value || 10)); }) })),
         field('Surprise at the end (minutes)', h('input', { type: 'number', min: 1, max: 10, value: st.surpriseMinutes, onchange: e => S.update(x => { x.settings.surpriseMinutes = Math.min(10, Math.max(1, +e.target.value || 3)); }) })),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.music ? true : null, onchange: e => S.update(x => { x.settings.music = e.target.checked; }) }), ' Quiet background music'),
@@ -444,9 +452,9 @@ function choreEditor(c) {
 function entryRow(e) {
   const help = HELP.find(x => x.id === e.help);
   const row = h('div', { class: 'entry' },
-    h('div', { class: 'row between' }, h('b', {}, e.kind === 'input' ? `${roleName(e.role)}: ${typeName(e.type)}` : e.kind === 'recall' ? '📖 Recall' : e.kind === 'play' ? 'Play · ' + e.title : e.kind === 'break' ? 'Break' : e.title),
+    h('div', { class: 'row between' }, h('b', {}, e.kind === 'input' ? `${roleName(e.role)}: ${typeName(e.type)}` : e.kind === 'recall' ? '📖 Recall' : e.kind === 'topic' ? 'Topic: ' + e.question : e.kind === 'writing' ? 'Writing · ' + e.title : e.kind === 'play' ? 'Play · ' + e.title : e.kind === 'break' ? 'Break' : e.title),
       h('span', { class: 'muted small' }, `${fmtDate(e.date)} ${fmtTime(e.ts)}`)),
-    h('div', { class: 'muted small' }, [goalName(e.goalId), e.kind === 'quest' ? `help: ${help ? help.label : 'not logged'}${e.buddyHints ? `, buddy hints: ${e.buddyHints}` : ''}` : null, e.kind === 'recall' ? `recall: ${e.recall || 'not rated'}` : null, e.outcome, e.energy ? `energy: ${e.energy}` : null].filter(Boolean).join(' · ')),
+    h('div', { class: 'muted small' }, [e.goalId || e.kind === 'quest' ? goalName(e.goalId) : null, e.kind === 'quest' ? `help: ${help ? help.label : 'not logged'}${e.buddyHints ? `, buddy hints: ${e.buddyHints}` : ''}` : null, ['recall', 'topic'].includes(e.kind) ? `recall: ${e.recall || 'not rated'}` : null, e.outcome, e.energy ? `energy: ${e.energy}` : null].filter(Boolean).join(' · ')),
     (e.answers || []).filter(a => a.text || a.audioId).map(a => h('div', { class: 'said' }, a.prompt ? h('span', { class: 'muted' }, a.prompt + ': ') : null, a.text ? `“${a.text}”` : null,
       a.audioId ? h('button', { class: 'btn sm', onclick: async () => { const b = await S.getAudio(a.audioId); if (!b) return toast('Recording expired'); new Audio(URL.createObjectURL(b)).play(); } }, '▶ Play') : null)),
     e.note || e.text ? h('div', { class: 'note-text' }, e.note || e.text) : null);

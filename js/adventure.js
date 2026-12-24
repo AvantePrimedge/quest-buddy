@@ -9,6 +9,8 @@ import * as Stage from './stage.js';
 import { draw, globe, ocean, rays, COLOURS } from './art.js';
 import { h, mount } from './ui.js';
 import * as Kid from './kid.js';
+import * as Topics from './topics.js';
+import { topicFor, addDays } from './plan.js';
 
 const { pic } = Stage;
 const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
@@ -23,7 +25,7 @@ let live = 0; // changes whenever the screen changes, so late timers and speech 
 const alive = me => me === live;
 export function leave() { live++; }
 // A see-through layer over the canvas: only its buttons take touches.
-function layer({ title, onExit, again, mid, foot, cls = '' }) {
+export function layer({ title, onExit, again, mid, foot, cls = '' }) {
   mount(h('main', { class: 'kid over ' + cls },
     h('div', { class: 'kid-top' },
       onExit ? h('button', { class: 'home-btn', 'aria-label': 'Stop', onclick: onExit }, '✕') : h('span', { class: 'ph' }),
@@ -33,7 +35,7 @@ function layer({ title, onExit, again, mid, foot, cls = '' }) {
 }
 export const soundIcon = () => h('span', { class: 'ico-sound', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="44" height="44"><path d="M3 9v6h4l6 5V4L7 9H3z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' });
 const chevron = d => h('span', { class: 'ico-sound', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24" width="52" height="52"><path d="${d}" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` });
-const big = (label, onclick, cls = '') => h('button', { class: 'btn-big ' + cls, onclick }, label);
+export const big = (label, onclick, cls = '') => h('button', { class: 'btn-big ' + cls, onclick }, label);
 
 // ---------- the ocean ----------
 const motes = []; // drifting lights and sonar rings, shared by every scene
@@ -115,10 +117,11 @@ export function maker(done) {
 }
 
 // ---------- map: one world at a time ----------
-let mapAt = 0;
+let mapAt = 0, placed = false;
 export function map(first) {
   const me = ++live; let shift = 0; FX.music(S.get().settings.music);
-  const W = K.WORLDS, state = i => { const w = W[i], open = K.isOpen(w.id); return { w, open, ready: open && w.ready, prev: W[i - 1] }; };
+  const W = K.WORLDS, topic = topicFor(); if (!placed) { placed = true; const i = topic ? W.findIndex(w => w.id === topic.world) : 0; if (i > 0 && K.isOpen(W[i].id) && W[i].ready) mapAt = i; } // open on this week's world
+  const state = i => { const w = W[i], open = K.isOpen(w.id); return { w, open, ready: open && w.ready, prev: W[i - 1] }; };
   Stage.setScene({
     draw(g, w, hh, t, dt) {
       Stage.cached('map', (q, a, b) => { const gr = q.createRadialGradient(a / 2, b * .4, 40, a / 2, b * .4, a * .7); gr.addColorStop(0, '#0d3a56'); gr.addColorStop(.55, '#05182b'); gr.addColorStop(1, '#01070f'); q.fillStyle = gr; q.fillRect(0, 0, a, b); for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(255,255,255,${.2 + (i % 5) * .13})`; q.beginPath(); q.arc((i * 197.3) % a, (i * 331.7) % b, 1 + i % 3, 0, TAU); q.fill(); } });
@@ -128,21 +131,22 @@ export function map(first) {
     },
     down(x, y) { spark(x, y, 7); ring(x, y); const { w } = Stage.size(); if (x < w * .28) return go(-1); if (x > w * .72) return go(1); enter(); },
   });
+  const waits = () => P.sitting() === 'am' && !!(S.day().sit || {}).am, half = () => P.sitting() === 'pm' && !S.day().pearl && (S.day().played > .2 || !!S.day().q); // half-way through the day
   const go = d => { if (!W[mapAt + d]) return FX.play('soft'); mapAt += d; shift = d; FX.play('note', mapAt + 2); render(); say(line()); };
-  const line = () => { const s = state(mapAt); return s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}. Tap to dive in.`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
-  const enter = () => { const s = state(mapAt); if (!s.ready) { FX.play('soft'); return say(line()); } FX.play('open'); live++; hub(s.w.id); };
+  const line = () => { const s = state(mapAt); return waits() ? 'Morning done. The rest is after school.' : s.ready && half() ? `${s.w.name}. Carry on where you stopped.` : s.ready ? (K.isNew(s.w.id) ? `${s.w.name}. Something new is here.` : `${s.w.name}. Tap to dive in.`) : s.open ? `${s.w.name}. This world is nearly ready.` : `${s.w.name}. Collect pearls to open it.`; };
+  const enter = () => { const s = state(mapAt); if (!s.ready || waits()) { FX.play('soft'); return say(line()); } FX.play('open'); live++; hub(s.w.id); };
   const render = () => {
     const s = state(mapAt), n = s.open ? K.pearls(s.w.id) : K.pearls(s.prev.id);
     const showPearls = !s.open || (W[mapAt + 1] && !K.isOpen(W[mapAt + 1].id));
     const nowHr = new Date().getHours(), more = P.moreAfter();
     const dock = (id, icon, label, fn) => h('button', { class: `dock${id && P.sessionDone(id) ? ' done' : ''}`, onclick: () => { live++; FX.play('pop'); fn(); } }, pic(icon, 64), h('span', {}, label));
     mount(h('main', { class: 'kid over map' },
-      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), h('div', { class: 'kid-top-title' }, buddy().name), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
+      h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Change energy', onclick: () => { live++; Kid.checkin(true); } }, pic({ good: 'full', ok: 'half', low: 'low' }[S.day().energy] || 'full', 58)), topic ? h('button', { class: 'topic-chip', 'aria-label': 'My topics', onclick: () => { live++; FX.play('pop'); Topics.page(() => map(false)); } }, pic(topic.pic, 54), h('span', {}, topic.name)) : h('div', { class: 'kid-top-title' }, buddy().name), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(line()) }, soundIcon())),
       h('div', { class: 'kid-body map-body' },
         h('button', { class: 'arrow left', 'aria-label': 'Back', disabled: mapAt === 0, onclick: () => go(-1) }, chevron('M15 4l-8 8 8 8')), h('button', { class: 'arrow right', 'aria-label': 'Next world', disabled: mapAt === W.length - 1, onclick: () => go(1) }, chevron('M9 4l8 8-8 8')),
         h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, s.w.name),
         showPearls ? h('div', { class: 'pearls', role: 'img', 'aria-label': `${n} of ${K.PEARLS_TO_OPEN} pearls` }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, i) => h('span', { class: i < n ? 'on' : '' }))) : null,
-        s.ready ? big(K.isNew(s.w.id) ? 'New: dive in' : 'Dive in', enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
+        s.ready && waits() ? h('div', { class: 'mid-word' }, 'More after school') : s.ready ? big(K.isNew(s.w.id) ? 'New: dive in' : half() ? 'Carry on' : 'Dive in', enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
       h('div', { class: 'dock-row' },
         nowHr < 12 || !more ? dock('morning', 'sunrise', 'Morning', () => Kid.play('morning')) : dock(null, 'more', 'More', () => Kid.play('afternoon')),
         P.isBigDay() && P.approved('big').length ? dock('big', 'anchor', 'Big quest', () => Kid.play('big')) : null,
@@ -159,22 +163,42 @@ const GAMES = [
   { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: reelGame },
 ];
 const minutes = since => (Date.now() - since) / 60000;
-const playOver = () => ses && minutes(ses.start) >= S.get().settings.playMinutes;
+// Play time adds up over the day, so the after-school sitting carries on from the morning. A long gap doesn't count.
+function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = S.day(); d.played = (d.played || 0) + Math.min(5, (now - ses.mark) / 60000); }); ses.mark = now; } }
+const playOver = () => { if (!ses) return false; bank(); return !S.day().pearl && S.day().played >= S.get().settings.playMinutes; };
+const morningOver = () => P.sitting() === 'am' && (ses.full > 0 || S.day().played >= S.get().settings.morningMinutes);
 export function hub(world, back) {
-  const me = ++live; if (!ses) { ses = { world, start: Date.now(), games: [], hints: 0 }; }
+  const me = ++live; if (!ses) { ses = { world, start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
+  const over = playOver(); if (morningOver()) return morningDone();
+  const am = P.sitting() === 'am', left = P.adventureQuest() && !P.questDone();
   const fresh = K.isNew(world); K.markSeen(world);
   const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.buddyAt = { x: W * .5, y: H * .34, s: Math.min(H * .5, W * .56) }; })(sc.resize); Stage.setScene(sc);
-  const time = playOver(); const text = time ? 'Good dive. Time for a rest, then our quest.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : 'Choose one, or touch the water.';
+  const time = over && !am; const text = time ? 'Good dive. Time for a rest, then our quest.' : am && !back ? 'Choose one game for this morning.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : 'Choose one, or touch the water.';
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
-    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
-    foot: [big(time ? 'Rest' : 'Quest', () => (time ? rest() : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null] });
+    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
+    foot: [am ? null : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest() : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null] });
   say(text); return me;
 }
 function exitAsk() {
   live++; const text = 'Stop for now? You keep everything.'; backdrop();
-  layer({ title: '', mid: [buddyPic(220), h('div', { class: 'big-word' }, 'Stop for now?')], foot: [big('Keep going', () => hub(ses.world, true)), big('Stop', () => { ses.stopped = true; endPlayLog(); ses = null; map(false); }, 'secondary')] }); say(text);
+  layer({ title: '', mid: [buddyPic(220), h('div', { class: 'big-word' }, 'Stop for now?')], foot: [big('Keep going', () => hub(ses.world, true)), big('Stop', () => { ses.stopped = true; bank(); endPlayLog(); ses = null; map(false); }, 'secondary')] }); say(text);
 }
-function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Buddy hints used: ${ses.hints}. Levels: ${['listen', 'feed'].map(k => `${GAMES.find(x => x.id === k).name} ${level(k)}`).join(', ')}` }); } }
+// The end of the morning: what's next, and what waits for after school.
+function morningDone() {
+  const me = ++live, d = S.day(); endPlayLog(); FX.music(false); FX.play('win'); S.update(() => { d.sit = { ...d.sit, am: new Date().toISOString() }; d.world = ses.world; }); ses = null; backdrop();
+  const ready = P.approved('morning').length && !P.sessionDone('morning'), q = P.adventureQuest(), text = `Good start. The rest is after school.${q ? ' Your quest is ' + q.title.toLowerCase() + '.' : ''}`;
+  layer({ title: 'Morning done', cls: 'veil', again: () => say(text), mid: [h('div', { class: 'pair' }, buddyPic(230), q ? pic(q.icon, 190) : null), h('div', { class: 'big-word' }, 'More after school')],
+    foot: [big(ready ? 'Get ready' : 'Done', () => { live++; ready ? Kid.play('morning') : map(false); }), ready ? big('Done', () => map(false), 'secondary') : null] });
+  say(text); return me;
+}
+// A day she started but didn't finish still counts. Its pearl is waiting the next time she opens the app.
+export function latePearl(next) {
+  const days = S.get().days, t = S.today(), d = Object.keys(days).filter(k => k < t && k >= addDays(t, -7) && !days[k].pearl && days[k].sit && days[k].sit.am).sort()[0];
+  if (!d) return next(); const world = days[d].world || 'underwater', n = K.addPearl(world); S.update(() => { days[d].pearl = world; days[d].pearlLate = true; });
+  ++live; backdrop(); FX.play('open'); const text = 'You kept a pearl from last time.';
+  layer({ title: '', cls: 'veil', again: () => say(text), mid: [pic('pearl', 230), h('div', { class: 'big-word' }, 'Your pearl'), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < n ? 'on' : '' })))], foot: big('Next', () => latePearl(next)) }); say(text);
+}
+function endPlayLog() { if (ses && ses.games.length && !ses.logged) { ses.logged = true; S.addLog({ kind: 'play', title: `${K.WORLDS.find(w => w.id === ses.world).name}: ${[...new Set(ses.games)].map(id => GAMES.find(x => x.id === id).name).join(', ')}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'played', note: `${Math.round(minutes(ses.start))} min play. Buddy hints used: ${ses.hints}. Levels: ${['listen', 'feed'].map(k => `${GAMES.find(x => x.id === k).name} ${level(k)}`).join(', ')}` }); } }
 
 // ---------- levels: harder after 3 wins without a hint, easier after 2 rounds that needed one ----------
 const MAXL = 3, lv = id => S.get().adv.levels[id] || { l: 1, win: 0, help: 0 }, level = id => lv(id).l;
@@ -182,7 +206,7 @@ function scored(id, clean) { const x = { ...lv(id) }; if (clean) { x.win++; x.he
 // The buddy steps in by itself when nothing happens for a while.
 function nudge(me, secs, fn) { let t = setTimeout(run, secs * 1000); function run() { if (!alive(me)) return; if (V.isSpeaking()) { t = setTimeout(run, 1500); return; } fn(); } return () => clearTimeout(t); }
 const cheer = () => { FX.play('win'); const { w, h: hh } = Stage.size(); ring(w / 2, hh * .36, hh * .5); spark(w / 2, hh * .36, 40, hh * .2); };
-const backToHub = () => hub(ses.world, true);
+const backToHub = () => { ses.full++; hub(ses.world, true); }; // a game played to its end
 
 // The listening screen: rings travel outwards and the bars move while a sound plays.
 function sonar(g, x, y, r, t, on) {
@@ -206,7 +230,7 @@ async function listenGame(round = 0, lastSound) {
     else { hinted = true; ses.hints++; btn.classList.add('away'); FX.play('soft'); await say('Close. Listen again.'); if (alive(me) && !done) { listen(); arm(); } }
   } }, pic(o.pic, 140))));
   let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 9, () => { hinted = true; ses.hints++; const w = [...row.children].find(b => !b.dataset.ok && !b.classList.contains('away')); if (w && row.querySelectorAll('.pick:not(.away)').length > 2) w.classList.add('away'); else row.querySelector('[data-ok]').classList.add('glow'); say('Listen again.').then(() => alive(me) && !done && listen()); }); };
-  layer({ title: 'Listen', onExit: backToHub, mid: [h('button', { class: 'ear-btn', 'aria-label': 'Hear the sound', onclick: () => { listen(); arm(); } }), h('div', { class: 'big-word' }, 'What is it?'), row] });
+  layer({ title: 'Listen', onExit: () => hub(ses.world, true), mid: [h('button', { class: 'ear-btn', 'aria-label': 'Hear the sound', onclick: () => { listen(); arm(); } }), h('div', { class: 'big-word' }, 'What is it?'), row] });
   if (round === 0) await say('Listen. What makes this sound?'); else await wait(200); if (alive(me)) { listen(); arm(); }
 }
 
@@ -228,7 +252,7 @@ async function feedGame(round = 0) {
       if (i === n) { busy = true; scored('feed', !hinted); await wait(500); FX.play('glow'); cheer(); await wait(800); if (alive(me)) await say(any(['All gone. Look at it glow.', 'That was the right order.'])); await wait(300); if (alive(me)) feedGame(round + 1); } else arm(); }
     else { FX.play('swoosh'); b.classList.add('wob'); setTimeout(() => b.classList.remove('wob'), 600); await say('Not that one yet.'); if (alive(me)) help(); }
   } }, pic(f.pic, 118))));
-  layer({ title: 'Feed', onExit: backToHub, again: async () => { busy = true; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
+  layer({ title: 'Feed', onExit: () => hub(ses.world, true), again: async () => { busy = true; await tell(); busy = false; arm(); }, mid: [h('div', { class: 'spacer' }), slots, row] });
   if (round === 0) await say('The anglerfish is hungry. Remember the order.'); await tell(); if (alive(me)) { busy = false; arm(); }
 }
 
@@ -247,7 +271,7 @@ function artGame() {
   });
   const glowing = (k, at, n) => { k.save(); k.beginPath(); k.arc(at + n / 2, at + n / 2, n / 2, 0, TAU); k.fillStyle = '#010b16'; k.fill(); k.globalAlpha = .3; const r = n * .009; for (const [x, y] of [[r, r], [-r, r], [r, -r], [-r, -r]]) k.drawImage(cv, at + x, at + y, n, n); k.globalAlpha = 1; k.drawImage(cv, at, at, n, n); k.restore(); };
   const keep = big('Keep it ✓', async () => { stop(); const o = document.createElement('canvas'); o.width = o.height = 300; glowing(o.getContext('2d'), 0, 300); const url = o.toDataURL('image/jpeg', .75); S.update(s => { s.adv.art.push(url); s.adv.art = s.adv.art.slice(-8); }); cheer(); await say('That looks amazing. I saved it.'); if (alive(me)) backToHub(); }, 'hidden');
-  layer({ title: 'Create', cls: 'arty', onExit: backToHub, again: () => say('Draw slowly with one finger.'), mid: null,
+  layer({ title: 'Create', cls: 'arty', onExit: () => hub(ses.world, true), again: () => say('Draw slowly with one finger.'), mid: null,
     foot: [h('div', { class: 'swatches' }, COLOURS.map((c, i) => h('button', { class: 'sw' + (i === 0 ? ' sel' : ''), 'aria-label': c.name, style: { background: c.c }, onclick: e => { col = i; FX.play('note', i); e.currentTarget.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === e.currentTarget)); } }))), h('button', { class: 'btn-small', onclick: () => { clear(); FX.play('waves'); } }, 'New'), keep] });
   let stop = nudge(me, 9, () => { if (!strokes) { const a = { x: 40, y: 10 }; let k = 0; const demo = setInterval(() => { if (!alive(me) || strokes || k > 24) return clearInterval(demo); const b = { x: 40 + k * N * .016, y: 10 + Math.sin(k * .5) * 40 }; seg(a, b); a.x = b.x; a.y = b.y; k++; if (k % 3 === 0) FX.play('note', k / 3); }, 60); say('Like this. Your turn.'); } });
   say('Draw slowly with one finger.');
@@ -271,7 +295,7 @@ async function reelGame(round = 0) {
     FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.buddySound(buddy().sound); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
   };
   const btn = big('Spin', spin, 'spin'); const mid = h('div', { class: 'stack' }, reels, btn);
-  layer({ title: 'Story', onExit: backToHub, mid: [h('div', { class: 'spacer' }), mid] });
+  layer({ title: 'Story', onExit: () => hub(ses.world, true), mid: [h('div', { class: 'spacer' }), mid] });
   let stop = nudge(me, 9, () => { btn.classList.add('glow'); say('Tap spin.'); }); say(round ? 'Spin again.' : "Let's see what's down here. Tap spin.");
 }
 
@@ -288,8 +312,8 @@ async function rest() {
 
 // ---------- quest ----------
 function quest() {
-  live++; endPlayLog(); FX.music(false); const q = P.adventureQuest(); const world = ses.world;
-  if (!q) { say('No quest today.'); return surprise(world, () => map(false)); }
+  live++; bank(); endPlayLog(); FX.music(false); const q = P.adventureQuest(); const world = ses.world;
+  if (!q || P.questDone()) { if (!q) say('No quest today.'); return surprise(world, () => { ses = null; map(false); }); }
   ses.quest = q.id; backdrop();
   Kid.runQuest(q, { minutes: S.get().settings.questMinutes, before: next => surprise(world, next), after: () => { ses = null; } });
 }
@@ -319,6 +343,7 @@ export function questScene(sc, onWash) {
 
 // ---------- surprise: hold the chest, meet a creature, earn a pearl ----------
 export function surprise(world, next) {
+  if (S.day().pearl) return next(); // one pearl a day
   const me = ++live; FX.music(S.get().settings.music); const got = S.get().adv.crew, all = K.content(world, 'creatures'); let c = all.find(x => !got.some(y => y.id === x.id));
   if (!c) { const b = any(all); c = { ...b, id: b.id + '-' + Date.now().toString(36), color: any(COLOURS.filter(k => k.c !== b.color)).c }; }
   let hold = 0, down = false, opened = false, rise = 0; const sc = reefScene({ calm: true }); const base = sc.draw;
@@ -330,7 +355,7 @@ export function surprise(world, next) {
   layer({ title: 'A find', mid: h('div', { class: 'spacer' }), foot: holdBtn }); say('You found something. Press and hold to open it.');
   nudge(me, 12, () => { if (!opened) { hold = Math.max(hold, .6); down = true; say("Let me help."); } });
   async function openIt() {
-    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { s.adv.crew.push({ id: c.id, pic: c.pic, color: c.color, name: c.name, say: c.say }); });
+    opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, pic: c.pic, color: c.color, name: c.name, say: c.say }); });
     const i = K.WORLDS.findIndex(w => w.id === world), nx = K.WORLDS[i + 1], opens = nx && n === K.PEARLS_TO_OPEN;
     layer({ title: '', again: () => say(c.say), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, c.name), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < n ? 'on' : '' })))], foot: big('Next', () => freePlay(next)) });
     await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : 'And you earned a pearl.');

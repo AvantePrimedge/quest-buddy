@@ -26,7 +26,11 @@ export function chooseAfternoon() {
 }
 
 // The one quest inside her world adventure. Anything else approved for the afternoon waits under "More".
-export const adventureQuest = () => chooseAfternoon().core;
+// A quest she has started stays today's quest until it's done.
+export const adventureQuest = () => { const q = S.day().q; return (q && !q.done && S.get().quests.find(x => x.id === q.id && x.status === 'approved')) || chooseAfternoon().core; };
+export const questDone = () => !!(S.day().q && S.day().q.done);
+// Which half of the day this is. Before school is short: the topic, one game and getting ready. The rest waits for after school.
+export function sitting(now = new Date()) { const st = S.get().settings; return st.splitDay && now.getHours() < st.afternoonFrom ? 'am' : 'pm'; }
 const doneToday = q => !!q && S.get().log.some(e => e.kind === 'quest' && e.questId === q.id && e.date === S.today());
 export const moreAfter = () => { const c = chooseAfternoon(); return doneToday(c.core) || (!c.core && !!(c.trackQ || c.stretch)); };
 

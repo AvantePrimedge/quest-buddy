@@ -28,6 +28,7 @@ function fresh() {
       buddy: { name: 'Buddy', kind: null, color: '#3fdcff', sound: 'sonar' }, // kind stays null until she creates her buddy
       voice: { provider: 'clips', voiceURI: '', rate: 0.9 }, // 'clips' = recorded natural voice, 'browser' = iPad voice
       playMinutes: 10, questMinutes: 10, surpriseMinutes: 3, music: true, endVideo: '',
+      splitDay: true, afternoonFrom: 12, morningMinutes: 5, // one day in two sittings: before school, then after school
       thinkSeconds: 8,         // her idea first: options appear only after this
       breakMinutes: 15,
       saveAudio: 'fallback',   // 'fallback' = only when speech-to-text is unavailable, 'never'
@@ -44,11 +45,13 @@ function fresh() {
     chores: starterChores(),
     choreTicks: {},            // { 'YYYY-MM-DD': { choreId: true } }
     book: { title: '', chapter: '', questions: [], setOn: null },
-    days: {},                  // { date: { energy, audible, sessions: {touchpoint: 'done'} } }
+    days: {},                  // { date: { energy, audible, sessions, sit: {am}, topic, idea, played, games, use: {am, pm}, q: quest in progress, pearl } }
     log: [],
     inbox: [],
     world: [],
     adv: { pearls: {}, crew: [], art: [], packs: {}, seen: {}, levels: {} }, // her worlds
+    plan: { weeks: {}, topics: {}, writing: { level: 1, count: 4, goalId: null } }, // topic per week (keyed by its Monday), parent-written topics, writing pages
+    deviceId: uid('d'),        // with each record's own id and time, lets two copies be merged one day
   };
 }
 
@@ -76,6 +79,7 @@ function migrate(s) {
     s.settings.voice.provider = 'clips';
   }
   for (const k of Object.keys(base.adv)) if (s.adv[k] === undefined) s.adv[k] = base.adv[k];
+  for (const k of Object.keys(base.plan)) if (s.plan[k] === undefined) s.plan[k] = base.plan[k];
   s.schema = SCHEMA;
   return s;
 }
@@ -83,6 +87,7 @@ function migrate(s) {
 export function get() { return state || load(); }
 
 export function save() {
+  state.updatedAt = new Date().toISOString();
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {

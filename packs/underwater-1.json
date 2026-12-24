@@ -248,5 +248,79 @@
    ],
    "gap": "Adult: read the labels first. Use halal cheese (check the rennet), and a nut-free spread and bread. Use pre-sliced cheese and a blunt spreader. OT to confirm the spreading tool and grip."
   }
- ]
+ ],
+ "topic": {
+  "id": "t-deep",
+  "name": "Deep sea life",
+  "pic": "angler",
+  "intro": "This week's topic is deep sea life.",
+  "ideas": [
+   {
+    "id": "dark",
+    "show": "The deep is dark",
+    "pic": "moon",
+    "say": "Sunlight only reaches the top of the sea. The deep sea is dark.",
+    "ask": "Why is the deep sea dark?",
+    "write": "The deep sea is dark."
+   },
+   {
+    "id": "light",
+    "show": "Animals make light",
+    "pic": "more",
+    "say": "Many deep sea animals make their own light.",
+    "ask": "What do many deep sea animals make?",
+    "write": "They make light."
+   },
+   {
+    "id": "push",
+    "show": "Deep water pushes",
+    "pic": "wave",
+    "say": "Water pushes harder the deeper you go.",
+    "ask": "What does the water do as you go deeper?",
+    "write": "Deep water pushes."
+   },
+   {
+    "id": "hearts",
+    "show": "Three hearts",
+    "pic": "octopus",
+    "say": "An octopus has three hearts.",
+    "ask": "How many hearts does an octopus have?",
+    "write": "It has three hearts."
+   },
+   {
+    "id": "bones",
+    "show": "No brain, no bones",
+    "pic": "jelly",
+    "say": "A jellyfish has no brain, and no bones.",
+    "ask": "What does a jellyfish not have?",
+    "write": "It has no bones."
+   }
+  ],
+  "sheets": {
+   "words": [
+    "deep",
+    "dark",
+    "light",
+    "glow"
+   ],
+   "pictures": [
+    {
+     "pic": "whale",
+     "word": "whale"
+    },
+    {
+     "pic": "crab",
+     "word": "crab"
+    },
+    {
+     "pic": "octopus",
+     "word": "octopus"
+    },
+    {
+     "pic": "star",
+     "word": "star"
+    }
+   ]
+  }
+ }
 }

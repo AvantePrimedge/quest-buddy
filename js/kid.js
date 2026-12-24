@@ -4,6 +4,8 @@ import * as V from './voice.js';
 import * as FX from './fx.js';
 import * as P from './planner.js';
 import * as A from './adventure.js';
+import * as T from './topics.js';
+import * as L from './plan.js';
 import { questScene, buddyPic, soundIcon } from './adventure.js';
 import * as Stage from './stage.js';
 import { pic } from './stage.js';
@@ -64,8 +66,8 @@ export function home() {
   splash(first => {
     const d = S.day();
     if (!buddy().kind) return A.maker(() => home());
-    if (!d.energy) return checkin(first);
-    A.map(first);
+    // Each sitting opens with the week's topic, then her energy if she hasn't said it yet.
+    A.latePearl(() => { const sit = P.sitting(); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (!d.energy) return checkin(first); A.map(first); });
   });
 }
 
@@ -129,7 +131,18 @@ let run = null;
 // One quest from her world. before(next) runs before the grown-up check, after() once it is saved.
 export function runQuest(q, { minutes, before, after }) {
   run = { tp: 'afternoon', screens: P.screensFor(q, S.day().energy), i: 0, meta: { quests: [q] }, results: new Map(), recall: [], start: Date.now(), lastBreak: Date.now(), minutes, before, after };
+  // Stopped part-way earlier today? Carry on from that step, with the same record.
+  const was = S.day().q; run.adventure = true;
+  if (was && was.id === q.id && !was.done) {
+    const at = run.screens.findIndex(x => x.step && q.steps.indexOf(x.step) >= was.step); run.i = at < 0 ? run.screens.length - 1 : at;
+    if (was.r) run.results.set(q.id, { quest: q, ...was.r, outcome: null }); run.logId = was.logId; if (run.i > 1) run.screens.splice(run.i, 0, { type: 'resume', quest: q });
+  }
   show();
+}
+function keepPlace(done) { // so closing the app, or a flat battery, loses nothing
+  if (!run || !run.adventure) return; const q = run.meta.quests[0], sc = run.screens[run.i], r = run.results.get(q.id);
+  if (!done && !(sc && sc.step)) return; const { quest, ...rest } = r || {};
+  S.update(() => { const d = S.day(); d.q = { ...(d.q && d.q.id === q.id ? d.q : {}), id: q.id, step: done ? q.steps.length : q.steps.indexOf(sc.step), r: r ? rest : null }; });
 }
 
 export function play(tp) {
@@ -164,6 +177,7 @@ function next() {
 function show() {
   if (run.i >= run.screens.length) return finish();
   const sc = run.screens[run.i];
+  keepPlace();
   const fn = SCREENS[sc.type];
   fn(sc);
 }
@@ -214,6 +228,12 @@ const SCREENS = {
         h('button', { class: 'btn-small', onclick: quit(() => { r.skipped++; next(); }) }, 'Skip')],
     }));
     say(st.say); wait();
+  },
+
+  resume(sc) {
+    const text = "Let's carry on where you stopped.";
+    mount(frame({ top: sc.quest.title, onHome: stopAsk, speakText: text, body: [progress(), h('div', { class: 'pair' }, buddyFace('lg'), icon(sc.quest.icon, 230)), h('div', { class: 'big-word' }, 'Carry on')], actions: h('button', { class: 'btn-big', onclick: next }, "Let's go") }));
+    say(text);
   },
 
   timeCheck() {
@@ -328,7 +348,8 @@ export function openAudible() {
 }
 
 // ---------- ask: her idea first ----------
-function askScreen({ title, prompt, show, icon: glyph, ideas, onAnswer, onSkip }) {
+// alone: used outside a quest, so there is no quest to stop
+export function askScreen({ title, prompt, show, icon: glyph, ideas, onAnswer, onSkip, alone }) {
   const st = S.get().settings;
   let ctl = null, text = '', audio = null, method = null, empties = 0;
   const live = h('div', { class: 'live' });
@@ -392,8 +413,8 @@ function askScreen({ title, prompt, show, icon: glyph, ideas, onAnswer, onSkip }
     extra.replaceChildren(...items);
   }, st.thinkSeconds * 1000);
 
-  mount(frame({ top: title, onHome: () => { stopListening(); stopAsk(); }, speakText: prompt,
-    body: [run ? progress() : null, pic(glyph || 'idea', 120), h('div', { class: 'big-word' }, show), hint, mic, live, extra],
+  mount(frame({ top: title, onHome: alone ? null : () => { stopListening(); stopAsk(); }, speakText: prompt,
+    body: [run && !alone ? progress() : null, pic(glyph || 'idea', 120), h('div', { class: 'big-word' }, show), hint, mic, live, extra],
     actions: doneRow }));
   say(prompt);
 }
@@ -411,6 +432,7 @@ function celebrate(q, star) {
 // ---------- end of session ----------
 function finish(stopped) {
   V.stopSpeaking();
+  if (!stopped) keepPlace(true);
   const cur = run.screens[run.i];
   if (stopped && cur && cur.quest) { const r = result(cur.quest); if (!r.outcome) r.outcome = 'partial'; }
   for (const r of run.results.values()) if (!r.outcome) r.outcome = r.steps ? 'partial' : 'skipped';
@@ -422,7 +444,7 @@ function finish(stopped) {
 }
 
 function closeSession() {
-  S.update(() => { S.day().sessions[run.tp] = new Date().toISOString(); });
+  S.update(() => { const d = S.day(); d.sessions[run.tp] = new Date().toISOString(); });
   const text = run.tp === 'evening' ? 'Goodnight.' : 'All done. See you soon.';
   mount(frame({ top: buddy().name, speakText: text, body: [buddyFace('lg', true), h('div', { class: 'big-word' }, run.tp === 'evening' ? 'Goodnight' : 'All done')],
     actions: h('button', { class: 'btn-big', onclick: () => home() }, 'Home') }));
@@ -450,6 +472,9 @@ function adultLog() {
     rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, r.quest.title, h('span', { class: 'muted small' }, ` · ${r.outcome}${r.stretch ? ' (stretch)' : ''}`)),
       h('div', { class: 'muted small' }, 'How much help did she need?'), chips(HELP, 'help', r.quest.id)));
   }
+  const said = L.unrated().filter(e => e.date === S.today()), topicRate = {}; // what she told her buddy about the topic
+  said.forEach(e => { const c = h('div', { class: 'chips' }); [['yes', 'Remembered'], ['hint', 'With a hint'], ['no', 'Not yet']].forEach(([v, l]) => c.append(h('button', { class: 'chip', onclick: ev => { topicRate[e.id] = v; c.querySelectorAll('.chip').forEach(b => b.classList.toggle('sel', b === ev.currentTarget)); } }, l))); rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, 'Topic: ', e.question), e.answers[0].text ? h('div', { class: 'said' }, '“' + e.answers[0].text + '”') : h('div', { class: 'muted small' }, 'Voice saved'), c)); });
+  answers.topic = topicRate;
   run.recall.forEach((rc, i) => rows.push(h('div', { class: 'log-row' }, h('div', { class: 'log-q' }, '📖 Recall: ', rc.question),
     rc.text ? h('div', { class: 'said' }, '“' + rc.text + '”') : rc.audioId ? h('div', { class: 'muted small' }, 'Voice saved') : h('div', { class: 'muted small' }, 'No answer'),
     chips([{ id: 'yes', label: 'Remembered' }, { id: 'hint', label: 'With a hint' }, { id: 'no', label: 'Not yet' }], 'recall', i))));
@@ -469,11 +494,14 @@ function adultLog() {
 function saveLog(a) {
   const missing = [...run.results.keys()].filter(id => !a.help[id]).length + run.recall.filter((rc, i) => !rc.skipped && !a.recall[i]).length;
   if (missing && !a.skippedLog) { toast(`Tap a help level for ${missing} more row${missing > 1 ? 's' : ''}, or tap Skip.`); return; }
+  for (const [id, v] of Object.entries(a.topic || {})) L.rate(S.get().log.find(e => e.id === id), v);
   for (const r of run.results.values()) {
-    const q = r.quest;
-    S.addLog({ kind: 'quest', questId: q.id, title: q.title, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
+    const q = r.quest, entry = { kind: 'quest', questId: q.id, title: q.title, goalId: q.goalId, supportId: q.supportId, track: q.track, touchpoint: run.tp,
       deliveredBy: a.by, help: a.help[q.id] || null, outcome: r.outcome, stretch: r.stretch, askedToStart: a.asked,
-      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note });
+      answers: r.answers.map(x => ({ prompt: x.prompt, text: x.text, audioId: x.audioId || null, chosenIdea: !!x.chosenIdea })), buddyHints: r.hints, stepsDone: r.steps, stepsSkipped: r.skipped, note: a.note };
+    const old = run.logId && S.get().log.find(e => e.id === run.logId); // finishing a quest she stopped earlier today updates that entry
+    if (old) S.update(() => Object.assign(old, entry, { help: entry.help || old.help, note: [old.note, a.note].filter(Boolean).join(' ') || '', edited: new Date().toISOString() }));
+    const saved = old || S.addLog(entry); if (run.adventure) S.update(() => { const d = S.day(); if (d.q) Object.assign(d.q, { logId: saved.id, done: r.outcome === 'done' || r.outcome === 'tried' }); });
   }
   run.recall.forEach((rc, i) => S.addLog({ kind: 'recall', goalId: rc.goalId, touchpoint: run.tp, title: S.get().book.title, question: rc.question,
     answers: [{ text: rc.text || '', audioId: rc.audioId || null }], recall: a.recall[i] || null, outcome: rc.skipped ? 'skipped' : 'done', deliveredBy: a.by, askedToStart: a.asked }));

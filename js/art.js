@@ -16,9 +16,11 @@ const mix = (a, b, k, al = 1) => { const p = rgb(a), q = rgb(b); return `rgba(${
 const dark = (c, k = .8) => mix(c, '#02101d', k), lit = (c, k = .55) => mix(c, '#ffffff', k);
 
 // Fill a dark body, then a soft glow and a bright edge. Glow is layered strokes: canvas blur is slow and missing on iPad.
+let ink = false; // for printing: black outlines on white, no glow
 let small = false; // in buttons, edges are thicker and bodies brighter so shapes still read at a glance
 function skin(g, path, c, { glow = 1, edge = 2.6, k = .76, fill } = {}) {
   if (small) { edge *= 1.7; k -= .24; }
+  if (ink) { path(); g.fillStyle = '#fff'; g.fill(); g.lineWidth = Math.max(4.5, edge * 1.5); g.strokeStyle = '#000'; g.stroke(); return; }
   g.lineJoin = g.lineCap = 'round';
   if (glow) for (const [w, a] of [[30, .05], [20, .08], [11, .14]]) { path(); g.lineWidth = w; g.strokeStyle = rgba(c, a * glow); g.stroke(); }
   path(); if (!fill) { fill = g.createLinearGradient(0, -80, 0, 80); fill.addColorStop(0, dark(c, k - .2)); fill.addColorStop(.55, dark(c, k + .06)); fill.addColorStop(1, dark(c, k)); }
@@ -26,6 +28,7 @@ function skin(g, path, c, { glow = 1, edge = 2.6, k = .76, fill } = {}) {
 }
 // A row of living lights. They ripple slowly, and quickly while the creature speaks.
 function lights(g, c, o, pts) {
+  if (ink) { for (const [x, y, r] of pts) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = '#000'; g.fill(); } return; }
   pts.forEach(([x, y, r], i) => { const b = o.talk ? .45 + .55 * Math.sin(o.t * 11 - i * .55) ** 2 : .6 + .4 * Math.sin(o.t * 1.6 - i * .35) ** 2;
     for (const [k, a] of [[3.4, .1], [2.1, .22], [1.25, .5]]) { g.beginPath(); g.arc(x, y, r * k, 0, TAU); g.fillStyle = rgba(c, a * b); g.fill(); }
     g.beginPath(); g.arc(x, y, r * .75, 0, TAU); g.fillStyle = `rgba(255,255,255,${.35 + .65 * b})`; g.fill(); });
@@ -164,7 +167,7 @@ const ALIAS = { ear: 'listen', art: 'create', reel: 'story', apple: 'crunch', sl
 export const isCreature = k => k in CREATURES;
 // Draw any figure centred on x,y. size = height of the box it fits in.
 export function draw(g, kind, x, y, size, o = {}) {
-  o = { t: 0, ...o }; kind = ALIAS[kind] || kind;
+  o = { t: 0, ...o }; kind = ALIAS[kind] || kind; ink = !!o.ink; if (ink) o.color = '#000000';
   small = size < 130; g.save(); g.translate(x, y); g.scale((o.flip ? -1 : 1) * size / 200, size / 200); if (o.rot) g.rotate(o.rot);
   if (CREATURES[kind]) CREATURES[kind](g, o.color || DEFAULT[kind], o); else if (THINGS[kind]) THINGS[kind](g, null, o); else if (I[kind]) icon(g, kind, o.color || CYAN);
   else { g.font = '130px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kind || '•', 0, 8); } // quests written by a parent may carry an emoji

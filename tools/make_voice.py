@@ -19,7 +19,7 @@ def lines():
             for k, v in x.items(): walk(v, k)
         elif isinstance(x, list):
             for v in x: walk(v, key)
-        elif key in ("say", "hint", "intro"): out.append(x)
+        elif key in ("say", "hint", "intro", "ask") and isinstance(x, str): out.append(x)
     for f in sorted(glob.glob(f"{ROOT}/packs/*.json")):
         p = json.load(open(f, encoding="utf-8")); walk(p)
         foods = [x["say"] for x in p.get("foods", [])]

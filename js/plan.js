@@ -1,0 +1,78 @@
+// The learning plan: one topic a week, one idea a day, and what the log says about each.
+// Everything here works from the saved state and returns plain data. No screens and no drawing, so another
+// device could show the same plan and numbers later from a synced copy.
+import * as S from './store.js';
+import * as K from './packs.js';
+
+export const iso = d => S.today(d);
+export function weekOf(d = new Date()) { const m = typeof d === 'string' ? new Date(d + 'T12:00:00') : new Date(d); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return iso(m); }
+export function addDays(date, n) { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); }
+
+// ---------- topics ----------
+// Topics arrive in approved packs. A parent's edited copy wins, and topics a parent wrote come last.
+export function topics() {
+  const s = S.get(), own = s.plan.topics, seen = new Set();
+  const list = K.all().filter(p => p.topic && K.statusOf(p) === 'approved').map(p => { seen.add(p.topic.id); return own[p.topic.id] || { ...p.topic, world: p.world }; });
+  return [...list, ...Object.values(own).filter(t => !seen.has(t.id) && !t.archived)];
+}
+export const topicById = id => topics().find(t => t.id === id);
+
+// The topic for a week: the one that was set, or the next one she hasn't had. With nothing new left, the last one stays.
+export function topicFor(week = weekOf()) {
+  const all = topics(), weeks = S.get().plan.weeks, now = weekOf(); if (!all.length) return null;
+  const set = w => weeks[w] && all.find(t => t.id === weeks[w].id); if (week <= now && set(week)) return set(week); if (week < now) return null;
+  const past = Object.keys(weeks).filter(w => w < now).sort(), used = new Set(past.map(w => weeks[w].id)); let last = all.find(t => t.id === (weeks[past.at(-1)] || {}).id) || null;
+  const later = new Set(Object.keys(weeks).filter(w => w >= now).map(w => weeks[w].id)); // already promised to a week
+  for (let w = now; ; w = addDays(w, 7)) { const t = set(w) || all.find(x => !used.has(x.id) && !later.has(x.id)) || last || all[0]; if (w >= week) return t; used.add(t.id); last = t; }
+}
+export function setTopic(week, id) { S.update(s => { if (id) s.plan.weeks[week] = { id, at: new Date().toISOString() }; else delete s.plan.weeks[week]; }); }
+// Called when she starts, so the week keeps its topic even if a new pack arrives on Wednesday.
+export function settle() { const w = weekOf(), t = topicFor(w); if (t && !(S.get().plan.weeks[w] || {}).id) setTopic(w, t.id); return t; }
+
+// ---------- ideas ----------
+export const heard = id => S.get().log.filter(e => e.kind === 'idea' && e.topicId === id);
+export const answers = id => S.get().log.filter(e => e.kind === 'topic' && e.topicId === id && !e.skipped);
+export function progress(t) {
+  const h = heard(t.id), a = answers(t.id);
+  return t.ideas.map(idea => ({ idea, heardOn: h.filter(e => e.ideaId === idea.id).map(e => e.date), answers: a.filter(e => e.ideaId === idea.id) }));
+}
+// Today's idea: the next one she hasn't heard, or the one she heard longest ago.
+export function ideaToday(t, d = S.day()) {
+  const have = d.idea && d.idea.topicId === t.id && t.ideas.find(i => i.id === d.idea.id); if (have) return have;
+  const p = progress(t); const next = p.find(x => !x.heardOn.length) || p.slice().sort((a, b) => a.heardOn.at(-1) < b.heardOn.at(-1) ? -1 : 1)[0];
+  if (!next) return null; S.update(() => { d.idea = { topicId: t.id, id: next.idea.id }; }); return next.idea;
+}
+export function hear(t, idea, touchpoint) { if (!heard(t.id).some(e => e.ideaId === idea.id && e.date === S.today() && e.touchpoint === touchpoint)) S.addLog({ kind: 'idea', topicId: t.id, ideaId: idea.id, title: `${t.name}: ${idea.show}`, touchpoint, outcome: 'heard' }); }
+export const unrated = () => S.get().log.filter(e => e.kind === 'topic' && !e.skipped && !e.recall);
+export function rate(entry, recall) { S.update(() => { entry.recall = recall; entry.edited = new Date().toISOString(); }); }
+
+// ---------- writing pages ----------
+export const written = id => S.get().log.filter(e => e.kind === 'writing' && e.topicId === id);
+
+// ---------- topics she has had, newest first ----------
+export function history() {
+  const w = S.get().plan.weeks, now = weekOf(), out = [];
+  for (const k of Object.keys(w).filter(k => k <= now).sort().reverse()) { const t = topicById(w[k].id); if (t && !out.some(x => x.topic.id === t.id)) out.push({ week: k, topic: t }); }
+  return out;
+}
+
+// ---------- usage ----------
+// One row per day from `from` to `to`. Minutes count only while her side is open and being used.
+export function usage(from, to) {
+  const s = S.get(), rows = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const day = s.days[d] || {}, log = s.log.filter(e => e.date === d), use = day.use || {}, sit = day.sit || {};
+    const quests = log.filter(e => e.kind === 'quest');
+    rows.push({ date: d, am: use.am || 0, pm: use.pm || 0, total: (use.am || 0) + (use.pm || 0), amDone: !!sit.am, pmDone: !!day.pearl && !day.pearlLate, energy: day.energy || null,
+      games: day.games || {}, quests, topic: log.filter(e => e.kind === 'topic' && !e.skipped), writing: log.filter(e => e.kind === 'writing'), asked: quests.some(q => q.askedToStart === 'yes') });
+  }
+  return rows;
+}
+export function totals(rows) {
+  const used = rows.filter(r => r.total >= .5 || r.amDone || r.pmDone), games = {};
+  rows.forEach(r => Object.entries(r.games).forEach(([k, n]) => { games[k] = (games[k] || 0) + n; }));
+  const t = rows.flatMap(r => r.topic), q = rows.flatMap(r => r.quests);
+  return { days: used.length, minutes: rows.reduce((n, r) => n + r.total, 0), perDay: used.length ? rows.reduce((n, r) => n + r.total, 0) / used.length : 0, mornings: rows.filter(r => r.amDone).length, afternoons: rows.filter(r => r.pmDone).length,
+    quests: q.length, questsDone: q.filter(e => e.outcome === 'done').length, writing: rows.flatMap(r => r.writing).length, games, asked: rows.filter(r => r.asked).length,
+    topic: { all: t.length, yes: t.filter(e => e.recall === 'yes').length, hint: t.filter(e => e.recall === 'hint').length, no: t.filter(e => e.recall === 'no').length, unrated: t.filter(e => !e.recall).length } };
+}
