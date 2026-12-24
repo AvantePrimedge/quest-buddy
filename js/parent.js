@@ -2,10 +2,19 @@
 import * as S from './store.js';
 import * as V from './voice.js';
 import * as P from './planner.js';
+import * as K from './packs.js';
+import * as Start from './start.js';
+import * as Stage from './stage.js';
+import { topicFor } from './plan.js';
+import { PLACES } from './places.js';
+import { forecast } from './weather.js';
+import { videoId } from './adventure.js';
 import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui.js';
 import { SUPPORTS, TRACKS, TOUCHPOINTS, HELP, ENERGY } from './content.js';
 import { tickChore } from './kid.js';
 import { toCSV, backupJSON } from './report.js';
+import { preview as tryWorld } from './preview.js';
+import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan.js';
 
 let unlockedAt = 0;
 const UNLOCK_MS = 10 * 60 * 1000;
@@ -14,17 +23,19 @@ const goalName = id => { const g = S.get().goals.find(x => x.id === id); return 
 const supName = id => (SUPPORTS.find(x => x.id === id) || {}).name || '—';
 const kidName = k => k.name || k.placeholder;
 
+const emoji = i => (/^[a-z]+$/.test(i || '') ? '' : i || ''); // built-in pictures have names, not emoji
+
 export function route(sub = 'today', arg) {
   if (Date.now() - unlockedAt > UNLOCK_MS) return gate(() => route(sub, arg));
   unlockedAt = Date.now();
-  const tabs = [['today', 'Today'], ['inbox', 'Inbox'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
+  const tabs = [['today', 'Today'], ['plan', 'Learning plan'], ['challenge', 'Challenge'], ['worlds', 'Worlds'], ['everyday', 'Everyday'], ['print', 'Print'], ['usage', 'Usage'], ['inbox', 'Inbox'], ['quests', 'Quests'], ['goals', 'Goals'], ['roster', 'Roster'], ['story', 'Story'], ['log', 'Log & export'], ['settings', 'Settings']];
   const newCount = S.get().inbox.filter(i => i.status === 'new').length;
-  const body = (VIEWS[sub] || VIEWS.today)(arg);
+  const body = (VIEWS[sub] || PLAN_VIEWS[sub] || VIEWS.today)(arg);
   mount(h('main', { class: 'adult parent' },
     h('div', { class: 'p-head' },
       h('a', { class: 'btn', href: '#/' }, '← Her app'),
       h('h1', {}, 'Parent view')),
-    h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/parent/${id}`, class: id === sub ? 'on' : '' }, label, id === 'inbox' && newCount ? h('span', { class: 'count' }, newCount) : null))),
+    h('nav', { class: 'tabs' }, tabs.map(([id, label]) => h('a', { href: `#/parent/${id}`, class: id === sub || (id === 'plan' && sub === 'topic') || (id === 'quests' && sub === 'edit') ? 'on' : '' }, label, id === 'inbox' && newCount ? h('span', { class: 'count' }, newCount) : id === 'worlds' && K.waiting().length ? h('span', { class: 'count' }, K.waiting().length) : null))),
     body));
 }
 
@@ -61,14 +72,14 @@ function gate(next) {
   setTimeout(() => input.focus(), 50);
 }
 
-function card(...kids) { return h('section', { class: 'card' }, ...kids); }
-function field(label, el, help) { return h('label', { class: 'field' }, h('span', { class: 'f-label' }, label), el, help ? h('span', { class: 'muted small' }, help) : null); }
-function select(opts, value, onchange) {
+export function card(...kids) { return h('section', { class: 'card' }, ...kids); }
+export function field(label, el, help) { return h('label', { class: 'field' }, h('span', { class: 'f-label' }, label), el, help ? h('span', { class: 'muted small' }, help) : null); }
+export function select(opts, value, onchange) {
   const s = h('select', { onchange: e => onchange(e.target.value) });
   opts.forEach(([v, l]) => s.append(h('option', { value: v, selected: v === value ? true : null }, l)));
   return s;
 }
-function badge(text, tone = '') { return h('span', { class: `pill ${tone}` }, text); }
+export function badge(text, tone = '') { return h('span', { class: `pill ${tone}` }, text); }
 const rerender = (sub, arg) => () => route(sub, arg);
 
 const VIEWS = {
@@ -85,20 +96,25 @@ const VIEWS = {
     const stale = s.log.length > 0 && (!lb || (new Date(S.today()) - new Date(lb)) / 864e5 >= 7);
     return [
       setup,
+      K.waiting().length ? card(h('h2', {}, 'New activities are waiting'), h('p', {}, K.waiting().map(p => `${p.title} (${K.WORLDS.find(w => w.id === p.world).name})`).join(', '), '. She sees them once you approve them.'), h('a', { class: 'btn primary', href: '#/parent/worlds' }, 'Review')) : null,
+      [5, 6, 0].includes(new Date().getDay()) ? weeklyCard() : null,
       stale ? card(h('h2', {}, '💾 Time to back up'), h('p', {}, lb ? `Last backup ${fmtDate(lb)}.` : 'No backup yet.', ' Her log lives only on this iPad. If the iPad is lost or reset, it\'s gone.'), h('a', { class: 'btn primary', href: '#/parent/log' }, 'Back up now')) : null,
       card(h('h2', {}, fmtDate(S.today())),
         h('div', { class: 'facts' },
           h('div', {}, h('b', {}, 'Energy: '), e ? `${e.face} ${e.label} (${e.load})` : 'Not checked in yet'),
-          h('div', {}, h('b', {}, 'This week\'s track: '), (TRACKS.find(t => t.id === S.currentTrack()) || {}).name),
+          h('div', {}, h('b', {}, 'Life skill this week: '), (TRACKS.find(t => t.id === S.currentTrack()) || {}).name),
+          h('div', {}, h('b', {}, 'This week\'s topic: '), (topicFor() || {}).name || 'none'),
+          h('div', {}, h('b', {}, 'Sittings: '), `Morning ${(d.sit || {}).am ? '✓' : '—'} · After school ${d.pearl ? '✓' : d.q && !d.q.done ? 'stopped part-way' : '—'}`),
           h('div', {}, h('b', {}, 'Done: '), TOUCHPOINTS.map(t => `${t.name} ${P.sessionDone(t.id) ? '✓' : '—'}`).join(' · '))),
         h('div', { class: 'chips' }, ENERGY.map(x => h('button', { class: `chip${d.energy === x.id ? ' sel' : ''}`, onclick: () => { S.update(() => { d.energy = x.id; }); S.addLog({ kind: 'checkin', value: x.id, by: 'parent' }); route('today'); } }, `${x.face} ${x.label}`))),
         h('p', { class: 'muted small' }, 'Changing energy here is logged as a parent check-in.')),
       card(h('h2', {}, 'Set today\'s quests'),
         field('After-school quest', select([['', `Auto: ${aft.core ? aft.core.title : 'none approved'}`], ...aftAll.map(q => [q.id, `${q.title}${q.stretch ? ' (stretch)' : ''}`])], d.pin || '', v => { S.update(() => { d.pin = v || null; }); route('today'); })),
-        h('div', { class: 'muted small' }, `Track activity: ${aft.trackQ ? aft.trackQ.title : 'none approved for this track'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
+        h('div', { class: 'muted small' }, `Life skill quest: ${aft.trackQ ? aft.trackQ.title : 'none approved for this week'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
         field('Big quest', select([['', `Auto: ${(P.chooseBig() || {}).title || 'none approved'}`], ...bigAll.map(q => [q.id, q.title])], d.pinBig || '', v => { S.update(() => { d.pinBig = v || null; }); route('today'); })),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.settings.holidayMode ? true : null, onchange: ev => { S.update(st => { st.settings.holidayMode = ev.target.checked; }); route('today'); } }), ' School holidays (show Big quest every day)'),
-        field('Track this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
+        field('Life skill this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
+      trialCard(),
       gaps.length ? card(h('h2', {}, 'Gaps to fill'), h('ul', {}, [...new Set(gaps)].map(g => h('li', {}, g))), h('a', { class: 'btn', href: '#/parent/quests' }, 'Go to quests')) : null,
     ];
   },
@@ -132,6 +148,30 @@ const VIEWS = {
     ];
   },
 
+  // ---------------- WORLDS ----------------
+  worlds() {
+    const packs = K.all();
+    return [
+      updatesCard(),
+      card(h('h2', {}, 'Worlds'),
+        h('p', { class: 'muted' }, `No world ever finishes. She can go back to any open one, and pearls keep counting. A world opens in its own week, with ${K.PEARLS_TO_OPEN} pearls from the world before it, or whenever you open it here. Opening a world also approves the activities in it.`),
+        K.WORLDS.map(w => { const built = K.built(w.id), open = K.isOpen(w.id) && K.canPlay(w), pushed = S.get().adv.open[w.id], n = K.pearls(w.id), all = K.all().filter(p => p.world === w.id).flatMap(p => p.explore || []), known = all.filter(x => S.get().adv.known[x.id]).length;
+          return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, w.name), h('div', { class: 'pills' }, badge(open ? 'Open' : built ? 'Ready for you' : 'Not built yet', open ? 'good' : ''), pushed ? badge('Opened by you') : null), built ? h('div', { class: 'muted small' }, `${n} pearl${n === 1 ? '' : 's'} · ${known} of ${all.length} Explore facts met`) : null),
+            built ? h('div', { class: 'q-act' }, h('button', { class: 'btn', onclick: () => tryWorld({ world: w.id }) }, 'Preview'), !open ? h('button', { class: 'btn primary', onclick: () => { K.push(w.id); toast(`${w.name} is open`); route('worlds'); } }, 'Open it now') : pushed && !n ? h('button', { class: 'btn', onclick: () => { K.unpush(w.id); route('worlds'); } }, 'Close again') : null) : null); })),
+      card(h('h2', {}, 'New activities'),
+        h('p', { class: 'muted' }, 'New packs arrive by themselves when the iPad is online. She sees one only after you approve it, and its world glows on her map.'),
+        packs.filter(p => !p.starter).map(p => { const st = K.statusOf(p); const set = v => { S.update(x => { x.adv.packs[p.id] = v; }); K.addQuests(); route('worlds'); };
+          const parts = [['Weekly topic', p.topic && [p.topic.name, ...p.topic.ideas.map(x => x.say)]], ['Sounds', p.sounds?.map(x => x.say)], ['Things to feed or pack', p.foods?.map(x => x.say)], ['Story pieces', p.reels && [...p.reels.who, ...p.reels.does, ...p.reels.what].map(x => x.say)], ['Explore facts', p.explore?.map(x => x.say)], ['Finds', p.creatures?.map(x => x.say)], ['Quests (approve each one under Quests)', p.quests?.map(x => x.title)]].filter(x => x[1]?.length);
+          return h('div', { class: 'quest-row' }, h('div', { class: 'q-main' }, h('div', { class: 'q-title' }, p.title), h('div', { class: 'pills' }, badge(st === 'approved' ? 'Approved' : st === 'declined' ? 'Hidden' : 'Needs approval', st === 'approved' ? 'good' : 'warn'), badge(K.WORLDS.find(w => w.id === p.world).name)),
+            h('details', {}, h('summary', {}, 'See everything in it'), parts.map(([t, xs]) => h('div', {}, h('b', {}, t), h('ul', {}, xs.map(x => h('li', {}, x))))))),
+            h('div', { class: 'q-act' }, st !== 'approved' ? h('button', { class: 'btn primary', onclick: () => set('approved') }, 'Approve') : null, st !== 'declined' ? h('button', { class: 'btn', onclick: () => set('declined') }, st === 'approved' ? 'Hide' : 'Not this one') : null)); })),
+      card(h('h2', {}, 'Lock the iPad to Quest Buddy'),
+        h('p', { class: 'muted' }, 'Guided Access is built into the iPad. It keeps her in one app until you enter a code.'),
+        h('ol', {}, ['iPad Settings → Accessibility → Guided Access. Turn it on.', 'Tap Passcode Settings and set a code she doesn\'t know. Share it with support workers.', 'Open Quest Buddy, then triple-click the top button (or Home button) and tap Start.', 'To finish, triple-click again, enter the code and tap End.'].map(x => h('li', {}, x))),
+        h('p', { class: 'muted small' }, 'The Listen button opens Audible, which Guided Access blocks. End Guided Access before the evening story.')),
+    ];
+  },
+
   // ---------------- QUESTS ----------------
   quests() {
     const s = S.get();
@@ -144,9 +184,9 @@ const VIEWS = {
         return card(h('h3', {}, `${t.icon} ${t.name}`),
           qs.length ? qs.map(q => h('div', { class: 'quest-row' },
             h('div', { class: 'q-main' },
-              h('div', { class: 'q-title' }, `${q.icon || ''} ${q.title}`),
+              h('div', { class: 'q-title' }, `${emoji(q.icon)} ${q.title}`),
               h('div', { class: 'pills' }, badge(q.status === 'approved' ? 'Approved' : 'Needs approval', q.status === 'approved' ? 'good' : 'warn'),
-                q.track !== 'core' ? badge((TRACKS.find(x => x.id === q.track) || {}).name || q.track) : badge('Daily living'),
+                q.track !== 'core' ? badge(q.track === 'science' ? 'Experiment' : (TRACKS.find(x => x.id === q.track) || {}).name || q.track) : badge('Daily living'),
                 q.stretch ? badge('Stretch') : null, q.safety === 'adult-kitchen' ? badge('Adult in kitchen', 'warn') : null,
                 q.safety === 'therapist' ? badge('Therapist approval', 'warn') : null, q.source !== 'starter' && q.source !== 'parent' ? badge('From ' + q.source) : null),
               h('div', { class: 'muted small' }, `Goal: ${goalName(q.goalId)} · Support: ${supName(q.supportId)} · ${q.steps.length} steps`),
@@ -202,7 +242,7 @@ const VIEWS = {
     };
     return [
       card(h('div', { class: 'row between' }, h('h2', {}, 'Family chores roster'), h('a', { class: 'btn', href: '#/roster' }, '🖨 Fridge view')),
-        h('p', { class: 'muted' }, 'One roster for all four kids, same rules. Hers is read out by her buddy. Tap to tick today.'),
+        h('p', { class: 'muted' }, 'One roster for all four kids, same rules. Hers is read out to her. Tap to tick today.'),
         h('div', { class: 'roster-grid' }, s.kids.map(k => h('div', { class: 'roster-kid' },
           h('h3', {}, kidName(k), k.focus ? ' ⭐' : ''),
           s.chores.filter(c => c.kidId === k.id).map(c => h('button', { class: `roster-chore${ticks[c.id] ? ' ticked' : ''}`, onclick: () => { tickChore(c, !ticks[c.id]); route('roster'); } }, `${ticks[c.id] ? '✓' : '○'} ${c.icon || ''} ${c.title}`)),
@@ -225,10 +265,10 @@ const VIEWS = {
     const recent = S.get().log.filter(e => e.kind === 'story').slice(-5).reverse();
     return [
       card(h('h2', {}, 'Tonight\'s story'),
-        h('p', { class: 'muted' }, 'Pick books that match the week\'s track, then let her choose from your shortlist. Write one or two questions after you know what tonight\'s chapter is about. If you leave them blank, the buddy asks "What happened?" and "Who was in it?".'),
+        h('p', { class: 'muted' }, 'Pick books that match the week\'s track, then let her choose from your shortlist. Write one or two questions after you know what tonight\'s chapter is about. If you leave them blank, the app asks "What happened?" and "Who was in it?".'),
         field('Book', t), field('Chapter', c), field('Morning recall questions', h('div', {}, q1, q2)),
         h('button', { class: 'btn primary', onclick: () => { S.update(st => { st.book = { title: t.value.trim(), chapter: c.value.trim(), questions: [q1.value.trim(), q2.value.trim()].filter(Boolean), setOn: S.today() }; }); toast('Saved'); } }, 'Save'),
-        h('p', { class: 'muted small' }, 'Audible won\'t let other apps control playback, so the buddy opens Audible and she taps "I listened" when she\'s back.')),
+        h('p', { class: 'muted small' }, 'Audible won\'t let other apps control playback, so the app opens Audible and she taps "I listened" when she\'s back.')),
       card(h('h3', {}, 'Recent nights'), recent.length ? recent.map(e => h('div', {}, `${fmtDate(e.date)}: ${e.title || '—'} ${e.chapter || ''}`)) : h('p', { class: 'muted' }, 'None yet.')),
     ];
   },
@@ -236,7 +276,7 @@ const VIEWS = {
   // ---------------- LOG ----------------
   log() {
     const s = S.get();
-    const entries = s.log.filter(e => ['quest', 'recall', 'input'].includes(e.kind)).slice(-60).reverse();
+    const entries = s.log.filter(e => ['quest', 'recall', 'input', 'topic', 'writing', 'today', 'everyday', 'story'].includes(e.kind) && !e.skipped).slice(-60).reverse();
     return [
       card(h('h2', {}, 'Export'),
         h('div', { class: 'row gap wrap' },
@@ -244,6 +284,7 @@ const VIEWS = {
           h('button', { class: 'btn', onclick: () => deliverFile(`quest-buddy-log-${S.today()}.csv`, toCSV(), 'text/csv') }, '⬇ Log as CSV'),
           h('button', { class: 'btn', onclick: async () => { const r = await deliverFile(`quest-buddy-backup-${S.today()}.json`, backupJSON(), 'application/json'); if (r !== 'cancelled') S.update(st => { st.settings.lastBackup = S.today(); }); } }, '💾 Backup')),
         h('p', { class: 'muted small' }, 'Back up weekly and save the file somewhere safe (Files, iCloud or email it to yourself). Data lives only on this iPad.')),
+      startCard(),
       summaryCard(),
       card(h('h2', {}, 'Recent entries'),
         entries.length ? h('div', { class: 'entries' }, entries.map(entryRow)) : h('p', { class: 'muted' }, 'No quests logged yet.')),
@@ -265,24 +306,35 @@ const VIEWS = {
         h('div', { class: 'row gap' },
           h('button', { class: 'btn primary', onclick: async () => { try { if (navigator.share) await navigator.share({ title: 'Quest Buddy input', text: 'Quest Buddy: 2-minute input for her progress log', url: inputUrl }); else { await navigator.clipboard.writeText(inputUrl); toast('Link copied'); } } catch (e) {} } }, 'Share link'),
           h('button', { class: 'btn', onclick: async () => { try { await navigator.clipboard.writeText(inputUrl); toast('Link copied'); } catch (e) { toast('Copy the link above'); } } }, 'Copy'))),
-      card(h('h2', {}, 'Buddy (placeholder)'),
-        h('p', { class: 'muted' }, 'She designs and names her buddy after v1. Until then this is a stand-in.'),
-        field('Buddy name', h('input', { value: st.buddy.name, onchange: e => S.update(x => { x.settings.buddy.name = e.target.value.trim() || 'Buddy'; }) })),
-        field('Buddy face (one emoji)', h('input', { value: st.buddy.face, maxlength: 4, onchange: e => S.update(x => { x.settings.buddy.face = e.target.value.trim() || '🦊'; }) })),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.buddy.placeholder ? true : null, onchange: e => S.update(x => { x.settings.buddy.placeholder = e.target.checked; }) }), ' Still a placeholder'),
-        field('What the buddy calls her (optional)', h('input', { value: st.nickname, placeholder: 'First name or nickname', onchange: e => S.update(x => { x.settings.nickname = e.target.value.trim(); }) }))),
+      card(h('h2', {}, 'The two girls'),
+        h('p', { class: 'muted' }, st.girls ? `She made ${st.girls[0].name} and her sister ${st.girls[1].name}. Names stay on this iPad.` : 'She styles and names herself and her sister the first time she opens the app. Names stay on this iPad.'),
+        st.girls ? h('button', { class: 'btn', onclick: () => { S.update(x => { x.settings.girls = null; }); toast('She can change both girls next time'); route('settings'); } }, 'Let her change the girls') : null,
+        field('What the voice calls her (optional)', h('input', { value: st.nickname, placeholder: 'First name or nickname', onchange: e => S.update(x => { x.settings.nickname = e.target.value.trim(); }) }))),
       card(h('h2', {}, 'Voice and microphone'),
-        field('Voice', voiceSel, 'For a more natural free voice, download an enhanced English (Australia) voice in iPad Settings → Accessibility → Spoken Content → Voices.'),
-        field('Speed', rate),
+        field('Speaking voice', select([['clips', 'Natural recorded voice'], ['browser', 'iPad voice']], st.voice.provider, v => { S.update(x => { x.settings.voice.provider = v; }); V.configure(S.get().settings.voice); }), 'Words that haven\'t been recorded, such as a quest you wrote or a name she made up, use the iPad voice below.'),
+        field('iPad voice', voiceSel, 'For a more natural free voice, download an enhanced English (Australia) voice in iPad Settings → Accessibility → Spoken Content → Voices.'),
+        field('iPad voice speed', rate),
         h('div', { class: 'row gap wrap' },
-          h('button', { class: 'btn', onclick: () => { V.unlock(); V.speak(`Hi! I'm ${st.buddy.name}. Ready for a quest?`); } }, '🔊 Test voice'),
+          h('button', { class: 'btn', onclick: () => { V.unlock(); V.speak('Hi! Ready for a quest?'); } }, '🔊 Test voice'),
           h('button', { class: 'btn', onclick: () => {
             micOut.textContent = 'Listening… say something, then wait.';
             V.listen({ onPartial: t => { micOut.textContent = t; }, onDone: r => { S.update(x => { x.settings.micTested = r.method !== 'none'; }); micOut.textContent = r.method === 'speech' ? (r.text ? `✓ Speech-to-text works: "${r.text}"` : 'Heard nothing. Try again closer to the iPad.') : r.method === 'recording' ? '⚠ Speech-to-text isn\'t available here, so her answers will be saved as voice recordings instead.' : `✗ Microphone unavailable (${r.error || 'unknown'}). Check Settings → Safari → Microphone, and that Siri & Dictation are on.`; }, maxMs: 6000 });
           } }, '🎤 Test microphone')),
         micOut,
         field('Voice recordings', select([['fallback', 'Only if speech-to-text isn\'t available'], ['never', 'Never (text only)']], st.saveAudio, v => S.update(x => { x.settings.saveAudio = v; })), `Recordings stay on this iPad, are never exported, and are deleted after ${st.audioKeepDays} days.`)),
+      card(h('h2', {}, 'Weather'),
+        field('Your area', select([['', 'None: she looks outside'], ...Object.keys(PLACES).map(p => [p, p])], st.place, v => { S.update(x => { x.settings.place = v; }); delete S.day().forecast; forecast().then(f => { if (v) toast(f ? `Working: ${f.max}° today` : 'No forecast right now. She will look outside instead.'); }); })),
+        h('p', { class: 'muted small' }, 'Pick the nearest. Once a day the iPad asks ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Open-Meteo.com'), ' for that area\'s forecast. It sends only the area\'s rounded position, never her name or anything she did. Like any website, Open-Meteo sees the internet address of your connection. It says it deletes its logs after 90 days.')),
       card(h('h2', {}, 'Pacing'),
+        h('p', { class: 'muted' }, 'Set for about 15 minutes before school and 35 after, with two short breaks after school. On weekends and in the holidays, the same two sittings work at any time of day.'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.splitDay ? true : null, onchange: e => S.update(x => { x.settings.splitDay = e.target.checked; }) }), ' Two sittings: a short morning, then the rest after school'),
+        field('After-school sitting opens at', select([10, 11, 12, 13, 14, 15].map(n => [String(n), `${n % 12 || 12} ${n < 12 ? 'am' : 'pm'}`]), String(st.afternoonFrom), v => S.update(x => { x.settings.afternoonFrom = +v; }))),
+        field('Morning play (minutes)', h('input', { type: 'number', min: 2, max: 15, value: st.morningMinutes, onchange: e => S.update(x => { x.settings.morningMinutes = Math.min(15, Math.max(2, +e.target.value || 7)); }) }), 'The rest of the 15 is the day, date and weather, the topic and getting ready.'),
+        field('After-school play (minutes)', h('input', { type: 'number', min: 1, max: 30, value: st.playMinutes, onchange: e => S.update(x => { x.settings.playMinutes = Math.min(30, Math.max(1, +e.target.value || 10)); }) })),
+        field('Quest before the app offers to finish (minutes)', h('input', { type: 'number', min: 3, max: 60, value: st.questMinutes, onchange: e => S.update(x => { x.settings.questMinutes = Math.min(60, Math.max(3, +e.target.value || 10)); }) })),
+        field('Surprise at the end (minutes)', h('input', { type: 'number', min: 1, max: 10, value: st.surpriseMinutes, onchange: e => S.update(x => { x.settings.surpriseMinutes = Math.min(10, Math.max(1, +e.target.value || 3)); }) })),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.music ? true : null, onchange: e => S.update(x => { x.settings.music = e.target.checked; }) }), ' Quiet background music'),
+        field('End video (optional YouTube link)', h('input', { value: st.endVideo, placeholder: 'https://youtu.be/…', onchange: e => { const v = e.target.value.trim(); if (v && !videoId(v)) return toast('Paste a link to one YouTube video'); S.update(x => { x.settings.endVideo = v; }); } }), 'Shown inside the app at the end, whether she finished or just tried. It needs the internet, loads from YouTube, and stops when the surprise time is up.'),
         field('Thinking time before ideas appear (seconds)', h('input', { type: 'number', min: 3, max: 30, value: st.thinkSeconds, onchange: e => S.update(x => { x.settings.thinkSeconds = Math.max(3, +e.target.value || 8); }) })),
         field('Break reminder every (minutes)', h('input', { type: 'number', min: 5, max: 60, value: st.breakMinutes, onchange: e => S.update(x => { x.settings.breakMinutes = Math.max(5, +e.target.value || 15); }) })),
         field('Track rotation week 1 starts', h('input', { type: 'date', value: st.trackStart, onchange: e => S.update(x => { x.settings.trackStart = e.target.value; }) }), 'Safety → money → body and growing up → friendships → faith and values → repeat.')),
@@ -294,7 +346,7 @@ const VIEWS = {
             try { const obj = JSON.parse(await f.text()); if (!confirm('Replace everything on this iPad with this backup?')) return; S.replaceAll(obj); toast('Restored'); route('settings'); } catch (err) { toast('That file isn\'t a Quest Buddy backup'); }
           } })),
           h('button', { class: 'btn danger', onclick: async () => { if (confirm('Delete ALL Quest Buddy data on this iPad? Export a backup first.') && confirm('Really delete everything?')) { S.resetAll(); await S.clearAudio(); location.hash = '#/'; location.reload(); } } }, 'Delete all data')),
-        h('p', { class: 'muted small' }, 'What\'s stored: goals, quests, chores, first names (optional), energy check-ins, help levels, her answers as text, and notes from the team. No date of birth, NDIS number, diagnosis or location. Nothing leaves this iPad unless you export it.')),
+        h('p', { class: 'muted small' }, 'What\'s stored: goals, quests, chores, first names (optional), energy check-ins, help levels, her answers as text, and notes from the team. No date of birth, NDIS number, diagnosis or address. Her art and the names she chose are kept here too. Nothing about her leaves this iPad unless you export it. The weather request sends only the area you picked. If you add an end video, YouTube sees that it was played.')),
     ];
   },
 };
@@ -308,6 +360,7 @@ function setupChecklist() {
     ['Replace placeholder goals with current goals', !s.goals.some(g => g.status === 'placeholder'), '#/parent/goals'],
     ['Record a December baseline for each goal', s.goals.filter(g => g.status === 'current').length > 0 && s.goals.filter(g => g.status === 'current').every(g => g.baseline), '#/parent/goals'],
     ['Set her 2–3 chores (OT-approved)', !s.chores.some(c => /OT to choose/.test(c.title)), '#/parent/roster'],
+    ['Choose your area for the weather', !!s.settings.place, '#/parent/settings'],
     ['Set tonight\'s book', !!s.book.title, '#/parent/story'],
     ['Test the voice and microphone', !!s.settings.micTested, '#/parent/settings'],
     ['Add Quest Buddy to the Home Screen (Share → Add to Home Screen)', matchMedia('(display-mode: standalone)').matches || navigator.standalone === true, null],
@@ -320,7 +373,7 @@ function setupChecklist() {
 
 function approve(q) {
   const problems = [];
-  if (!S.get().goals.find(g => g.id === q.goalId)) problems.push('pick a goal');
+  if (q.goalId && !S.get().goals.find(g => g.id === q.goalId)) problems.push('pick a goal');
   if (!q.steps.length) problems.push('add at least one step');
   if (problems.length) return toast('Before approving: ' + problems.join(', '));
   if (q.safety === 'therapist' && !confirm('This quest needs her exercise physiologist or play physio to approve it. Have they approved it?')) return;
@@ -353,11 +406,12 @@ function questEditor(id) {
       h('div', { class: 'row between' }, h('b', {}, `Step ${i + 1}`), h('div', { class: 'row gap' },
         i > 0 ? h('button', { class: 'btn sm', onclick: () => { [q.steps[i - 1], q.steps[i]] = [q.steps[i], q.steps[i - 1]]; drawSteps(); } }, '↑') : null,
         h('button', { class: 'btn sm', onclick: () => { q.steps.splice(i, 1); drawSteps(); } }, 'Remove'))),
-      field('Buddy says', h('textarea', { rows: 2, oninput: e => { st.say = e.target.value; } }, st.say)),
+      field('The voice says', h('textarea', { rows: 2, oninput: e => { st.say = e.target.value; } }, st.say)),
       field('On screen (max 5 words)', h('input', { value: st.show, maxlength: 40, oninput: e => { st.show = e.target.value; } })),
       field('Picture (emoji)', h('input', { value: st.icon || '', maxlength: 4, oninput: e => { st.icon = e.target.value; } })),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.core !== false ? true : null, onchange: e => { st.core = e.target.checked; } }), ' Keep on tired days'),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.ask ? true : null, onchange: e => { st.ask = e.target.checked; drawSteps(); } }), ' She answers out loud (her idea first)'),
+      !st.ask ? field('If she needs help, the voice says (optional)', h('textarea', { rows: 2, oninput: e => { st.hint = e.target.value; } }, st.hint || '')) : null,
       st.ask ? field('Ideas shown only after thinking time (optional, comma-separated)', h('input', { value: (st.ideas || []).join(', '), oninput: e => { st.ideas = e.target.value.split(',').map(x => x.trim()).filter(Boolean); } })) : null)));
   };
   drawSteps();
@@ -369,12 +423,12 @@ function questEditor(id) {
       field('Title (1–3 words)', inp('title', { maxlength: 30 })),
       field('Picture (emoji)', inp('icon', { maxlength: 4 })),
       field('When', select(TOUCHPOINTS.filter(t => t.id !== 'evening').map(t => [t.id, t.name === 'Quest' ? 'After school' : t.name]), q.touchpoint, v => { q.touchpoint = v; })),
-      field('Track', select([['core', 'Daily living (every week)'], ...TRACKS.map(t => [t.id, t.name + ' week'])], q.track, v => { q.track = v; })),
-      field('Goal (required)', select(goals.map(g => [g.id, g.text]), q.goalId, v => { q.goalId = v; })),
+      field('Track', select([['core', 'Daily living (every week)'], ...TRACKS.map(t => [t.id, t.name + ' week']), ['science', 'Science experiment']], q.track, v => { q.track = v; })),
+      field('Goal', select([['', 'No NDIS goal'], ...goals.map(g => [g.id, g.text])], q.goalId || '', v => { q.goalId = v || null; })),
       field('Support behind it', select(SUPPORTS.map(x => [x.id, x.name]), q.supportId, v => { q.supportId = v; })),
       field('Safety', select([['none', 'No special safety'], ['adult-kitchen', 'Kitchen: heat or sharp tools, adult required'], ['therapist', 'Movement or water: physio / EP approval, supervised']], q.safety, v => { q.safety = v; })),
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: q.stretch ? true : null, onchange: e => { q.stretch = e.target.checked; } }), ' Stretch quest (rewarded for trying; skipped on tired days)'),
-      field('Buddy\'s intro', h('textarea', { rows: 2, oninput: e => { q.intro = e.target.value; } }, q.intro || '')),
+      field('Intro', h('textarea', { rows: 2, oninput: e => { q.intro = e.target.value; } }, q.intro || '')),
       field('Gap / note to fill', h('textarea', { rows: 2, oninput: e => { q.gap = e.target.value; } }, q.gap || ''))),
     card(h('h3', {}, 'Steps (one screen each)'), stepsBox,
       h('button', { class: 'btn', onclick: () => { q.steps.push({ say: '', show: '', icon: '', core: true }); drawSteps(); } }, '+ Add step')),
@@ -383,9 +437,9 @@ function questEditor(id) {
         q.title = (q.title || '').trim();
         q.steps = q.steps.filter(st => (st.say || '').trim() || (st.show || '').trim()).map(st => ({ ...st, show: st.show || st.say.split(' ').slice(0, 5).join(' '), say: st.say || st.show }));
         if (!q.title) return toast('Give it a title');
-        if (!q.goalId) return toast('Pick a goal');
         const long = q.steps.find(st => st.show.trim().split(/\s+/).length > 5);
         if (long) return toast(`"${long.show}" is more than 5 words. Shorten it.`);
+        q.edited = true;
         S.update(st => {
           const i = st.quests.findIndex(x => x.id === q.id);
           if (i >= 0) { const wasApproved = st.quests[i].status === 'approved'; st.quests[i] = q; if (wasApproved && !isNew) q.status = 'approved'; }
@@ -412,13 +466,27 @@ function choreEditor(c) {
 function entryRow(e) {
   const help = HELP.find(x => x.id === e.help);
   const row = h('div', { class: 'entry' },
-    h('div', { class: 'row between' }, h('b', {}, e.kind === 'input' ? `${roleName(e.role)}: ${typeName(e.type)}` : e.kind === 'recall' ? '📖 Recall' : e.title),
+    h('div', { class: 'row between' }, h('b', {}, e.kind === 'input' ? `${roleName(e.role)}: ${typeName(e.type)}` : e.kind === 'recall' ? '📖 Recall' : e.kind === 'topic' ? 'Topic: ' + e.question : e.kind === 'writing' ? 'Writing · ' + e.title : e.kind === 'play' ? 'Play · ' + e.title : e.kind === 'break' ? 'Break' : e.title),
       h('span', { class: 'muted small' }, `${fmtDate(e.date)} ${fmtTime(e.ts)}`)),
-    h('div', { class: 'muted small' }, [goalName(e.goalId), e.kind === 'quest' ? `help: ${help ? help.label : 'not logged'}` : null, e.kind === 'recall' ? `recall: ${e.recall || 'not rated'}` : null, e.outcome, e.energy ? `energy: ${e.energy}` : null].filter(Boolean).join(' · ')),
+    h('div', { class: 'muted small' }, [e.goalId || e.kind === 'quest' ? goalName(e.goalId) : null, e.kind === 'quest' ? `help from a person: ${help ? help.label : 'not logged'}${e.buddyHints ? `, app hints (not counted): ${e.buddyHints}` : ''}` : null, ['recall', 'topic'].includes(e.kind) ? `recall: ${e.recall || 'not rated'}` : null, e.outcome, e.energy ? `energy: ${e.energy}` : null].filter(Boolean).join(' · ')),
     (e.answers || []).filter(a => a.text || a.audioId).map(a => h('div', { class: 'said' }, a.prompt ? h('span', { class: 'muted' }, a.prompt + ': ') : null, a.text ? `“${a.text}”` : null,
       a.audioId ? h('button', { class: 'btn sm', onclick: async () => { const b = await S.getAudio(a.audioId); if (!b) return toast('Recording expired'); new Audio(URL.createObjectURL(b)).play(); } }, '▶ Play') : null)),
     e.note || e.text ? h('div', { class: 'note-text' }, e.note || e.text) : null);
   return row;
+}
+
+function startCard() {
+  const w = Start.window();
+  return card(h('h2', {}, 'Her starting point'),
+    h('p', {}, w ? `${fmtDate(w.from)} to ${fmtDate(w.to)}${w.over ? '.' : '. Still being recorded.'}` : 'Starts on the first day she uses the app.'),
+    h('p', { class: 'muted' }, 'Her first two weeks show how much help she needs now. The report compares everything after with these dates. Only help from a person counts. The app\'s own hints are kept apart.'),
+    field('Start it on a different day', h('input', { type: 'date', value: S.get().settings.startDate || '', max: S.today(), onchange: e => { S.update(s => { s.settings.startDate = e.target.value; }); route('log'); } }), 'Only if someone else used her side first. Clear it to go back to her first day.'));
+}
+
+function trialCard() {
+  const go = sit => { if (!S.startTrial(sit)) return toast('No room on this iPad for a trial.'); location.hash = '#/'; location.reload(); };
+  return card(h('h2', {}, 'Try a session yourself'), h('p', { class: 'muted' }, 'It runs just as she will see it, on a copy. Nothing you do goes in her log. An orange bar stays on screen until you tap End trial.'),
+    h('div', { class: 'row gap wrap' }, h('button', { class: 'btn', onclick: () => go('am') }, 'Try the morning'), h('button', { class: 'btn', onclick: () => go('pm') }, 'Try after school')));
 }
 
 function summaryCard() {

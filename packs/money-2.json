@@ -1,0 +1,16 @@
+{
+  "id": "money-2",
+  "world": "money",
+  "title": "Smart shopper",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 6 new Explore facts.",
+  "explore": [
+    {"id": "m2-list", "pic": "list", "show": "Lists save money", "say": "A shopping list helps you buy only what you need.", "ask": "What helps you buy only what you need?", "opts": [["list", "A list"], ["bell", "A bell"], ["hat", "A hat"], ["drum", "A drum"]]},
+    {"id": "m2-unit", "pic": "tag", "show": "Compare the price", "say": "The biggest pack isn't always the cheapest. Compare the prices.", "ask": "What should you compare in a shop?", "opts": [["tag", "Prices"], ["shirt", "Colours"], ["listen", "Sounds"], ["sun", "Lights"]]},
+    {"id": "m2-sale", "pic": "tag", "show": "What is a sale?", "say": "On sale means the price is lower than before.", "ask": "What happens to the price in a sale?", "opts": [["", "It goes down"], ["", "It goes up"]]},
+    {"id": "m2-round", "pic": "coin", "show": "No more one cent", "say": "Australia stopped using one cent and two cent coins, so cash prices round to five cents.", "ask": "Which is the smallest coin we use now?", "opts": [["", "Five cents"], ["", "One cent"], ["", "Two cents"], ["", "Ten cents"]]},
+    {"id": "m2-ads", "pic": "eye", "show": "Ads want your money", "say": "Ads are made to make you want things. You can stop and think first.", "ask": "What can you do before you buy?", "opts": [["", "Stop and think"], ["", "Run"], ["", "Close your eyes"], ["", "Sing"]]},
+    {"id": "m2-ask", "pic": "speak", "show": "Ask for help", "say": "If you can't find something in a shop, you can ask a person who works there.", "ask": "Who can you ask for help in a shop?", "opts": [["", "A worker"], ["", "The trolley"], ["", "The door"], ["", "No one"]]}
+  ],
+  "topic": {"id": "t-shopper", "name": "Smart shopper", "pic": "cart", "intro": "This week we go back to money, and learn to shop.", "ideas": [{"id": "plan", "show": "Make a plan", "pic": "list", "say": "Before you shop, write a list and choose how much to spend.", "ask": "What do you do before you go shopping?"}, {"id": "find", "show": "Find it", "pic": "cart", "say": "Signs above the aisles tell you where things are.", "ask": "How do you find something in a big shop?"}, {"id": "pay", "show": "Pay for it", "pic": "card", "say": "You can pay with cash or a card. Then you get a receipt.", "ask": "How can you pay in a shop?"}, {"id": "check", "show": "Check your change", "pic": "coin", "say": "When you pay with cash, count your change before you go.", "ask": "What do you do with your change?"}, {"id": "polite", "show": "Say hello", "pic": "speak", "say": "Say hello, and say thank you. It makes shopping nicer for everyone.", "ask": "What can you say to the person in the shop?"}], "sheets": {"tell": "What would you put on your shopping list?", "pictures": [{"pic": "bread", "word": "bread"}, {"pic": "egg", "word": "egg"}, {"pic": "cart", "word": "cart"}, {"pic": "bag", "word": "bag"}]}}
+}

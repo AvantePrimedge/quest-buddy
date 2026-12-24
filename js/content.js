@@ -44,7 +44,7 @@ export const ENERGY = [
   { id: 'low', label: 'Tired', face: '😴', load: 'Light day, no stretch' },
 ];
 
-// Items that grow her buddy's world (she loves animals and nature).
+// Items that grow her world (she loves animals and nature).
 export const WORLD_ITEMS = ['🌳','🌻','🐶','🐱','🐠','🦋','🐢','🌷','🐰','🍄','🐦','🌈','🐞','🦊','🌵','🐝','🐬','🍎','🐴','🌸','🦉','🐸','🌲','⭐'];
 
 export function starterGoals() {
@@ -56,7 +56,7 @@ export function starterGoals() {
   ];
 }
 
-// step: { say: what the buddy says, show: <=5 words on screen, icon, core: kept on a light day,
+// step: { say: what the voice says, show: <=5 words on screen, icon, core: kept on a light day,
 //         ask: true = her idea first (mic before any options), ideas: options shown only after think time }
 export function starterQuests() {
   const D = { status: 'draft', source: 'starter', stretch: false, track: 'core', safety: 'none' };

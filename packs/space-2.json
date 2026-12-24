@@ -1,0 +1,18 @@
+{
+  "id": "space-2",
+  "world": "space",
+  "title": "Living in space",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 8 new Explore facts.",
+  "explore": [
+    {"id": "s2-sleep", "pic": "moon", "show": "Sleeping bags on walls", "say": "Astronauts sleep in bags tied to the wall, so they don't float away.", "ask": "Why do astronauts tie down their sleeping bags?", "opts": [["", "So they don't float"], ["", "To stay dry"], ["", "To see out"], ["", "To stay awake"]]},
+    {"id": "s2-sunrise", "pic": "sunrise", "show": "Sixteen sunrises", "say": "Astronauts on the Space Station see about sixteen sunrises every day.", "ask": "How many sunrises do they see in a day?", "opts": [["", "About sixteen"], ["", "One"], ["", "Two"], ["", "None"]]},
+    {"id": "s2-gym", "pic": "astronaut", "show": "Exercise every day", "say": "In space, muscles get weak. Astronauts exercise for about two hours a day.", "ask": "What do astronauts do for two hours a day?", "opts": [["", "Exercise"], ["", "Sleep"], ["", "Cook"], ["", "Swim"]]},
+    {"id": "s2-water", "pic": "tap", "show": "Water used again", "say": "On the Space Station, nearly all the water is cleaned and used again.", "ask": "What happens to used water on the Space Station?", "opts": [["", "They clean it"], ["", "They throw it out"], ["", "It turns to ice"], ["", "It turns to air"]]},
+    {"id": "s2-taller", "pic": "astronaut", "show": "Taller in space", "say": "Astronauts get a little bit taller in space.", "ask": "What happens to astronauts in space?", "opts": [["", "They get taller"], ["", "They get shorter"], ["", "They turn blue"], ["", "They get older faster"]]},
+    {"id": "s2-dog", "pic": "star", "show": "Stars have names", "say": "The brightest star in the night sky is called Sirius.", "ask": "What is the brightest star at night called?", "opts": [["", "Sirius"], ["", "Saturn"], ["", "The Moon"], ["", "Mars"]]},
+    {"id": "s2-pluto", "pic": "planet", "show": "A dwarf planet", "say": "Pluto is a dwarf planet. It is smaller than our Moon.", "ask": "Which one is smaller than our Moon?", "opts": [["", "Pluto"], ["", "Earth"], ["jupiter", "Jupiter"], ["sun", "The Sun"]]},
+    {"id": "s2-galaxy", "pic": "more", "show": "Our home in the stars", "say": "Our Sun is one of billions of stars in the Milky Way.", "ask": "What is the Milky Way full of?", "opts": [["more", "Stars"], ["bowl", "Milk"], ["wave", "Water"], ["cloud", "Clouds"]]}
+  ],
+  "topic": {"id": "t-station", "name": "Living in space", "pic": "station", "intro": "This week we go back to space, to live on the Space Station.", "ideas": [{"id": "home", "show": "A home in space", "pic": "station", "say": "The Space Station is a home and a lab that goes around the Earth.", "ask": "What is the Space Station?"}, {"id": "food", "show": "Eating in space", "pic": "bowl", "say": "Space food comes in packets. Crumbs are a problem, because they float.", "ask": "Why are crumbs a problem in space?"}, {"id": "wash", "show": "No showers", "pic": "tap", "say": "There is no shower in space. Astronauts wash with a wet cloth.", "ask": "How do astronauts wash?"}, {"id": "work", "show": "Science in space", "pic": "telescope", "say": "Astronauts do science. They grow plants, and watch the Earth.", "ask": "What work do astronauts do?"}, {"id": "home2", "show": "Coming home", "pic": "earth", "say": "When astronauts come home, they have to get used to walking again.", "ask": "What is hard for astronauts when they come home?"}], "sheets": {"tell": "What would you take to space?", "pictures": [{"pic": "station", "word": "station"}, {"pic": "moon", "word": "moon"}, {"pic": "astronaut", "word": "astronaut"}, {"pic": "comet", "word": "comet"}]}}
+}

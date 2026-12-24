@@ -1,0 +1,49 @@
+{
+  "id": "space-1",
+  "world": "space",
+  "title": "First flight",
+  "date": "2027-01-04",
+  "about": "A week topic with 5 ideas and 3 writing pages, 5 sounds, 5 things to pack, 11 story pieces and 6 finds.",
+  "sounds": [
+    {"sound": "rocket", "pic": "rocket", "say": "A rocket, taking off."},
+    {"sound": "radio", "pic": "station", "say": "A radio call from space."},
+    {"sound": "breath", "pic": "astronaut", "say": "An astronaut, breathing in a helmet."},
+    {"sound": "marswind", "pic": "mars", "say": "Wind. There is wind on Mars."},
+    {"sound": "clang", "pic": "tank", "say": "An air tank, clanging."}
+  ],
+  "foods": [
+    {"pic": "telescope", "say": "a telescope"},
+    {"pic": "flag", "say": "a flag"},
+    {"pic": "tank", "say": "an air tank"},
+    {"pic": "rover", "say": "a rover"},
+    {"pic": "astronaut", "say": "a space suit"},
+    {"pic": "drink", "say": "a drink bottle"}
+  ],
+  "reels": {"who": [{"pic": "astronaut", "say": "The astronaut"}, {"pic": "rocket", "say": "The rocket"}, {"pic": "rover", "say": "The rover"}, {"pic": "comet", "say": "The comet"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "lights up"}, {"move": "spin", "pic": "create", "show": "circles", "say": "goes around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides near"}, {"move": "fly", "pic": "wave", "show": "zooms", "say": "zooms over"}], "what": [{"pic": "luna", "say": "the Moon."}, {"pic": "mars", "say": "the red planet."}, {"pic": "station", "say": "the Space Station."}]},
+  "creatures": [
+    {"id": "s1-luna", "pic": "luna", "color": "#c4d2e2", "name": "The Moon", "say": "The Moon. Footprints there can last for millions of years.", "more": "We always see the same side of the Moon."},
+    {"id": "s1-planet", "pic": "planet", "color": "#f0c68a", "name": "Saturn", "say": "Saturn. Its rings are made of ice and rock.", "more": "Saturn has more moons than any other planet we know."},
+    {"id": "s1-mars", "pic": "mars", "color": "#e8693f", "name": "Mars", "say": "Mars. It is red because of rusty dust.", "more": "Mars has the tallest volcano we know of."},
+    {"id": "s1-jupiter", "pic": "jupiter", "color": "#e2a878", "name": "Jupiter", "say": "Jupiter. It is the biggest planet.", "more": "Jupiter has a giant storm that has lasted for hundreds of years."},
+    {"id": "s1-comet", "pic": "comet", "color": "#8fe6ff", "name": "Comet", "say": "A comet. It is a ball of ice and dust, with a long tail.", "more": "A comet's tail always points away from the Sun."},
+    {"id": "s1-station", "pic": "station", "color": "#ffd75e", "name": "Space Station", "say": "The Space Station. It goes around the Earth about sixteen times a day.", "more": "People have lived on the Space Station, without a break, since the year 2000."}
+  ],
+  "quests": [
+    {"id": "x-daynight", "touchpoint": "afternoon", "track": "science", "world": "space", "goalId": null, "supportId": "parent", "icon": "earth", "safety": "adult-kitchen", "title": "Make day and night", "intro": "Science time. We're going to make day and night, with a ball and a torch.", "steps": [{"say": "Find a ball and a torch. The ball is the Earth. The torch is the Sun.", "show": "Ball and torch", "icon": "gather", "core": true, "hint": "Any ball will do. An orange works too."}, {"say": "Put a sticker on the ball. That's where we live.", "show": "Add a sticker", "icon": "earth", "core": true, "hint": "A bit of tape is fine."}, {"say": "Make the room dark. Ask your helper to hold the torch.", "show": "Make it dark", "icon": "moon", "core": true, "hint": "Close the curtains, and turn off the light."}, {"say": "Point the sticker at the torch. Is it day there, or night?", "show": "Day or night?", "icon": "sun", "core": false, "ask": true, "ideas": ["It is day", "It is night"]}, {"say": "Now turn the ball slowly, until the sticker is in the dark.", "show": "Turn the Earth", "icon": "earth", "core": true, "hint": "Turn it with both hands."}, {"say": "What happened to the place where we live?", "show": "What happened?", "icon": "idea", "core": false, "ask": true, "ideas": ["It went dark", "It is night time"]}, {"say": "Turn it all the way around. That was one whole day.", "show": "One whole day", "icon": "sunrise", "core": true, "hint": "Keep turning until the light comes back."}], "gap": "Adult: check there is a clear path before the lights go off. Hold the torch still, so she sees that the Earth turns and the Sun stays put. Don't let the torch shine into anyone's eyes."}
+  ],
+  "topic": {"id": "t-space", "name": "Space", "pic": "rocket", "intro": "This week we explore space.", "ideas": [{"id": "sun", "show": "The Sun is a star", "pic": "sun", "say": "The Sun is a star. It is the closest star to us.", "ask": "What is the Sun?"}, {"id": "moon", "show": "Sunlight lights the Moon", "pic": "luna", "say": "The Moon makes no light. It shines because the Sun lights it up.", "ask": "Why does the Moon shine?"}, {"id": "spin", "show": "The Earth spins", "pic": "earth", "say": "The Earth spins. That is why we have day and night.", "ask": "Why do we have day and night?"}, {"id": "float", "show": "Astronauts float", "pic": "astronaut", "say": "Astronauts float in the Space Station. Even their food floats.", "ask": "What happens to astronauts in the Space Station?"}, {"id": "quiet", "show": "Space is silent", "pic": "listen", "say": "Space is silent. There is no air to carry sound.", "ask": "Why is space silent?"}], "sheets": {"tell": "What would you do on the Moon?", "pictures": [{"pic": "rocket", "word": "rocket"}, {"pic": "sun", "word": "sun"}, {"pic": "planet", "word": "planet"}, {"pic": "flag", "word": "flag"}]}},
+  "explore": [
+    {"id": "s1-orbit", "pic": "luna", "show": "The Moon circles us", "say": "The Moon goes around the Earth. One trip takes about a month.", "ask": "What goes around the Earth?", "opts": [["luna", "The Moon"], ["sun", "The Sun"], ["mars", "Mars"], ["jupiter", "Jupiter"]]},
+    {"id": "s1-year", "pic": "earth", "show": "One trip, one year", "say": "The Earth goes around the Sun. One trip takes a year.", "ask": "How long does one trip around the Sun take?", "opts": [["", "A year"], ["", "A day"], ["", "A week"], ["", "A month"]]},
+    {"id": "s1-eight", "pic": "planet", "show": "Eight planets", "say": "Eight planets go around our Sun. Earth is number three.", "ask": "How many planets go around our Sun?", "opts": [["", "Eight"], ["", "Five"], ["", "Three"], ["", "Twenty"]]},
+    {"id": "s1-jump", "pic": "astronaut", "show": "Jump higher", "say": "The Moon pulls you down much less than the Earth does. You could jump much higher there.", "ask": "Where could you jump higher?", "opts": [["luna", "On the Moon"], ["earth", "On Earth"]]},
+    {"id": "s1-suit", "pic": "astronaut", "show": "A suit full of air", "say": "Outside the Space Station, a space suit gives an astronaut air to breathe.", "ask": "What gives an astronaut air outside?", "opts": [["astronaut", "A space suit"], ["flag", "A flag"], ["telescope", "A telescope"], ["umbrella", "An umbrella"]]},
+    {"id": "s1-size", "pic": "sun", "show": "The Sun is huge", "say": "About a million Earths could fit inside the Sun.", "ask": "Which one is the biggest?", "opts": [["sun", "The Sun"], ["earth", "Earth"], ["jupiter", "Jupiter"], ["luna", "The Moon"]]},
+    {"id": "s1-rover", "pic": "rover", "show": "Robots on Mars", "say": "A rover is a robot that drives around on Mars and sends us pictures.", "ask": "What drives around on Mars?", "opts": [["rover", "A rover"], ["boat", "A boat"], ["cart", "A trolley"], ["rocket", "A rocket"]]},
+    {"id": "s1-far", "pic": "telescope", "show": "See far away", "say": "A telescope gathers light, so faraway things look closer.", "ask": "What helps you see faraway things?", "opts": [["telescope", "A telescope"], ["listen", "Headphones"], ["hat", "A hat"], ["bell", "A bell"]]},
+    {"id": "s1-black", "pic": "luna", "show": "A black sky", "say": "The Moon has no air, so its sky is black, even in the daytime.", "ask": "What colour is the sky on the Moon?", "opts": [["", "Black"], ["", "Blue"], ["", "Red"], ["", "Green"]]},
+    {"id": "s1-walk", "pic": "flag", "show": "People on the Moon", "say": "People first walked on the Moon in 1969.", "ask": "Where did people first walk in 1969?", "opts": [["luna", "The Moon"], ["mars", "Mars"], ["sun", "The Sun"], ["jupiter", "Jupiter"]]},
+    {"id": "s1-minutes", "pic": "sun", "show": "Light takes time", "say": "Light from the Sun takes about eight minutes to reach us.", "ask": "How long does sunlight take to reach us?", "opts": [["", "Eight minutes"], ["", "One second"], ["", "One day"], ["", "One year"]]},
+    {"id": "s1-hot", "pic": "sun", "show": "The hottest planet", "say": "Venus is the hottest planet. Its thick clouds trap the heat.", "ask": "Which planet is the hottest?", "opts": [["", "Venus"], ["", "Mars"], ["", "Jupiter"], ["", "Earth"]]}
+  ]
+}

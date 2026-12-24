@@ -1,0 +1,49 @@
+{
+  "id": "money-1",
+  "world": "money",
+  "title": "First shop",
+  "date": "2026-12-24",
+  "about": "A week topic with 5 ideas and 3 writing pages, 12 Explore facts, 5 sounds, 6 finds and a science experiment.",
+  "sounds": [
+    {"sound": "coins", "pic": "stack", "say": "Coins, dropping in a jar."},
+    {"sound": "beep", "pic": "tag", "say": "A shop scanner, beeping."},
+    {"sound": "till", "pic": "shop", "say": "A till, opening."},
+    {"sound": "paper", "pic": "note", "say": "Bank notes, being counted."},
+    {"sound": "doorbell", "pic": "bell", "say": "A shop door, opening."}
+  ],
+  "foods": [
+    {"pic": "bread", "say": "some bread"},
+    {"pic": "cheese", "say": "some cheese"},
+    {"pic": "crunch", "say": "an apple"},
+    {"pic": "egg", "say": "some eggs"},
+    {"pic": "drink", "say": "a drink"},
+    {"pic": "shirt", "say": "a shirt"}
+  ],
+  "reels": {"who": [{"pic": "cart", "say": "The trolley"}, {"pic": "wallet", "say": "The wallet"}, {"pic": "stack", "say": "The stack of coins"}, {"pic": "shop", "say": "The shop"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "shines on"}, {"move": "spin", "pic": "create", "show": "circles", "say": "rolls around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides near"}, {"move": "fly", "pic": "wave", "show": "zooms", "say": "zooms past"}], "what": [{"pic": "jar", "say": "a savings jar."}, {"pic": "safe", "say": "a big safe."}, {"pic": "tag", "say": "a price tag."}]},
+  "explore": [
+    {"id": "m1-plastic", "pic": "note", "show": "Notes made of plastic", "say": "Australian notes are made of plastic, so they can go through the wash.", "ask": "What are Australian notes made of?", "opts": [["", "Plastic"], ["", "Paper"], ["", "Wood"], ["", "Gold"]]},
+    {"id": "m1-small", "pic": "coin", "show": "Small but worth more", "say": "The two dollar coin is smaller than the one dollar coin, but it is worth more.", "ask": "Which coin is worth more?", "opts": [["", "Two dollars"], ["", "One dollar"], ["", "Fifty cents"], ["", "Ten cents"]]},
+    {"id": "m1-hundred", "pic": "coin", "show": "One hundred cents", "say": "One hundred cents makes one dollar.", "ask": "How many cents make one dollar?", "opts": [["", "One hundred"], ["", "Ten"], ["", "Fifty"], ["", "Twenty"]]},
+    {"id": "m1-five", "pic": "note", "show": "Which is more?", "say": "Ten dollars is more than five dollars.", "ask": "Which note is worth the most?", "opts": [["", "Fifty dollars"], ["", "Five dollars"], ["", "Ten dollars"], ["", "Twenty dollars"]]},
+    {"id": "m1-need", "pic": "cart", "show": "Needs come first", "say": "Food is a need. A toy is a want. We buy needs first.", "ask": "Which one is a need?", "opts": [["bread", "Food"], ["create", "A toy"], ["more", "Stickers"], ["story", "A game"]]},
+    {"id": "m1-card", "pic": "card", "show": "A card is real money", "say": "Tapping a card spends real money from the bank.", "ask": "When you tap a card, where does the money come from?", "opts": [["safe", "The bank"], ["shop", "The shop"], ["cloud", "Nowhere"], ["coin", "The machine"]]},
+    {"id": "m1-change", "pic": "coin", "show": "Change comes back", "say": "If you pay more than the price, the shop gives you change.", "ask": "What does the shop give back if you pay too much?", "opts": [["coin", "Change"], ["bread", "Bread"], ["bag", "A bag"], ["bell", "A bell"]]},
+    {"id": "m1-receipt", "pic": "list", "show": "Keep the receipt", "say": "A receipt shows what you bought, and what you paid.", "ask": "What shows what you paid?", "opts": [["list", "A receipt"], ["bag", "A bag"], ["hat", "A hat"], ["bell", "A bell"]]},
+    {"id": "m1-swap", "pic": "stack", "show": "Before money", "say": "Before money, people swapped things. That is called trading.", "ask": "What did people do before there was money?", "opts": [["", "They swapped"], ["", "They used cards"], ["", "They used phones"], ["", "They went online"]]},
+    {"id": "m1-shells", "pic": "star", "show": "Shells as money", "say": "Long ago, some people used sea shells as money.", "ask": "What did some people once use as money?", "opts": [["", "Shells"], ["", "Leaves"], ["", "Ice"], ["", "Clouds"]]},
+    {"id": "m1-give", "pic": "hands", "show": "Giving feels good", "say": "Some money can be for spending, some for saving, and some for giving.", "ask": "What can you do with money, besides spend it?", "opts": [["", "Save it and give it"], ["", "Eat it"], ["", "Plant it"], ["", "Wash it"]]},
+    {"id": "m1-safe", "pic": "lock", "show": "A secret number", "say": "A PIN is a secret number. You don't tell it to anyone else.", "ask": "Who do you tell your PIN to?", "opts": [["", "No one else"], ["", "A friend"], ["", "The shop"], ["", "Everyone"]]}
+  ],
+  "creatures": [
+    {"id": "m1-stack", "pic": "stack", "color": "#ffd75e", "name": "Stack of coins", "say": "A stack of coins. Australian coins are made at the Mint, in Canberra.", "more": "The two dollar coin is smaller than the one dollar coin."},
+    {"id": "m1-jar", "pic": "jar", "color": "#8fe6ff", "name": "Savings jar", "say": "A savings jar. A little each week adds up to a lot.", "more": "Two dollars a week makes more than one hundred dollars in a year."},
+    {"id": "m1-wallet", "pic": "wallet", "color": "#e58a5e", "name": "Wallet", "say": "A wallet. Keep it in the same place, so you can always find it.", "more": "It is safer not to show your money to people you don't know."},
+    {"id": "m1-safe", "pic": "safe", "color": "#a9b8d6", "name": "Bank safe", "say": "A bank safe. The doors can weigh more than a car.", "more": "A bank keeps your money safe, and tells you how much you have."},
+    {"id": "m1-tag", "pic": "tag", "color": "#ffb05e", "name": "Price tag", "say": "A price tag. It tells you how much money you need.", "more": "Two shops can ask different prices for the same thing."},
+    {"id": "m1-shop", "pic": "shop", "color": "#5ce6d8", "name": "Corner shop", "say": "A corner shop. The money you pay helps the people who work there.", "more": "A shop buys things for less than it sells them."}
+  ],
+  "quests": [
+    {"id": "x-drops", "touchpoint": "afternoon", "track": "science", "world": "money", "goalId": null, "supportId": "parent", "icon": "coin", "safety": "adult-kitchen", "title": "Drops on a coin", "intro": "Science time. How many drops of water can sit on one coin? It is more than you think.", "steps": [{"say": "Get a coin, a small cup of water, and a dropper or a straw.", "show": "Coin and water", "icon": "gather", "core": true, "hint": "Your helper can find a dropper in a medicine box. Wash it first."}, {"say": "Put the coin on a flat plate.", "show": "Coin on a plate", "icon": "coin", "core": true, "hint": "A twenty cent coin is a good size."}, {"say": "How many drops will fit? Tell me your guess.", "show": "How many drops?", "icon": "idea", "core": false, "ask": true, "ideas": ["Five", "Ten", "Twenty"]}, {"say": "Drip one drop at a time onto the coin. Count out loud with your helper.", "show": "Drip and count", "icon": "rain", "core": true, "hint": "You can take turns with your helper."}, {"say": "Look from the side. The water makes a dome.", "show": "Look from the side", "icon": "eye", "core": true, "hint": "Get your eyes down level with the table."}, {"say": "Keep going until it spills. How many did you get?", "show": "How many fit?", "icon": "idea", "core": false, "ask": true, "ideas": ["More than I guessed", "Fewer than I guessed"]}, {"say": "Dry the coin, and wipe the table.", "show": "Dry and tidy", "icon": "cloth", "core": true, "hint": "A paper towel is fine."}], "gap": "Adult: if a dropper is hard to squeeze, you drip and she counts. Water sticks to itself, so it piles up in a dome before it spills. Watch small coins around younger children."}
+  ],
+  "topic": {"id": "t-money", "name": "World of Money", "pic": "stack", "intro": "This week we explore the world of money.", "ideas": [{"id": "coins", "show": "Coins and notes", "pic": "coin", "say": "In Australia we have coins and notes. Each one is worth a different amount.", "ask": "What is the difference between a coin and a note?"}, {"id": "price", "show": "Read the price", "pic": "tag", "say": "The price tells you how much money you need. Check it before you buy.", "ask": "What does a price tell you?"}, {"id": "need", "show": "Needs and wants", "pic": "cart", "say": "A need is something we must have, like food. A want is something nice to have.", "ask": "What is something you need?"}, {"id": "save", "show": "Saving up", "pic": "jar", "say": "Saving means keeping some money now, to buy something later.", "ask": "What does saving mean?"}, {"id": "work", "show": "Money comes from work", "pic": "shop", "say": "Grown-ups earn money by working. Then they choose how to use it.", "ask": "How do people earn money?"}], "sheets": {"tell": "What would you save up for?", "pictures": [{"pic": "coin", "word": "coin"}, {"pic": "jar", "word": "jar"}, {"pic": "shop", "word": "shop"}, {"pic": "wallet", "word": "wallet"}]}}
+}

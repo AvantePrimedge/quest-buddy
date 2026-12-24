@@ -1,0 +1,49 @@
+{
+  "id": "animals-1",
+  "world": "animals",
+  "title": "First safari",
+  "date": "2026-12-24",
+  "about": "A week topic with 5 ideas and 3 writing pages, 12 Explore facts, 5 sounds, 6 finds and a science experiment.",
+  "sounds": [
+    {"sound": "lion", "pic": "lion", "say": "A lion, roaring."},
+    {"sound": "elephant", "pic": "elephant", "say": "An elephant, trumpeting."},
+    {"sound": "frog", "pic": "frog", "say": "A frog, croaking."},
+    {"sound": "eagle", "pic": "eagle", "say": "An eagle, calling."},
+    {"sound": "snake", "pic": "snake", "say": "A snake, hissing."}
+  ],
+  "foods": [
+    {"pic": "leaf", "say": "some leaves"},
+    {"pic": "crunch", "say": "an apple"},
+    {"pic": "sprout", "say": "some grass"},
+    {"pic": "flower", "say": "a flower"},
+    {"pic": "tree", "say": "a branch"},
+    {"pic": "tap", "say": "some water"}
+  ],
+  "reels": {"who": [{"pic": "lion", "say": "The lion"}, {"pic": "giraffe", "say": "The giraffe"}, {"pic": "eagle", "say": "The eagle"}, {"pic": "kangaroo", "say": "The kangaroo"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "looks at"}, {"move": "spin", "pic": "create", "show": "circles", "say": "runs around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides near"}, {"move": "fly", "pic": "wave", "show": "jumps", "say": "jumps over"}], "what": [{"pic": "tree", "say": "a tall tree."}, {"pic": "rock", "say": "a big rock."}, {"pic": "wave", "say": "a river."}]},
+  "explore": [
+    {"id": "a1-fast", "pic": "lion", "show": "The fastest runner", "say": "The cheetah is the fastest animal on land.", "ask": "Which one is the fastest on land?", "opts": [["", "Cheetah"], ["elephant", "Elephant"], ["giraffe", "Giraffe"], ["kangaroo", "Kangaroo"]]},
+    {"id": "a1-tall", "pic": "giraffe", "show": "The tallest animal", "say": "The giraffe is the tallest animal. A new baby is taller than most grown-ups.", "ask": "Which one is the tallest?", "opts": [["giraffe", "Giraffe"], ["elephant", "Elephant"], ["lion", "Lion"], ["kangaroo", "Kangaroo"]]},
+    {"id": "a1-land", "pic": "elephant", "show": "Biggest on land", "say": "The African elephant is the biggest animal on land.", "ask": "Which one is the biggest on land?", "opts": [["elephant", "Elephant"], ["lion", "Lion"], ["giraffe", "Giraffe"], ["snake", "Snake"]]},
+    {"id": "a1-cold", "pic": "snake", "show": "Snakes need the Sun", "say": "A snake can't make its own body heat. It lies in the Sun to warm up.", "ask": "Which one lies in the Sun to warm up?", "opts": [["snake", "Snake"], ["penguin", "Penguin"], ["lion", "Lion"], ["eagle", "Eagle"]]},
+    {"id": "a1-pouch", "pic": "kangaroo", "show": "A pocket for babies", "say": "A baby kangaroo grows in its mum's pouch.", "ask": "Which one carries its baby in a pouch?", "opts": [["kangaroo", "Kangaroo"], ["giraffe", "Giraffe"], ["elephant", "Elephant"], ["frog", "Frog"]]},
+    {"id": "a1-drink", "pic": "frog", "show": "Frogs drink with skin", "say": "A frog doesn't drink with its mouth. Water soaks in through its skin.", "ask": "Which one drinks through its skin?", "opts": [["frog", "Frog"], ["lion", "Lion"], ["penguin", "Penguin"], ["snake", "Snake"]]},
+    {"id": "a1-dad", "pic": "penguin", "show": "Dads keep eggs warm", "say": "Emperor penguin dads keep the egg warm on their feet.", "ask": "Where does an emperor penguin dad keep the egg?", "opts": [["", "On his feet"], ["", "In a nest"], ["", "In a pouch"], ["", "Under water"]]},
+    {"id": "a1-herbs", "pic": "elephant", "show": "Plant eaters", "say": "Elephants and giraffes only eat plants.", "ask": "Which one only eats plants?", "opts": [["giraffe", "Giraffe"], ["lion", "Lion"], ["eagle", "Eagle"], ["snake", "Snake"]]},
+    {"id": "a1-bones", "pic": "snake", "show": "Bendy with bones", "say": "A snake has bones. Some snakes have hundreds of ribs.", "ask": "Which one has the most ribs?", "opts": [["snake", "Snake"], ["frog", "Frog"], ["lion", "Lion"], ["elephant", "Elephant"]]},
+    {"id": "a1-egg", "pic": "eagle", "show": "All birds lay eggs", "say": "All birds lay eggs. Birds have feathers too.", "ask": "Which one lays eggs?", "opts": [["eagle", "Eagle"], ["lion", "Lion"], ["elephant", "Elephant"], ["giraffe", "Giraffe"]]},
+    {"id": "a1-trunk", "pic": "elephant", "show": "A trunk does a lot", "say": "An elephant uses its trunk to smell, drink, lift and hug.", "ask": "What does an elephant drink with?", "opts": [["", "Its trunk"], ["", "Its ears"], ["", "Its tail"], ["", "Its feet"]]},
+    {"id": "a1-night", "pic": "moon", "show": "Awake at night", "say": "Some animals sleep all day, and wake up at night. Wombats do that.", "ask": "When does a wombat wake up?", "opts": [["moon", "At night"], ["sun", "At lunch"]]}
+  ],
+  "creatures": [
+    {"id": "a1-elephant", "pic": "elephant", "color": "#9fb8d6", "name": "Elephant", "say": "An elephant. It can feel sounds through its feet.", "more": "Elephants greet each other by touching trunks."},
+    {"id": "a1-giraffe", "pic": "giraffe", "color": "#ffb95e", "name": "Giraffe", "say": "A giraffe. Its tongue is as long as your arm, and it is dark purple.", "more": "A giraffe has seven neck bones. So do you."},
+    {"id": "a1-lion", "pic": "lion", "color": "#ffc45e", "name": "Lion", "say": "A lion. You can hear its roar from eight kilometres away.", "more": "Lions rest for up to twenty hours a day."},
+    {"id": "a1-kangaroo", "pic": "kangaroo", "color": "#e59a66", "name": "Kangaroo", "say": "A kangaroo. A newborn joey is as small as a jelly bean.", "more": "Kangaroos use their tail like an extra leg."},
+    {"id": "a1-eagle", "pic": "eagle", "color": "#e0b27a", "name": "Eagle", "say": "An eagle. It can see a rabbit from three kilometres away.", "more": "The wedge-tailed eagle is the biggest eagle in Australia."},
+    {"id": "a1-penguin", "pic": "penguin", "color": "#8fb0d8", "name": "Penguin", "say": "A penguin. It can't fly, but it seems to fly under water.", "more": "The smallest penguins in the world live in Australia."}
+  ],
+  "quests": [
+    {"id": "x-hide", "touchpoint": "afternoon", "track": "science", "world": "animals", "goalId": null, "supportId": "parent", "icon": "leaf", "safety": "adult-kitchen", "title": "Hide and seek", "intro": "Science time. Some animals hide by matching the colours around them. Let's test it.", "steps": [{"say": "Find some paper in three colours. Green, brown and red are good.", "show": "Three colours", "icon": "list", "core": true, "hint": "Any three colours will work."}, {"say": "Cut or tear ten little squares of each colour. Your helper can help.", "show": "Make little squares", "icon": "gather", "core": true, "hint": "Tearing is fine. They don't need to be neat."}, {"say": "Ask your helper to drop them on the grass while you look away.", "show": "Drop them on grass", "icon": "leaf", "core": true, "hint": "No peeking."}, {"say": "Which colour will be the hardest to find? Tell me your guess.", "show": "Which is hardest?", "icon": "idea", "core": false, "ask": true, "ideas": ["Green", "Brown", "Red"]}, {"say": "Now find as many as you can, while your helper counts to thirty.", "show": "Find them", "icon": "eye", "core": true, "hint": "Look slowly from side to side."}, {"say": "Count each colour. Which one did you miss?", "show": "Which did you miss?", "icon": "idea", "core": false, "ask": true, "ideas": ["Green ones", "Brown ones"]}, {"say": "Pick up all the squares. Leave the grass clean.", "show": "Pick them all up", "icon": "hands", "core": true, "hint": "Your helper can point to the ones you missed."}], "gap": "Adult: indoors works too, with a patterned rug. If bending is tiring, scatter them on a table cloth. The colour she misses most is the best hidden one: that is camouflage."}
+  ],
+  "topic": {"id": "t-animals", "name": "Animal Kingdom", "pic": "lion", "intro": "This week we explore the animal kingdom.", "ideas": [{"id": "homes", "show": "Homes fit the animal", "pic": "penguin", "say": "Every animal is built for its home. Penguins have thick feathers for the cold.", "ask": "How do penguins stay warm?"}, {"id": "food", "show": "Who eats what", "pic": "giraffe", "say": "Some animals eat plants. Some eat meat. Some eat both, like us.", "ask": "What do different animals eat?"}, {"id": "hide", "show": "Hiding in plain sight", "pic": "snake", "say": "Some animals match the colours around them, so they are hard to see.", "ask": "Why is it good to be hard to see?"}, {"id": "babies", "show": "Growing up", "pic": "kangaroo", "say": "A joey stays in the pouch for about six months, until it is ready to look out.", "ask": "Where does a joey live when it is little?"}, {"id": "talk", "show": "Animals talk", "pic": "elephant", "say": "Animals talk with sounds, smells and dances. Elephants make sounds too low for us to hear.", "ask": "How do animals talk to each other?"}], "sheets": {"tell": "Which animal would you like to be?", "pictures": [{"pic": "lion", "word": "lion"}, {"pic": "frog", "word": "frog"}, {"pic": "snake", "word": "snake"}, {"pic": "eagle", "word": "eagle"}]}}
+}

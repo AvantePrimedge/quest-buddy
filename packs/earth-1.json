@@ -1,0 +1,49 @@
+{
+  "id": "earth-1",
+  "world": "earth",
+  "title": "First climb",
+  "date": "2026-12-24",
+  "about": "A week topic with 5 ideas and 3 writing pages, 12 Explore facts, 5 sounds, 6 finds and a science experiment.",
+  "sounds": [
+    {"sound": "volcano", "pic": "volcano", "say": "A volcano, rumbling."},
+    {"sound": "icecrack", "pic": "iceberg", "say": "Ice, cracking."},
+    {"sound": "marswind", "pic": "wind", "say": "Wind, howling on a mountain."},
+    {"sound": "thunder", "pic": "storm", "say": "Thunder, after the lightning."},
+    {"sound": "river", "pic": "wave", "say": "A river, running over rocks."}
+  ],
+  "foods": [
+    {"pic": "hat", "say": "a hat"},
+    {"pic": "drink", "say": "some water"},
+    {"pic": "list", "say": "a map"},
+    {"pic": "shirt", "say": "a jumper"},
+    {"pic": "shoe", "say": "some boots"},
+    {"pic": "umbrella", "say": "an umbrella"}
+  ],
+  "reels": {"who": [{"pic": "cloud", "say": "The cloud"}, {"pic": "eagle", "say": "The eagle"}, {"pic": "storm", "say": "The storm"}, {"pic": "rainbow", "say": "The rainbow"}], "does": [{"move": "light", "pic": "more", "show": "lights up", "say": "lights up"}, {"move": "spin", "pic": "create", "show": "circles", "say": "swirls around"}, {"move": "hide", "pic": "moon", "show": "hides", "say": "hides behind"}, {"move": "fly", "pic": "wave", "show": "drifts", "say": "drifts over"}], "what": [{"pic": "mountain", "say": "a tall mountain."}, {"pic": "iceberg", "say": "an iceberg."}, {"pic": "wave", "say": "a wild river."}]},
+  "explore": [
+    {"id": "e1-core", "pic": "earth", "show": "Hot in the middle", "say": "The middle of the Earth is about as hot as the outside of the Sun.", "ask": "What is the middle of the Earth like?", "opts": [["sun", "Very hot"], ["snow", "Freezing"], ["bubbles", "Full of air"], ["wave", "Full of water"]]},
+    {"id": "e1-lava", "pic": "volcano", "show": "Melted rock", "say": "Lava is rock that got so hot, it melted.", "ask": "What is lava made of?", "opts": [["rock", "Melted rock"], ["wave", "Hot water"], ["", "Fire"], ["", "Sand"]]},
+    {"id": "e1-pull", "pic": "magnet", "show": "Magnets pull iron", "say": "A magnet pulls on iron and steel. It doesn't pull on wood or plastic.", "ask": "What does a magnet pull?", "opts": [["lock", "A steel key"], ["tree", "Wood"], ["bread", "Bread"], ["leaf", "A leaf"]]},
+    {"id": "e1-white", "pic": "rainbow", "show": "Seven colours in light", "say": "Sunlight looks white, but all the rainbow colours are inside it.", "ask": "What is inside sunlight?", "opts": [["rainbow", "All the colours"], ["", "Only yellow"], ["", "Only white"], ["", "No colours"]]},
+    {"id": "e1-under", "pic": "iceberg", "show": "Mostly under water", "say": "About nine tenths of an iceberg is under the water.", "ask": "Where is most of an iceberg?", "opts": [["wave", "Under the water"], ["cloud", "Above the water"]]},
+    {"id": "e1-bolt", "pic": "storm", "show": "Hotter than the Sun", "say": "A lightning bolt is hotter than the outside of the Sun.", "ask": "Which one is the hottest?", "opts": [["storm", "Lightning"], ["tap", "Hot water"], ["volcano", "Lava"], ["sunrise", "A summer day"]]},
+    {"id": "e1-soil", "pic": "sprout", "show": "Soil is alive", "say": "A spoon of soil can hold more tiny living things than there are people on Earth.", "ask": "Where can you find billions of tiny living things?", "opts": [["sprout", "In soil"], ["rock", "In a rock"], ["luna", "On the Moon"], ["coin", "In a coin"]]},
+    {"id": "e1-cycle", "pic": "rain", "show": "Water goes around", "say": "Water goes up from the sea, makes clouds, and comes back as rain.", "ask": "Where does rain water come from first?", "opts": [["wave", "The sea"], ["luna", "The Moon"], ["tree", "Trees"], ["mountain", "Rocks"]]},
+    {"id": "e1-canyon", "pic": "wave", "show": "Rivers cut rock", "say": "A river can cut through solid rock. It takes millions of years.", "ask": "What can cut through rock, very slowly?", "opts": [["wave", "A river"], ["leaf", "A leaf"], ["snow", "A snowflake"], ["eagle", "A bird"]]},
+    {"id": "e1-flake", "pic": "snow", "show": "Six sides", "say": "Snowflakes have six sides.", "ask": "How many sides does a snowflake have?", "opts": [["", "Six"], ["", "Four"], ["", "Three"], ["", "Ten"]]},
+    {"id": "e1-plates", "pic": "earth", "show": "The ground moves", "say": "The land we stand on moves. Australia slides north about seven centimetres a year.", "ask": "What does Australia do, very slowly?", "opts": [["", "It moves"], ["", "It shrinks"], ["", "It melts"], ["", "It spins"]]},
+    {"id": "e1-dry", "pic": "sun", "show": "The driest big land", "say": "Australia is the driest land that people live on, all year round.", "ask": "What is most of Australia like?", "opts": [["sun", "Dry"], ["rain", "Rainy"], ["snow", "Snowy"], ["wave", "Under water"]]}
+  ],
+  "creatures": [
+    {"id": "e1-volcano", "pic": "volcano", "color": "#ff7a4d", "name": "Volcano", "say": "A volcano. Hot melted rock comes up from under the ground.", "more": "Some islands are the tops of huge volcanoes in the sea."},
+    {"id": "e1-crystal", "pic": "crystal", "color": "#b79dff", "name": "Crystal", "say": "A crystal. Some crystals take thousands of years to grow.", "more": "Salt is made of tiny crystals. So is sugar."},
+    {"id": "e1-iceberg", "pic": "iceberg", "color": "#a5ecff", "name": "Iceberg", "say": "An iceberg. Most of it is hidden under the water.", "more": "Icebergs are frozen fresh water, not salty sea water."},
+    {"id": "e1-magnet", "pic": "magnet", "color": "#ff6b6b", "name": "Magnet", "say": "A magnet. The whole Earth works like a giant magnet.", "more": "A compass needle is a tiny magnet. It points north."},
+    {"id": "e1-rainbow", "pic": "rainbow", "color": "#ff8a8a", "name": "Rainbow", "say": "A rainbow. Sunlight splits into colours inside raindrops.", "more": "You can only see a rainbow with the Sun behind you."},
+    {"id": "e1-mountain", "pic": "mountain", "color": "#9fc4e6", "name": "Mountain", "say": "A mountain. Mount Everest gets a tiny bit taller every year.", "more": "There are sea shells near the top of Mount Everest. It was once under the sea."}
+  ],
+  "quests": [
+    {"id": "x-magnet", "touchpoint": "afternoon", "track": "science", "world": "earth", "goalId": null, "supportId": "parent", "icon": "magnet", "safety": "adult-kitchen", "title": "Magnet hunt", "intro": "Science time. A magnet can pull things without touching them. Let's see what it likes.", "steps": [{"say": "Get a big magnet. A fridge magnet works too.", "show": "Get a magnet", "icon": "magnet", "core": true, "hint": "Ask your helper for one."}, {"say": "Find five things. Try a spoon, a key, a cup, a coin and a peg.", "show": "Find five things", "icon": "gather", "core": true, "hint": "Look in the kitchen drawer with your helper."}, {"say": "Pick one up. Will the magnet pull it? Tell me your guess.", "show": "Will it stick?", "icon": "idea", "core": false, "ask": true, "ideas": ["Yes, it will stick", "No, it will not"]}, {"say": "Touch it with the magnet. Feel if it pulls.", "show": "Test it", "icon": "magnet", "core": true, "hint": "Go slowly. You can feel the pull."}, {"say": "Test the others. Make two groups, sticks and does not stick.", "show": "Make two groups", "icon": "list", "core": true, "hint": "Put the ones that stick on the left."}, {"say": "What are the sticky ones made of?", "show": "What are they made of?", "icon": "idea", "core": false, "ask": true, "ideas": ["Metal", "Iron or steel"]}, {"say": "Put everything back where it lives.", "show": "Put it away", "icon": "cloth", "core": true, "hint": "One thing at a time."}], "gap": "Adult: use one large magnet, never small or loose strong ones, which are dangerous if swallowed. Keep it away from phones and bank cards. Not every metal sticks: Australian coins don't, and many good spoons don't."}
+  ],
+  "topic": {"id": "t-earth", "name": "Awesome Earth", "pic": "volcano", "intro": "This week we explore our awesome Earth.", "ideas": [{"id": "layers", "show": "Hot rock below", "pic": "volcano", "say": "Deep under our feet, the rock is so hot that some of it melts.", "ask": "What is deep under our feet?"}, {"id": "water", "show": "Water goes around", "pic": "rain", "say": "Water goes up from the sea, makes clouds, and falls as rain. Then it does it again.", "ask": "How does water get into the clouds?"}, {"id": "mountains", "show": "Mountains grow", "pic": "mountain", "say": "When two big pieces of land push together, they fold up into mountains.", "ask": "How are mountains made?"}, {"id": "magnet", "show": "Earth is a magnet", "pic": "magnet", "say": "The Earth is a giant magnet. That is why a compass points north.", "ask": "Why does a compass point north?"}, {"id": "light", "show": "Light makes rainbows", "pic": "rainbow", "say": "Raindrops split sunlight into colours. That makes a rainbow.", "ask": "What makes a rainbow?"}], "sheets": {"tell": "What would you like to see on a mountain?", "pictures": [{"pic": "rock", "word": "rock"}, {"pic": "crystal", "word": "crystal"}, {"pic": "rainbow", "word": "rainbow"}, {"pic": "mountain", "word": "mountain"}]}}
+}

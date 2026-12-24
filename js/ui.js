@@ -37,8 +37,8 @@ export function fmtTime(iso) {
 }
 
 // Share or download a file. iOS home-screen apps handle share sheets better than downloads.
-export async function deliverFile(name, text, type) {
-  const blob = new Blob([text], { type });
+export async function deliverFile(name, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
   try {
     const file = new File([blob], name, { type });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {

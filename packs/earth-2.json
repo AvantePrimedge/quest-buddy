@@ -1,0 +1,16 @@
+{
+  "id": "earth-2",
+  "world": "earth",
+  "title": "Wild weather",
+  "date": "2026-12-24",
+  "about": "A second week topic with 5 new ideas and 3 writing pages, and 6 new Explore facts.",
+  "explore": [
+    {"id": "e2-tornado", "pic": "wind", "show": "Spinning wind", "say": "A tornado is wind that spins very fast. It reaches from a cloud to the ground.", "ask": "What is a tornado made of?", "opts": [["wind", "Spinning wind"], ["wave", "Spinning water"], ["rock", "Falling rocks"], ["snow", "Snow"]]},
+    {"id": "e2-hail", "pic": "snow", "show": "Balls of ice", "say": "Hail is ice. It bounces up and down inside a storm cloud, and grows.", "ask": "What is hail made of?", "opts": [["snow", "Ice"], ["rock", "Stone"], ["bubbles", "Air"], ["", "Salt"]]},
+    {"id": "e2-weigh", "pic": "cloud", "show": "Clouds are heavy", "say": "A big fluffy cloud can weigh as much as a hundred elephants.", "ask": "Which one is heavier?", "opts": [["cloud", "A big cloud"], ["elephant", "One elephant"], ["mountain", "A person"], ["boat", "A small boat"]]},
+    {"id": "e2-count", "pic": "storm", "show": "Count the thunder", "say": "Count the seconds after lightning. Three seconds means it is about one kilometre away.", "ask": "What do you count after lightning?", "opts": [["", "The seconds"], ["", "The clouds"], ["", "The raindrops"], ["", "The trees"]]},
+    {"id": "e2-season", "pic": "sun", "show": "Upside-down seasons", "say": "When it is summer here, it is winter in the top half of the world.", "ask": "When it is summer here, what is it in England?", "opts": [["snow", "Winter"], ["sun", "Summer"]]},
+    {"id": "e2-fog", "pic": "cloud", "show": "Clouds on the ground", "say": "Fog is a cloud that touches the ground.", "ask": "What is fog?", "opts": [["cloud", "A low cloud"], ["volcano", "Smoke"], ["snow", "Snow"], ["wind", "Dust"]]}
+  ],
+  "topic": {"id": "t-weather", "name": "Wild weather", "pic": "storm", "intro": "This week we go back to Earth, for wild weather.", "ideas": [{"id": "sun", "show": "The Sun makes weather", "pic": "sun", "say": "The Sun heats some places more than others. That makes the wind blow.", "ask": "What makes the wind blow?"}, {"id": "cloud", "show": "Clouds are tiny drops", "pic": "cloud", "say": "A cloud is made of tiny drops of water, floating in the air.", "ask": "What is a cloud made of?"}, {"id": "zap", "show": "Lightning is electric", "pic": "storm", "say": "Lightning is a giant spark of electricity.", "ask": "What is lightning?"}, {"id": "ice", "show": "Snow is ice", "pic": "snow", "say": "When clouds get very cold, their water turns into snow.", "ask": "How does a cloud make snow?"}, {"id": "ready", "show": "Check the forecast", "pic": "umbrella", "say": "A forecast tells us what weather is coming, so we can get ready.", "ask": "What does a forecast tell us?"}], "sheets": {"tell": "What is your favourite weather?", "pictures": [{"pic": "rain", "word": "rain"}, {"pic": "snow", "word": "snow"}, {"pic": "cloud", "word": "cloud"}, {"pic": "wind", "word": "wind"}]}}
+}
