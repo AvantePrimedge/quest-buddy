@@ -13,6 +13,7 @@ import { h, mount } from './ui.js';
 import * as Kid from './kid.js';
 import * as Topics from './topics.js';
 import * as Girls from './girls.js';
+import * as H from './holiday.js';
 import { topicFor, addDays } from './plan.js';
 
 const { pic } = Stage;
@@ -28,6 +29,8 @@ const outfit = () => ({ underwater: 'dive', space: 'space' })[here()] || 'day';
 let live = 0; // changes whenever the screen changes, so late timers and speech know to stop
 const alive = me => me === live;
 export function leave() { live++; }
+// Screens where holiday mode may stop her to move: the map, the world hub and Create. Never part-way through a quest or a story.
+let safe = -1; export const safeNow = () => safe === live;
 export function reset() { ses = null; at = null; } // leaving a parent's preview
 // A see-through layer over the canvas: only its buttons take touches.
 export function layer({ title, onExit, again, mid, foot, cls = '' }) {
@@ -180,6 +183,7 @@ export function maker(done) {
 // ---------- map: one world at a time ----------
 let mapAt = 0, placed = false;
 export function map(first) {
+  if (H.dayDone()) return dayOver(); if (H.moveDue()) return moveBreak(() => map(false));
   const me = ++live; let shift = 0; at = null; FX.music(S.get().settings.music);
   const W = K.WORLDS, topic = topicFor(); if (!placed) { placed = true; const i = topic ? W.findIndex(w => w.id === topic.world) : 0; if (i > 0 && K.isOpen(W[i].id) && K.canPlay(W[i])) mapAt = i; } // open on this week's world
   const state = i => { const w = W[i], open = K.isOpen(w.id); return { w, open, ready: open && K.canPlay(w), prev: W[i - 1] }; };
@@ -206,7 +210,7 @@ export function map(first) {
       h('div', { class: 'kid-body map-body' },
         h('button', { class: 'arrow left', 'aria-label': 'Back', disabled: mapAt === 0, onclick: () => go(-1) }, chevron('M15 4l-8 8 8 8')), h('button', { class: 'arrow right', 'aria-label': 'Next world', disabled: mapAt === W.length - 1, onclick: () => go(1) }, chevron('M9 4l8 8-8 8')),
         h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, s.w.name),
-        showPearls ? h('div', { class: 'pearls', role: 'img', 'aria-label': `${n} of ${K.PEARLS_TO_OPEN} pearls` }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, i) => h('span', { class: i < n ? 'on' : '' }))) : null,
+        showPearls ? pearlRow(n, s.open ? s.w : s.prev, s.open ? W[mapAt + 1] : s.w) : null,
         s.ready && waits() ? h('div', { class: 'mid-word' }, 'More after school') : s.ready ? big(half() ? 'Carry on' : K.isNew(s.w.id) ? 'See what\'s new' : PLACES[s.w.id].go, enter) : h('div', { class: 'mid-word' }, s.open ? 'Nearly ready' : 'Collect pearls')),
       h('div', { class: 'dock-row' },
         nowHr < 12 || !more ? dock('morning', 'sunrise', 'Morning', () => Kid.play('morning')) : dock(null, 'more', 'More', () => Kid.play('afternoon')),
@@ -214,31 +218,43 @@ export function map(first) {
         dock(null, 'broom', 'Chores', () => Kid.chores()), dock('evening', 'moon', 'Story', () => Kid.play('evening')),
         h('button', { class: 'grownup', 'aria-label': 'Grown-ups: press and hold', ...Kid.holdHandlers(() => { live++; location.hash = '#/parent'; }) }, 'Hold: grown-ups'))));
   };
-  render(); if (first !== false) say(line()); return me;
+  render(); safe = me; if (first !== false) say(line()); return me;
+}
+// Pearls: where they come from and what they open, on screen and out loud. One a day, for doing the quest, even just trying.
+const PEARL_WHY = 'You get one pearl every day you do your quest, even if you only try. Five pearls open the next world.';
+function pearlRow(n, from, opens) {
+  const today = !!S.day().pearl;
+  return h('button', { class: 'pearl-box', 'aria-label': 'About pearls', onclick: () => { FX.play('pop'); say(PEARL_WHY); } },
+    h('div', { class: 'pearls', role: 'img', 'aria-label': `${n} of ${K.PEARLS_TO_OPEN} pearls` }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, i) => h('span', { class: i < n ? 'on' : '' }))),
+    h('div', { class: 'pearl-note' }, `${n} of ${K.PEARLS_TO_OPEN} pearls${opens ? ` · 5 opens ${opens.name}` : ''}`),
+    h('div', { class: 'pearl-note' + (today ? ' got' : '') }, today ? "Today's pearl ✓" : "Today's pearl: do your quest"));
 }
 
 // ---------- world hub ----------
 let ses = null; // { world, start, games, hints, last }
 const GAMES = [
   { id: 'listen', name: 'Listen', pic: 'listen', run: listenGame }, { id: 'feed', name: 'Feed', pic: 'feed', run: feedGame },
-  { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: reelGame }, { id: 'explore', name: 'Explore', pic: 'idea', run: exploreGame },
+  { id: 'art', name: 'Create', pic: 'create', run: artGame }, { id: 'reels', name: 'Story', pic: 'story', run: storyGame }, { id: 'explore', name: 'Explore', pic: 'idea', run: exploreGame },
 ];
 const minutes = since => (Date.now() - since) / 60000;
 // Play time adds up within each sitting, so closing the app changes nothing. A long gap doesn't count.
 function bank() { const now = Date.now(); if (ses) { S.update(() => { const d = S.day(), k = ses.am ? 'playedAm' : 'played'; d[k] = (d[k] || 0) + Math.min(5, (now - ses.mark) / 60000); }); ses.mark = now; } }
-const playOver = () => { if (!ses) return false; bank(); return !S.day().pearl && S.day().played >= S.get().settings.playMinutes; };
+// In holiday mode she plays twice as long before the quest. A move break or a short rest also ends a game at its next round.
+const playOver = () => { if (!ses) return false; bank(); return H.moveDue() || H.restDue() || (!S.day().pearl && S.day().played >= S.get().settings.playMinutes * (H.on() ? 2 : 1)); };
+const more = n => (H.on() ? n + 2 : n); // holiday mode: two more rounds in each game
 const morningOver = () => P.sitting() === 'am' && (bank(), S.day().playedAm >= S.get().settings.morningMinutes);
 export function hub(world, back) {
   const me = ++live; Girls.warm(world); if (!ses) { at = world; ses = { world, am: P.sitting() === 'am', start: Date.now(), mark: Date.now(), games: [], hints: 0, full: 0 }; }
+  if (H.dayDone()) return dayOver(); if (H.moveDue()) return moveBreak(() => hub(world, true)); if (H.restDue()) { H.restTaken(); return rest(() => hub(world, true), 'Keep going'); }
   const over = playOver(); if (morningOver()) return morningDone();
   const am = P.sitting() === 'am', left = P.adventureQuest() && !P.questDone();
   const fresh = K.isNew(world); K.markSeen(world);
   const sc = reefScene(); sc.resize = (r => function (W, H) { r.call(this, W, H); this.girlsAt = standing(W, H); })(sc.resize); Stage.setScene(sc);
   const time = over && !am; const text = time ? place().rest : am && !back ? 'Choose a game.' : back ? any(['What next?', 'Where to now?']) : fresh ? 'Something new is here. Choose one.' : place().touch;
   layer({ title: '', cls: 'hub', onExit: exitAsk, again: () => say(text),
-    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.filter(gm => gm.id !== 'explore' || K.content(world, 'explore').length).map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
-    foot: [am ? (ses.full || S.day().playedAm > 3 ? big('Finish ✓', morningDone) : null) : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest(quest, 'Quest') : quest())), S.get().adv.crew.length || S.get().adv.art.length ? h('button', { class: 'btn-small', onclick: crewPage }, 'My finds') : null, !am && P.experiment(world) ? h('button', { class: 'btn-small', onclick: () => { FX.play('pop'); experiment(P.experiment(world)); } }, 'Experiment') : null, P.isBigDay() && !am && topicFor() ? h('button', { class: 'btn-small', onclick: () => { live++; Topics.write(topicFor(), () => hub(ses.world, true)); } }, 'Write') : null] });
-  say(text); return me;
+    mid: [h('div', { class: 'spacer' }), time ? null : h('div', { class: 'picks games' }, GAMES.filter(gm => (gm.id !== 'explore' || K.content(world, 'explore').length) && (gm.id !== 'reels' || K.content(world, 'story').length)).map(gm => gm.id === 'feed' ? { ...gm, ...place().feed, id: 'feed' } : gm).map(gm => h('button', { class: 'pick', 'data-game': gm.id, onclick: () => { FX.play('pop'); ses.games.push(gm.id); S.update(() => { const d = S.day(); d.games = { ...d.games, [gm.id]: ((d.games || {})[gm.id] || 0) + 1 }; }); gm.run(); } }, pic(gm.pic, 92), h('span', {}, gm.name))))],
+    foot: [am ? (ses.full || S.day().playedAm > 3 ? big('Finish ✓', morningDone) : null) : S.day().pearl && !left ? big('Finish ✓', () => { bank(); endPlayLog(); ses = null; map(false); }) : big(time ? 'Rest' : 'Quest', () => (time ? rest(quest, 'Quest') : quest())), h('button', { class: 'btn-small', onclick: () => crewPage() }, 'My finds'), !am && P.experiment(world) ? h('button', { class: 'btn-small', onclick: () => { FX.play('pop'); experiment(P.experiment(world)); } }, 'Experiment') : null, P.isBigDay() && !am && topicFor() ? h('button', { class: 'btn-small', onclick: () => { live++; Topics.write(topicFor(), () => hub(ses.world, true)); } }, 'Write') : null] });
+  safe = me; if (!am && !S.day().pearl && !time && !back) say(text).then(() => alive(me) && say("Do your quest to get today's pearl.")); else say(text); return me;
 }
 function exitAsk() {
   live++; const text = 'Stop for now? You keep everything.'; backdrop();
@@ -278,7 +294,7 @@ const step = async (id, clean, me) => { if (!alive(me)) return; if (Lv.scored(id
 
 // Game 1: what made that sound? Higher levels play two or three sounds to put in order.
 async function listenGame(round = 0, last) {
-  const me = ++live; if (round >= 5 || (round && playOver())) return backToHub();
+  const me = ++live; if (round >= more(5) || (round && playOver())) return backToHub();
   const pool = K.content(ses.world, 'sounds'), L = Lv.level('listen'), many = [1, 1, 1, 2, 3][L - 1], pics = [2, 3, 4, 4, 5][L - 1], fresh = pool.filter(p => p.sound !== last), newest = fresh.filter(p => p.pack === fresh[0].pack);
   const first = any(round === 0 && fresh[0].pack === K.approved(ses.world).at(-1).id ? newest : fresh), rest = shuffle(pool.filter(p => p.sound !== first.sound)), want = shuffle([first, ...rest.slice(0, many - 1)]), opts = shuffle([...want, ...rest.slice(many - 1, pics - 1)]);
   let hinted = false, busy = true, got = 0, heard = 0, lvl = 0;
@@ -299,7 +315,7 @@ async function listenGame(round = 0, last) {
 // Game 2: remember the order. More things to hold in mind at each level, and the pictures hide sooner.
 async function feedGame(round = 0) {
   const F = place().feed;
-  const me = ++live; if (round >= 3 || (round && playOver())) return backToHub();
+  const me = ++live; if (round >= more(3) || (round && playOver())) return backToHub();
   const L = Lv.level('feed'), back = L === 6, pool = shuffle(K.content(ses.world, 'foods')), n = Math.min([2, 3, 3, 4, 5, 4][L - 1], pool.length), shown = pool.slice(0, n), want = back ? shown.slice().reverse() : shown, foods = shuffle(pool.slice(0, Math.min(pool.length, n + 1)));
   let i = 0, puff = 0, open = 0, hinted = false, busy = true, fly = null;
   const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => { base.call(sc, g, W, H, t, dt); const goal = i / n; puff += (goal - puff) * dt * 5; open = Math.max(0, open - dt); draw(g, F.who, W / 2, H * .31, H * .42, { t, puff, open: open > 0 || !!fly });
@@ -322,15 +338,17 @@ async function feedGame(round = 0) {
 // Game 3: mirror art. One slow drag draws a whole pattern of light, and every stroke plays notes.
 // From level 2 the voice asks for a pattern first. She can keep her picture at any point, finished or not.
 const PAINT = ['blue', 'purple', 'pink', 'orange', 'yellow', 'green'], ZONES = [['middle', 'in the middle', 0, .4], ['halfway', 'halfway out', .4, .7], ['edge', 'around the edge', .7, 1]];
+// Levels: 2 parts, 3 parts, 3 in order, 3 in order from memory, 4 in order from memory. Each part needs a little more drawing than before.
+const ART_PARTS = [[0, 2], [0, 1, 2], [0, 1, 2], [2, 0, 1], [0, 2, 1, 0]];
 function artGame() {
-  const L = Lv.level('art'), hues = shuffle(PAINT.map((_, i) => i)), parts = L < 2 ? [] : (L === 2 ? [0, 2] : [0, 1, 2]).map((z, i) => ({ z: ZONES[z], col: hues[i], len: 0, done: false })), words = parts.map((p, i) => `${i ? 'Then ' + PAINT[p.col] : PAINT[p.col][0].toUpperCase() + PAINT[p.col].slice(1)} ${p.z[1]}.`); let helped = false, finished = !parts.length;
+  const L = Lv.level('art'), ordered = L >= 3, hide = L >= 4, hues = shuffle(PAINT.map((_, i) => i)), parts = ART_PARTS[L - 1].map((z, i) => ({ z: ZONES[z], col: hues[i], len: 0, done: false })), words = parts.map((p, i) => `${i ? 'Then ' + PAINT[p.col] : PAINT[p.col][0].toUpperCase() + PAINT[p.col].slice(1)} ${p.z[1]}.`); let helped = false, finished = !parts.length;
   const me = ++live; const { w, h: hh } = Stage.size(), d = Math.min(devicePixelRatio || 1, 2), N = Math.floor(Math.min(w * .92, hh * .66)), cv = document.createElement('canvas'); cv.width = cv.height = N * d; const q = cv.getContext('2d'); q.scale(d, d); q.translate(N / 2, N / 2); q.lineCap = 'round';
   let col = 0, before = null, prev = null, lastNote = -1, strokes = 0; const cy = hh * .44;
   const clear = () => q.clearRect(-N / 2, -N / 2, N, N);
   const seg = (a, b) => { const v = Math.hypot(a.x - b.x, a.y - b.y); const lw = Math.max(5, 13 - v * .3), c = COLOURS[col].c; q.save(); q.beginPath(); q.arc(0, 0, N / 2 - 4, 0, TAU); q.clip(); for (let i = 0; i < 8; i++) for (const m of [1, -1]) { q.save(); q.rotate(i / 8 * TAU); q.scale(1, m); q.beginPath(); q.moveTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw; q.strokeStyle = c; q.stroke(); q.beginPath(); if (before) q.moveTo(before.x, before.y); q.lineTo(a.x, a.y); q.lineTo(b.x + .1, b.y); q.lineWidth = lw * .3; q.strokeStyle = '#fff'; q.stroke(); q.restore(); } q.restore(); before = a; track(a, b, v); };
-  const track = (a, b, v) => { if (!started || finished) return; const r = Math.hypot(b.x, b.y) / (N / 2), p = parts.find(x => !x.done && x.col === col && r >= x.z[2] && r <= x.z[3]); if (!p) return; p.len += v; if (p.len < N * .16) return; p.done = true; const chip = chips.children[parts.indexOf(p)]; chip.classList.remove('off'); chip.classList.add('on'); FX.play('glow'); if (parts.every(x => x.done)) { finished = true; stop(); cheer(); say("That's the whole pattern. Keep going, or keep it.").then(() => step('art', !helped, me)); } else arm(); };
+  const track = (a, b, v) => { if (!started || finished) return; const r = Math.hypot(b.x, b.y) / (N / 2), p = (ordered ? [parts.find(x => !x.done)] : parts.filter(x => !x.done)).find(x => x && x.col === col && r >= x.z[2] && r <= x.z[3]); if (!p) return; p.len += v; if (p.len < N * .2) return; p.done = true; const chip = chips.children[parts.indexOf(p)]; chip.classList.remove('off'); chip.classList.add('on'); FX.play('glow'); if (parts.every(x => x.done)) { finished = true; stop(); cheer(); say("That's the whole pattern. Keep going, or keep it.").then(() => step('art', !helped, me)); } else arm(); };
   const chips = h('div', { class: 'parts' }, parts.map(p => h('span', { style: { color: COLOURS[p.col].c }, html: `<svg viewBox="0 0 60 60" width="64" height="64"><circle cx="30" cy="30" r="27" fill="none" stroke="#7f9fb5" stroke-width="2"/>${p.z[0] === 'middle' ? '<circle cx="30" cy="30" r="10" fill="currentColor"/>' : `<circle cx="30" cy="30" r="${p.z[0] === 'edge' ? 24 : 16}" fill="none" stroke="currentColor" stroke-width="7"/>`}</svg>` })));
-  let started = false; const tell = async () => { if (!parts.length) return say('Draw slowly with one finger.'); [...chips.children].forEach(c => c.classList.remove('off')); for (const w of words) if (alive(me)) await say(w); if (L === 4 && alive(me)) { await wait(900); [...chips.children].forEach((c, i) => parts[i].done || c.classList.add('off')); } };
+  let started = false; const tell = async () => { if (!parts.length) return say('Draw slowly with one finger.'); [...chips.children].forEach(c => c.classList.remove('off')); if (ordered && alive(me)) await say('Do them in this order.'); for (const w of words) if (alive(me)) await say(w); if (hide && alive(me)) { await wait(900); [...chips.children].forEach((c, i) => parts[i].done || c.classList.add('off')); } };
   const arm = () => { stop(); if (parts.length && !finished) stop = nudge(me, 12, () => { const i = parts.findIndex(p => !p.done); helped = true; chips.children[i].classList.remove('off'); sw[parts[i].col].classList.add('glow'); say(words[i]); }); };
   const pt = (x, y) => ({ x: x - innerWidth / 2, y: y - cy });
   Stage.setScene({
@@ -342,52 +360,52 @@ function artGame() {
   const glowing = (k, at, n) => { k.save(); k.beginPath(); k.arc(at + n / 2, at + n / 2, n / 2, 0, TAU); k.fillStyle = '#010b16'; k.fill(); k.globalAlpha = .3; const r = n * .009; for (const [x, y] of [[r, r], [-r, r], [r, -r], [-r, -r]]) k.drawImage(cv, at + x, at + y, n, n); k.globalAlpha = 1; k.drawImage(cv, at, at, n, n); k.restore(); };
   const keep = big('Keep it ✓', async () => { stop(); const o = document.createElement('canvas'); o.width = o.height = 300; glowing(o.getContext('2d'), 0, 300); const url = o.toDataURL('image/jpeg', .75); S.update(s => { s.adv.art.push(url); s.adv.art = s.adv.art.slice(-8); }); cheer(); await say('That looks amazing. I saved it.'); if (alive(me)) backToHub(); }, 'hidden');
   let sw = [], stop = () => {};
-  layer({ title: 'Create', cls: 'arty', onExit: () => hub(ses.world, true), again: () => { if (L === 4) helped = true; tell(); }, mid: parts.length ? [chips, h('div', { class: 'spacer' })] : null,
+  layer({ title: 'Create', cls: 'arty', onExit: () => hub(ses.world, true), again: () => { if (hide) helped = true; tell(); }, mid: parts.length ? [chips, h('div', { class: 'spacer' })] : null,
     foot: [h('div', { class: 'swatches' }, sw = COLOURS.map((c, i) => h('button', { class: 'sw' + (i === 0 ? ' sel' : ''), 'aria-label': c.name, style: { background: c.c }, onclick: e => { e.currentTarget.classList.remove('glow'); col = i; FX.play('note', i); e.currentTarget.parentNode.querySelectorAll('.sw').forEach(x => x.classList.toggle('sel', x === e.currentTarget)); } }))), h('button', { class: 'btn-small', onclick: () => { clear(); FX.play('waves'); } }, 'New'), keep] });
   stop = nudge(me, 9, () => { if (!strokes) { const a = { x: 40, y: 10 }; let k = 0; const demo = setInterval(() => { if (!alive(me) || strokes || k > 24) return clearInterval(demo); const b = { x: 40 + k * N * .016, y: 10 + Math.sin(k * .5) * 40 }; seg(a, b); a.x = b.x; a.y = b.y; k++; if (k % 3 === 0) FX.play('note', k / 3); }, 60); say('Like this. Your turn.'); } });
-  tell();
+  tell(); safe = me;
 }
 
-// Game 4: spin a deep-sea scene, watch it happen, say how it feels.
-async function reelGame(round = 0) {
-  const me = ++live; if (round >= 3 || (round && playOver())) return backToHub();
-  const parts = K.approved(ses.world).map(p => p.reels).filter(Boolean), list = k => parts.flatMap(p => p[k] || []);
-  const who = any(list('who')), does = any(list('does')), what = any(list('what')); let act = 0, stage = 0;
-  const sc = reefScene({ calm: true, fish: false }); const base = sc.draw; sc.draw = (g, W, H, t, dt) => {
-    base.call(sc, g, W, H, t, dt); if (!stage) return; act += dt; const cy = H * .34, s = Math.min(H * .32, W * .36), a = act, big = stage > 1; let x = W * .5 - s * .75, y = cy, o = { t: a }, tx = W * .5 + s * .75, ty = cy;
-    if (stage > 2) { if (does.move === 'light') { o.talk = true; const k = .5 + .5 * Math.sin(a * 1.8), q = g.createRadialGradient(tx, ty, 6, tx, ty, s * .8); q.addColorStop(0, `rgba(160,245,255,${.25 + .5 * k})`); q.addColorStop(1, 'rgba(60,200,255,0)'); g.fillStyle = q; g.fillRect(tx - s, ty - s, s * 2, s * 2); } else if (does.move === 'spin') { x = W / 2 + Math.cos(a * 2.2) * s * .8; y = cy + Math.sin(a * 2.2) * s * .3; tx = W / 2 - Math.cos(a * 2.2) * s * .8; ty = cy - Math.sin(a * 2.2) * s * .3; } else if (does.move === 'hide') { x = Math.max(s * .5, W * .5 - s * 1.2) - s * (0 + Math.max(0, Math.sin(a * 1.6)) * -.5); y = cy + s * .25; tx += Math.sin(a * 3) * 30; } else if (does.move === 'fly') { x = W * .5 + Math.sin(a * 1.4) * W * .27; y = cy - s * .42 + Math.sin(a * 6) * 12; tx = W * .5; ty = cy + s * .4; o.rot = Math.cos(a * 1.4) * .2; } }
-    if (big && stage > 2) draw(g, what.pic, tx, ty, s, { t: a }); g.save(); if (does.move === 'hide' && stage > 2) g.globalAlpha = .55 + .45 * Math.cos(a * 1.3); draw(g, who.pic, x, y, s, o); g.restore();
-  }; Stage.setScene(sc);
-  const cell = p => h('span', { class: 'reel' }, pic(p, 110)); const reels = h('div', { class: 'reels' }, place().reels.map(cell));
-  const spin = async () => {
-    if (btn.disabled) return; btn.disabled = true; btn.classList.add('hidden'); stop(); V.stopSpeaking(); const L = [list('who'), list('does'), list('what')], fin = [who, does, what];
-    for (let k = 0; k < 16; k++) { if (!alive(me)) return; for (let r = 0; r < 3; r++) { const stopAt = 5 + r * 5; if (k < stopAt) reels.children[r].replaceChildren(pic(any(L[r]).pic, 110)); else if (k === stopAt) { reels.children[r].replaceChildren(pic(fin[r].pic, 110)); reels.children[r].classList.add('set'); FX.play('note', r * 2 + 2); } } FX.play('tick'); await wait(110); }
-    await wait(250); for (let r = 0; r < 3; r++) { if (!alive(me)) return; reels.children[r].classList.add('on'); stage = r + 1; await say(fin[r].say); reels.children[r].classList.remove('on'); }
-    FX.play('glow'); cheer(); await wait(2400); if (!alive(me)) return; reels.remove(); if (!await recall()) return; mid.append(h('div', { class: 'big-word' }, 'How do you feel?'), h('div', { class: 'picks faces' }, [['amazed', 'Me too. Amazing.'], ['happy', 'That makes me happy too.'], ['calm', 'Calm. I like that.'], ['sad', "That's okay. I'm here."], ['scared', "A bit spooky. I'll stay close."]].map(([f, r]) => h('button', { class: 'pick', 'aria-label': f, onclick: async e => { [...e.currentTarget.parentNode.children].forEach(b => { b.disabled = true; }); e.currentTarget.classList.add('right'); FX.play('glow'); await say(r); await wait(300); if (alive(me)) reelGame(round + 1); } }, pic(f, 104))))); say('How does that make you feel?');
-  };
-  // What does she remember? The scene fades while she thinks, and plays again if she needs it.
-  const recall = async () => {
-    const L = Lv.level('reels'), qs = shuffle([['Who was in it?', who, 'who'], ['Where was it?', what, 'what']]).slice(0, L - 1); if (L > 3) qs.push(['What did it do?', does, 'does']); let clean = true; const was = stage;
-    for (const [q, ans, k] of qs) {
-      stage = 0; const others = shuffle(list(k).filter((x, i, a) => x.pic !== ans.pic && a.findIndex(y => y.pic === x.pic) === i)).slice(0, 2), head = h('div', { class: 'big-word' }, q);
-      await new Promise(ok => { let stop = () => {}; const arm = () => { stop(); stop = nudge(me, 9, () => { clean = false; ses.hints++; row.querySelector('[data-ok]').classList.add('glow'); say(q); }); };
-        const row = h('div', { class: 'picks' }, shuffle([ans, ...others]).map(o => h('button', { class: 'pick wide', 'data-ok': o === ans ? '1' : null, 'aria-label': o.show || o.say, onclick: async e => { const b = e.currentTarget; if (b.disabled) return; stop();
-          if (o === ans) { [...row.children].forEach(x => { x.disabled = true; }); b.classList.add('right'); stage = was; act = 0; cheer(); await say(any(['You remembered.', "That's it."])); await wait(300); head.remove(); row.remove(); ok(); }
-          else { clean = false; ses.hints++; b.classList.add('away'); FX.play('soft'); stage = was; act = 0; await say('Watch again.'); await wait(1500); if (!alive(me)) return; stage = 0; arm(); } } }, pic(o.pic, 130), k === 'does' ? h('span', {}, o.show) : null)));
-        mid.append(head, row); say(q).then(arm); });
-      if (!alive(me)) return false;
-    }
-    if (qs.length) await step('reels', clean, me); if (L === 5 && round === 2 && alive(me)) await new Promise(ok => Kid.askScreen({ title: 'Story', prompt: 'What happens next? Tell me your idea.', show: 'What happens next?', icon: who.pic, alone: true, onAnswer: a => { S.addLog({ kind: 'story', title: 'What happens next', touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); ok(); backToHub(); }, onSkip: () => { ok(); backToHub(); } }));
-    stage = was; return alive(me);
-  };
-  const btn = big('Spin', spin, 'spin'); const mid = h('div', { class: 'stack' }, reels, btn);
-  layer({ title: 'Story', onExit: () => hub(ses.world, true), mid: [h('div', { class: 'spacer' }), mid] });
-  let stop = nudge(me, 9, () => { btn.classList.add('glow'); say('Tap spin.'); }); say(round ? 'Spin again.' : place().spin);
+// Game 4: a story from this world, about 3 minutes, told by the guide. Questions come along the way.
+// A miss plays the part with the answer again, then asks once more. Nothing is marked wrong.
+// In holiday mode a second story follows straight on.
+const STORY_OPTS = [2, 3, 3, 4, 4]; // answers to choose from at each level. From level 3 the picture hides before the question
+async function storyGame(chain = 0) {
+  const me = ++live, list = K.content(ses.world, 'story'); if (!list.length) return backToHub();
+  const heard = S.get().adv.stories || {}, st = list.find(x => !heard[x.id]) || list.slice().sort((a, b) => (heard[a.id] < heard[b.id] ? -1 : 1))[0];
+  const L = Lv.level('reels'), n = STORY_OPTS[L - 1], hide = L >= 3; let clean = true, firstTry = 0, paused = false, resume = null, at = 0;
+  backdrop();
+  const dots = () => h('div', { class: 'dots story-dots', 'aria-hidden': 'true' }, st.pages.map((_, j) => h('span', { class: j < at ? 'on' : j === at ? 'cur' : '' })));
+  const pauseBtn = big('Pause', () => { if (!alive(me)) return; paused = !paused; pauseBtn.textContent = paused ? 'Play' : 'Pause'; if (paused) V.stopSpeaking(); else if (resume) resume(); }, 'secondary');
+  const showPage = (i, again) => { const p = st.pages[i]; layer({ title: st.title, cls: 'veil', onExit: () => { V.stopSpeaking(); hub(ses.world, true); }, again: () => say(p.say), mid: [dots(), pic(p.pic, 250), h('div', { class: 'big-word story-line' }, p.show)], foot: again ? null : pauseBtn }); };
+  const tellPage = async (i, again) => { showPage(i, again); await say(st.pages[i].say); while (paused && alive(me)) { await new Promise(r => { resume = r; }); resume = null; if (alive(me)) await say(st.pages[i].say); } if (alive(me)) await wait(700); };
+  const askQ = q => new Promise(ok => {
+    const opts = shuffle([q.opts[0], ...shuffle(q.opts.slice(1)).slice(0, n - 1)]); let first = true, done = false, stop = () => {};
+    const show = () => { const head = h('div', { class: 'mid-word' }, q.ask), row = h('div', { class: 'picks' }, opts.map(o => h('button', { class: 'pick wide' + (o[0] ? '' : ' plain'), 'data-ok': o === q.opts[0] ? '1' : null, onclick: async e => { if (done) return; stop(); const b = e.currentTarget;
+      if (o === q.opts[0]) { done = true; if (first) firstTry++; b.classList.add('right'); cheer(); await say(any(['Yes.', "That's right.", 'You got it.'])); if (alive(me)) await wait(400); ok(); }
+      else { first = false; clean = false; ses.hints++; done = true; b.classList.add('away'); FX.play('soft'); await say("Let's listen to that part again."); if (!alive(me)) return; await tellPage(q.page, true); if (!alive(me)) return; done = false; show(); } } }, o[0] ? pic(o[0], 120) : null, h('span', {}, o[1]))));
+      layer({ title: st.title, cls: 'veil', onExit: () => { V.stopSpeaking(); hub(ses.world, true); }, again: () => ask(), mid: [dots(), hide ? pic('idea', 130) : pic(st.pages[q.page].pic, 170), head, row] });
+      const ask = async () => { await say(q.ask); for (const [k, o] of opts.entries()) { if (!alive(me) || done || row.children[k].classList.contains('away')) continue; row.children[k].classList.add('said'); await say(o[1] + '.'); row.children[k].classList.remove('said'); } if (alive(me) && !done) { stop(); stop = nudge(me, 12, () => { first = false; clean = false; ses.hints++; row.querySelector('[data-ok]').classList.add('glow'); say(q.ask); }); } };
+      ask(); };
+    show();
+  });
+  if (!chain) await say(any(['Story time.', "Here's a story."])); else await say('Here is the next story.');
+  for (at = 0; at < st.pages.length; at++) { if (!alive(me)) return; await tellPage(at); for (const q of st.qs.filter(x => x.after === at)) { if (!alive(me)) return; await askQ(q); } }
+  if (!alive(me)) return;
+  S.update(s => { s.adv.stories = { ...(s.adv.stories || {}), [st.id]: new Date().toISOString() }; });
+  S.addLog({ kind: 'worldstory', title: `Story: ${st.title}`, touchpoint: P.sitting() === 'am' ? 'morning' : 'afternoon', outcome: 'listened', note: `${firstTry} of ${st.qs.length} questions right first time. Level ${L}.` });
+  backdrop(); layer({ title: st.title, cls: 'veil', mid: [pic(st.pic, 240), h('div', { class: 'big-word' }, 'The end')] }); cheer(); await say('The end.'); await step('reels', clean, me);
+  if (!alive(me)) return;
+  if (L === 5) return Kid.askScreen({ title: 'Story', prompt: 'What was the most interesting part? Tell me in your own words.', show: 'The best part?', icon: st.pic, alone: true, onAnswer: a => { S.addLog({ kind: 'worldstory', title: `Story: ${st.title}, in her own words`, touchpoint: 'afternoon', answers: [{ text: a.text || '', audioId: a.audioId || null }], outcome: 'answered' }); next(); }, onSkip: next });
+  next();
+  function next() { const more = list.some(x => x.id !== st.id && !(S.get().adv.stories || {})[x.id]); if (H.on() && !chain && more && !playOver()) return storyGame(1); backToHub(); }
 }
 
 // Game 5: find out something new. Facts she hasn't met come first, then they return as questions, longest ago first.
 async function exploreGame(round = 0) {
-  const me = ++live, L = Lv.level('explore'), rounds = L > 2 ? 4 : 3; if (round >= rounds || (round && playOver())) return backToHub();
+  const me = ++live, L = Lv.level('explore'), rounds = more(L > 2 ? 4 : 3); if (round >= rounds || (round && playOver())) return backToHub();
+  const tf = K.content(ses.world, 'truths'), tfNext = tf.filter(x => !S.get().adv.known[x.id])[0] || tf.slice().sort((a, b) => ((S.get().adv.known[a.id] || {}).last < (S.get().adv.known[b.id] || {}).last ? -1 : 1))[0];
+  if (round % 2 === 1 && tfNext) return truthRound(tfNext, me, () => exploreGame(round + 1));
   const known = S.get().adv.known, all = K.content(ses.world, 'explore'), unseen = all.filter(x => !known[x.id]), old = all.filter(x => known[x.id] && known[x.id].at < S.today()).sort((a, b) => (known[a.id].last < known[b.id].last ? -1 : 1));
   const review = !unseen.length || (L > 2 && round === 3), it = review ? old[0] || all.filter(x => known[x.id]).sort((a, b) => (known[a.id].last < known[b.id].last ? -1 : 1))[0] : unseen[0]; if (!it) return backToHub();
   const guess = !review && L > 3, opts = shuffle([it.opts[0], ...shuffle(it.opts.slice(1)).slice(0, L === 1 ? 1 : L === 5 ? 3 : 2)]); let clean = true;
@@ -402,6 +420,45 @@ async function exploreGame(round = 0) {
   const ask = async () => { await say(lead + it.ask); for (const [i, o] of opts.entries()) { if (!alive(me) || done || row.children[i].classList.contains('away')) continue; row.children[i].classList.add('said'); await say(o[1] + '.'); row.children[i].classList.remove('said'); } if (alive(me) && !done) arm(); };
   layer({ title: 'Explore', cls: 'veil', onExit: () => hub(ses.world, true), again: ask, mid: [pic(L === 1 && !review ? it.pic : 'idea', 150), h('div', { class: 'mid-word' }, it.ask), row] }); ask();
 }
+
+// True or not true? Two big buttons. Either way she hears the real answer.
+function truthRound(it, me, then) {
+  backdrop(); let done = false, stop = () => {};
+  const meet = right => S.update(s => { const k = s.adv.known[it.id] || { n: 0, right: 0, at: S.today() }; s.adv.known[it.id] = { ...k, n: k.n + 1, right: k.right + (right ? 1 : 0), last: new Date().toISOString() }; });
+  const choose = async (yes, b) => { if (done) return; done = true; stop(); const right = yes === it.truth; b.classList.add(right ? 'right' : 'sel'); meet(right);
+    if (right) { cheer(); await say(it.truth ? "Yes, that's true." : "Yes, that's not true."); } else { FX.play('pop'); await say(it.truth ? 'Good guess. It is true.' : 'Good guess. It is not true.'); }
+    if (!alive(me)) return; await step('explore', right, me); if (!alive(me)) return;
+    layer({ title: 'Explore', cls: 'veil', onExit: () => hub(ses.world, true), again: () => say(it.say), mid: [pic(it.pic, 250), h('div', { class: 'big-word' }, it.show)], foot: big('Next', () => { V.stopSpeaking(); then(); }) }); say(it.say); };
+  const row = h('div', { class: 'picks' }, [[true, '✓', 'True'], [false, '✗', 'Not true']].map(([v, m, w]) => h('button', { class: 'pick wide truth', 'data-ok': v === it.truth ? '1' : null, onclick: e => choose(v, e.currentTarget) }, h('span', { class: 'truth-mark' }, m), h('span', {}, w))));
+  const ask = async () => { await say('True or not true?'); if (alive(me) && !done) await say(it.claim); if (alive(me) && !done) { stop(); stop = nudge(me, 12, () => say(it.claim)); } };
+  layer({ title: 'Explore', cls: 'veil', onExit: () => hub(ses.world, true), again: ask, mid: [pic(it.pic, 170), h('div', { class: 'big-word story-line' }, it.claim), row] }); ask();
+}
+
+// ---------- holiday mode: get up and move, then a break away from the screen ----------
+// The break clock starts at once, so it runs out even if she skips the moves or leaves the iPad.
+export function moveBreak(then) {
+  bank(); endPlayLog(); ses = null; FX.music(false); H.startBreak(); S.addLog({ kind: 'break', touchpoint: 'afternoon', note: `Holiday mode: move, then ${H.breakMins()} minutes away from the screen` });
+  const list = H.pickMoves(); let i = 0;
+  const next = () => { ++live; backdrop(); const m = list[i++]; if (!m) return breakScreen(then);
+    layer({ title: 'Move', cls: 'veil', again: () => say(m.say), mid: [pic(m.icon, 240), h('div', { class: 'big-word' }, m.show)], foot: big('Done ✓', () => { FX.play('win'); next(); }) }); say(m.say); };
+  ++live; backdrop(); const text = list.length ? 'Time to get up and move. A grown-up stays close.' : 'Break time. Put the iPad down and go and find a grown-up.';
+  layer({ title: 'Move', cls: 'veil', again: () => say(text), mid: [girlsPic(230), h('div', { class: 'big-word' }, list.length ? 'Time to move' : 'Break time')], foot: big(list.length ? "Let's go" : 'OK', next) }); say(text);
+}
+export function breakScreen(then) {
+  const me = ++live; FX.music(false); Stage.setScene(reefScene({ calm: true, fish: false })); let iv = 0;
+  const num = h('div', { class: 'break-count' }), lab = h('div', { class: 'mid-word' }, ''), text = 'Now rest away from the screen. Come back when the timer is done.';
+  const back = async () => { H.endBreak(); FX.play('open'); layer({ title: '', mid: [h('div', { class: 'spacer' }), girlsPic(230), h('div', { class: 'big-word' }, 'Welcome back')], foot: big('Keep going', () => { live++; then(); }) }); await say("Break's over. Welcome back."); };
+  const upd = () => { if (!alive(me)) return clearInterval(iv); const ms = H.leftMs(); if (ms <= 0) { clearInterval(iv); return back(); } const m = Math.ceil(ms / 60000); num.textContent = m; lab.textContent = m === 1 ? 'minute left' : 'minutes left'; };
+  layer({ title: 'Break', again: () => say(text), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, 'Rest your eyes'), num, lab], foot: h('button', { class: 'grownup', 'aria-label': 'Grown-ups: press and hold', ...Kid.holdHandlers(() => { live++; location.hash = '#/parent'; }) }, 'Hold: grown-ups') });
+  iv = setInterval(upd, 5000); upd(); if (H.leftMs() > 0) say(text);
+}
+// The day's limit in holiday mode. A parent can give more time from the parent view.
+export function dayOver() {
+  ++live; backdrop(); FX.music(false); endPlayLog(); ses = null; const text = "That's all for today. You did lots. See you tomorrow.";
+  layer({ title: '', again: () => say(text), mid: [h('div', { class: 'spacer' }), girlsPic(230), h('div', { class: 'big-word' }, 'See you tomorrow')], foot: h('button', { class: 'grownup', 'aria-label': 'Grown-ups: press and hold', ...Kid.holdHandlers(() => { live++; location.hash = '#/parent'; }) }, 'Hold: grown-ups') }); say(text);
+}
+// Called by the use clock when a break is due and she is somewhere it can start.
+export function moveNow() { const w = ses && ses.world; moveBreak(() => (w ? hub(w, true) : map(false))); }
 
 // ---------- calm break ----------
 // A short break about every 15 minutes: one before the quest and one after it.
@@ -463,13 +520,13 @@ export function surprise(world, next) {
     draw(g, 'chest', W / 2, H * .5, H * .34, { t, open: opened ? 1 : hold * .3 }); if (opened) draw(g, c.pic, W / 2, H * (.46 - .2 * rise), H * .4 * rise, { t, color: c.color }); drawSparks(g, 0); };
   Stage.setScene(sc);
   const holdBtn = h('button', { class: 'btn-big', onpointerdown: () => { down = true; }, onpointerup: () => { down = false; }, onpointerleave: () => { down = false; } }, 'Press and hold');
-  layer({ title: 'A find', mid: h('div', { class: 'spacer' }), foot: holdBtn }); say('You found something. Press and hold to open it.');
+  layer({ title: "Today's chest", mid: h('div', { class: 'spacer' }), foot: holdBtn }); say("You did your quest, so here is today's chest. Inside is a pearl and a find. Press and hold to open it.");
   nudge(me, 12, () => { if (!opened) { hold = Math.max(hold, .6); down = true; say("Let me help."); } });
   async function openIt() {
     opened = true; down = false; FX.play('open'); cheer(); const n = K.addPearl(world); S.update(s => { S.day().pearl = world; s.adv.crew.push({ id: c.id, of: c.of, pic: c.pic, color: c.color, name: c.name, say: c.say, world }); });
     const i = K.WORLDS.findIndex(w => w.id === world), nx = K.WORLDS[i + 1], opens = nx && n === K.PEARLS_TO_OPEN && K.canPlay(nx), deeper = n % K.PEARLS_TO_OPEN === 0;
     layer({ title: '', again: () => say(c.say), mid: [h('div', { class: 'spacer' }), h('div', { class: 'big-word' }, c.name), h('div', { class: 'pearls' }, Array.from({ length: K.PEARLS_TO_OPEN }, (_, k) => h('span', { class: k < K.lit(n) ? 'on' : '' })))], foot: big('Next', () => freePlay(next)) });
-    await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : deeper ? 'Five more pearls. This world keeps growing.' : 'And you earned a pearl.');
+    await wait(700); if (!alive(me)) return; await say(c.say); if (alive(me)) await say(opens ? 'Five pearls. You opened a new world.' : deeper ? 'Five more pearls. This world keeps growing.' : "And here is today's pearl. Your find is saved in My finds.");
   }
 }
 function freePlay(next) {
@@ -485,10 +542,20 @@ function video(id, end, start, mins) {
   setTimeout(() => { if (alive(me)) { live++; end(); } }, Math.max(1, mins - minutes(start)) * 60000);
 }
 
-// ---------- my crew and gallery ----------
-function crewPage() {
-  live++; backdrop(); const s = S.get().adv; const text = 'These are your finds. Tap one to hear about it.';
+// ---------- my finds: her collection ----------
+// Every day she does her quest she opens a chest: a pearl, and a find from that world. Here she sees what she has
+// found in each world, what is still to find, and the pictures she kept from Create. Tapping a find says its fact again.
+const FINDS_WHY = 'Every day you do your quest, you open a chest. Inside is a pearl and a find. Tap a find to hear about it.';
+function crewPage(world = ses.world) {
+  live++; backdrop(); const s = S.get().adv, got = s.crew.filter(c => (c.world || 'underwater') === world), all = K.content(world, 'creatures'), has = c => got.some(x => (x.of || x.id) === c.id);
+  const worlds = K.WORLDS.filter(w => K.canPlay(w) && K.isOpen(w.id)), name = K.WORLDS.find(w => w.id === world).name, found = all.filter(has).length;
+  const text = found ? `${FINDS_WHY}` : 'No finds here yet. Do your quest to open a chest. Inside is a pearl and a find.';
   mount(h('main', { class: 'kid' }, h('div', { class: 'kid-top' }, h('button', { class: 'home-btn', 'aria-label': 'Back', onclick: () => hub(ses.world, true) }, '✕'), h('div', { class: 'kid-top-title' }, 'My finds'), h('button', { class: 'again', 'aria-label': 'Say it again', onclick: () => say(text) }, soundIcon())),
-    h('div', { class: 'crew' }, [...s.crew].reverse().map(c => h('button', { class: 'pick wide', onclick: () => { FX.play(c.pic in FX.LENGTH ? c.pic : 'swoosh'); wait(500).then(() => say(c.say)); } }, pic(c.pic, 140, { color: c.color }), h('span', {}, c.name))), [...s.art].reverse().map(a => h('img', { class: 'art', src: a, alt: 'Art she made' })))));
+    worlds.length > 1 ? h('div', { class: 'chips finds-worlds' }, worlds.map(w => h('button', { class: 'chip' + (w.id === world ? ' sel' : ''), onclick: () => { FX.play('pop'); crewPage(w.id); } }, w.name))) : null,
+    h('div', { class: 'mid-word finds-count' }, `${name}: ${found} of ${all.length} found`),
+    h('div', { class: 'crew' }, all.map(c => { const mine = got.filter(x => (x.of || x.id) === c.id).at(-1); return mine
+      ? h('button', { class: 'pick wide', onclick: () => { FX.play(c.pic in FX.LENGTH ? c.pic : 'swoosh'); wait(500).then(() => say(mine.say)); } }, pic(c.pic, 140, { color: mine.color }), h('span', {}, c.name))
+      : h('button', { class: 'pick wide soon', 'aria-label': 'Not found yet', onclick: () => { FX.play('soft'); say('Not found yet. Do your quest to open a chest.'); } }, h('span', { class: 'secret' }, '?'), h('span', {}, 'Not found yet')); })),
+    s.art.length ? [h('div', { class: 'mid-word' }, 'My drawings'), h('div', { class: 'crew' }, [...s.art].reverse().map(a => h('img', { class: 'art', src: a, alt: 'A picture she made' })))] : null));
   say(text);
 }

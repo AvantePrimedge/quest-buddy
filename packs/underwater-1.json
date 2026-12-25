@@ -47,6 +47,39 @@
     {"id": "u1-light", "pic": "angler", "show": "Living lights", "say": "Deep down, many animals make their own light.", "ask": "Which one makes its own light?", "opts": [["angler", "Anglerfish"], ["turtle", "Sea turtle"], ["crab", "Crab"], ["seahorse", "Seahorse"]]},
     {"id": "u1-sound", "pic": "listen", "show": "Sound is fast in water", "say": "Sound travels about four times faster in water than in air.", "ask": "Where does sound travel faster?", "opts": [["wave", "In water"], ["cloud", "In the air"]]},
     {"id": "u1-salt", "pic": "wave", "show": "The sea is salty", "say": "Rivers carry salt from rocks into the sea.", "ask": "Where does the salt in the sea come from?", "opts": [["", "Rocks"], ["", "Fish"], ["", "Clouds"], ["", "Ships"]]},
-    {"id": "u1-most", "pic": "earth", "show": "Mostly sea", "say": "Most of the Earth is covered by sea.", "ask": "What covers most of the Earth?", "opts": [["wave", "Sea"], ["snow", "Ice"], ["", "Forest"], ["", "Sand"]]}
+    {"id": "u1-most", "pic": "earth", "show": "Mostly sea", "say": "Most of the Earth is covered by sea.", "ask": "What covers most of the Earth?", "opts": [["wave", "Sea"], ["snow", "Ice"], ["", "Forest"], ["", "Sand"]]},
+    {"id": "u1-x-manta", "pic": "manta", "show": "Manta rays are huge", "say": "A manta ray can be wider than a car. It glides through the water like a bird.", "ask": "Which one glides like a bird?", "opts": [["manta", "Manta ray"], ["crab", "Crab"], ["star", "Sea star"], ["octopus", "Octopus"]]},
+    {"id": "u1-x-clown", "pic": "fish", "show": "Clownfish and anemones", "say": "A clownfish lives safely among the stinging arms of a sea anemone.", "ask": "Where does a clownfish live?", "opts": [["", "In a sea anemone"], ["", "In a cave on land"], ["", "In a tree"], ["", "In the sand"]]},
+    {"id": "u1-x-shark", "pic": "fish", "show": "Sharks have no bones", "say": "A shark has no bones. Its skeleton is made of cartilage, the bendy stuff in your ears.", "ask": "What is a shark's skeleton made of?", "opts": [["", "Bendy cartilage"], ["", "Wood"], ["", "Metal"], ["", "Shells"]]}
+  ],
+  "story": [
+    {"id": "st-u1", "title": "Down to the deep", "pic": "angler",
+     "pages": [
+      {"pic": "boat", "show": "A trip to the deep", "say": "You and your sister climb into a small submarine. It has thick walls and a round window at the front. Today you are going down, down, down, to the deep sea."},
+      {"pic": "fish", "show": "Bright water at the top", "say": "Near the top, the water is bright and blue. Sunlight shines in. Schools of fish flash silver as they turn together, like one big animal."},
+      {"pic": "turtle", "show": "A sea turtle", "say": "A sea turtle glides past the window. Sea turtles breathe air, so they swim up to the top to take a breath. Then they dive down again to look for food."},
+      {"pic": "wave", "show": "Getting darker", "say": "The submarine sinks deeper. The blue turns darker and darker. Sunlight can only reach the top part of the sea. Below that, it is dark all the time."},
+      {"pic": "jelly", "show": "Lights in the dark", "say": "Your sister points. Tiny lights are blinking outside. A jellyfish is glowing. Many deep sea animals make their own light. Scientists call this bioluminescence."},
+      {"pic": "angler", "show": "The anglerfish", "say": "Then you see an anglerfish. She has a glowing light hanging over her head, like a fishing rod. Small fish swim towards the light, and snap! She eats them."},
+      {"pic": "squid", "show": "A giant eye", "say": "Something huge moves in the dark. It is a giant squid. Its eyes are as big as dinner plates. Big eyes help it see in the deep, dark water."},
+      {"pic": "bubbles", "show": "Water pushes hard", "say": "Down here, the water pushes very hard on everything. That is called pressure. The submarine has thick, strong walls so the water cannot squash it."},
+      {"pic": "octopus", "show": "A clever octopus", "say": "On the sea floor, an octopus is hiding in a shell. An octopus has eight arms and three hearts. It is very clever. It can even open a jar."},
+      {"pic": "whale", "show": "The biggest animal", "say": "On the way up, a blue whale swims past. It is the biggest animal that has ever lived, bigger than any dinosaur. Its heart alone is bigger than you are."},
+      {"pic": "listen", "show": "Whale songs", "say": "The whale sings a long, low song. Sound travels far under water, so other whales can hear it from very far away."},
+      {"pic": "seahorse", "show": "A seahorse dad", "say": "Near the top, a seahorse holds on to sea grass with its curly tail. In seahorse families, the dad carries the babies until they are born."},
+      {"pic": "star", "show": "Time to go up", "say": "It is time to go home. The submarine rises slowly towards the light. You and your sister wave goodbye to the deep. What an adventure."}
+     ],
+     "qs": [
+      {"after": 2, "page": 2, "ask": "Why does the sea turtle swim up to the top?", "opts": [["", "To breathe air"], ["", "To sleep"], ["", "To find shells"], ["", "To get warm"]]},
+      {"after": 4, "page": 4, "ask": "What do many deep sea animals make?", "opts": [["idea", "Their own light"], ["bubbles", "Bubbles"], ["note", "Music"], ["wave", "Waves"]]},
+      {"after": 6, "page": 6, "ask": "Why does the giant squid have big eyes?", "opts": [["", "To see in the dark"], ["", "To look scary"], ["", "To find the Sun"], ["", "To swim faster"]]},
+      {"after": 8, "page": 8, "ask": "How many hearts does an octopus have?", "opts": [["", "Three"], ["", "One"], ["", "Two"], ["", "Eight"]]},
+      {"after": 11, "page": 11, "ask": "Who carries the babies in a seahorse family?", "opts": [["", "The dad"], ["", "The mum"], ["", "A crab"], ["", "Nobody"]]}
+     ]}
+  ],
+  "truths": [
+    {"id": "u1-t-whale", "pic": "whale", "show": "Whales breathe air", "claim": "A whale is a fish.", "truth": false, "say": "A whale is not a fish. It is a mammal, and it breathes air, like us."},
+    {"id": "u1-t-octo", "pic": "octopus", "show": "Three hearts", "claim": "An octopus has three hearts.", "truth": true, "say": "An octopus really does have three hearts, and blue blood."},
+    {"id": "u1-t-sea", "pic": "earth", "show": "Mostly ocean", "claim": "Most of the Earth is covered by ocean.", "truth": true, "say": "About seven tenths of the Earth is covered by ocean."}
   ]
 }

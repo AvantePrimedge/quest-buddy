@@ -155,3 +155,12 @@ export function starterChores() {
     { id: 'c2', kidId: 'her', title: 'Chore 2 (to choose)', icon: '🧺', when: 'afternoon', value: null },
   ];
 }
+
+// Moves for the start of a holiday-mode break. All start unticked: a parent ticks the ones her therapists agree with.
+export const DEFAULT_MOVES = [
+  { id: 'm-reach', icon: 'star', show: 'Reach up high', say: 'Stand up, or sit tall. Reach both arms up high, like a sea star. Hold it, and count to five.', ok: false },
+  { id: 'm-water', icon: 'tap', show: 'Get a drink of water', say: 'Walk to the kitchen and get a drink of water. Take your time.', ok: false },
+  { id: 'm-shoulders', icon: 'wave', show: 'Roll your shoulders', say: 'Roll your shoulders slowly, five times. Then roll them the other way.', ok: false },
+  { id: 'm-window', icon: 'cloud', show: 'Look out a window', say: 'Walk to a window. Find three things you can see outside. Tell a grown-up what they are.', ok: false },
+  { id: 'm-hands', icon: 'hands', show: 'Shake out your hands', say: 'Shake out your hands. Wiggle your fingers. Then stretch them wide.', ok: false },
+];

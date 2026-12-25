@@ -15,6 +15,7 @@ import { tickChore } from './kid.js';
 import { toCSV } from './report.js';
 import { backupCard, restoreControl, forgetKey } from './backup.js';
 import * as Lock from './lock.js';
+import * as H from './holiday.js';
 import { preview as tryWorld } from './preview.js';
 import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan.js';
 
@@ -116,6 +117,7 @@ const VIEWS = {
       K.waiting().length ? card(h('h2', {}, 'New activities are waiting'), h('p', {}, K.waiting().map(p => `${p.title} (${K.WORLDS.find(w => w.id === p.world).name})`).join(', '), '. She sees them once you approve them.'), h('a', { class: 'btn primary', href: '#/parent/worlds' }, 'Review')) : null,
       [5, 6, 0].includes(new Date().getDay()) ? weeklyCard() : null,
       stale ? card(h('h2', {}, '💾 Time to back up'), h('p', {}, lb ? `Last backup ${fmtDate(lb)}.` : 'No backup yet.', ' Her log lives only on this iPad. If the iPad is lost or reset, it\'s gone.'), h('a', { class: 'btn primary', href: '#/parent/log' }, 'Back up now')) : null,
+      holidayCard(),
       card(h('h2', {}, fmtDate(S.today())),
         h('div', { class: 'facts' },
           h('div', {}, h('b', {}, 'Energy: '), e ? `${e.face} ${e.label} (${e.load})` : 'Not checked in yet'),
@@ -129,7 +131,6 @@ const VIEWS = {
         field('After-school quest', select([['', `Auto: ${aft.core ? aft.core.title : 'none approved'}`], ...aftAll.map(q => [q.id, `${q.title}${q.stretch ? ' (stretch)' : ''}`])], d.pin || '', v => { S.update(() => { d.pin = v || null; }); route('today'); })),
         h('div', { class: 'muted small' }, `Life skill quest: ${aft.trackQ ? aft.trackQ.title : 'none approved for this week'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
         field('Big quest', select([['', `Auto: ${(P.chooseBig() || {}).title || 'none approved'}`], ...bigAll.map(q => [q.id, q.title])], d.pinBig || '', v => { S.update(() => { d.pinBig = v || null; }); route('today'); })),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.settings.holidayMode ? true : null, onchange: ev => { S.update(st => { st.settings.holidayMode = ev.target.checked; }); route('today'); } }), ' School holidays (show Big quest every day)'),
         field('Life skill this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
       trialCard(),
       gaps.length ? card(h('h2', {}, 'Gaps to fill'), h('ul', {}, [...new Set(gaps)].map(g => h('li', {}, g))), h('a', { class: 'btn', href: '#/parent/quests' }, 'Go to quests')) : null,
@@ -355,7 +356,13 @@ const VIEWS = {
         field('End video (optional YouTube link)', h('input', { value: st.endVideo, placeholder: 'https://youtu.be/…', onchange: e => { const v = e.target.value.trim(); if (v && !videoId(v)) return toast('Paste a link to one YouTube video'); S.update(x => { x.settings.endVideo = v; }); } }), 'Shown inside the app at the end, whether she finished or just tried. It needs the internet, loads from YouTube, and stops when the surprise time is up.'),
         field('Thinking time before ideas appear (seconds)', h('input', { type: 'number', min: 3, max: 30, value: st.thinkSeconds, onchange: e => S.update(x => { x.settings.thinkSeconds = Math.max(3, +e.target.value || 8); }) })),
         field('Break reminder every (minutes)', h('input', { type: 'number', min: 5, max: 60, value: st.breakMinutes, onchange: e => S.update(x => { x.settings.breakMinutes = Math.max(5, +e.target.value || 15); }) })),
+        h('h3', {}, 'Weekend and holiday mode'),
+        field('Play before a move break (minutes)', h('input', { type: 'number', min: 10, max: 60, value: st.holidayPlay, onchange: e => S.update(x => { x.settings.holidayPlay = Math.min(60, Math.max(10, +e.target.value || 30)); }) }), 'Tired days use two thirds of this.'),
+        field('Break away from the screen (minutes)', h('input', { type: 'number', min: 5, max: 60, value: st.holidayBreak, onchange: e => S.update(x => { x.settings.holidayBreak = Math.min(60, Math.max(5, +e.target.value || 15)); }) })),
+        field('Most in one day (minutes, 0 for no limit)', h('input', { type: 'number', min: 0, max: 600, step: 15, value: st.holidayDayMax, onchange: e => S.update(x => { x.settings.holidayDayMax = Math.min(600, Math.max(0, Math.round(+e.target.value || 0))); }) }), 'Counts only time she is using it. Breaks don\'t count.'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayHalfRest !== false ? true : null, onchange: e => S.update(x => { x.settings.holidayHalfRest = e.target.checked; }) }), ' A short calm rest halfway through each block (the brief\'s rule: no more than 15 minutes without a break)'),
         field('Track rotation week 1 starts', h('input', { type: 'date', value: st.trackStart, onchange: e => S.update(x => { x.settings.trackStart = e.target.value; }) }), 'Safety → money → body and growing up → friendships → faith and values → repeat.')),
+      movesCard(),
       card(h('h2', {}, 'Security and data'),
         h('div', { class: 'row gap wrap' },
           h('button', { class: 'btn', onclick: () => gate(() => route('settings'), true) }, 'Change PIN'),
@@ -366,6 +373,33 @@ const VIEWS = {
     ];
   },
 };
+
+// ---------- weekend and holiday mode ----------
+function holidayCard() {
+  const st = S.get().settings, d = S.day(), on = H.on(), mins = Math.round(d.hUsed || 0), t = n => (n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`);
+  return card(h('h2', {}, 'Weekend and holiday mode'),
+    h('p', { class: 'muted' }, `Instead of two short sittings, she plays in ${st.holidayPlay}-minute blocks. Then the app asks her to get up and move, and locks for a ${st.holidayBreak}-minute break before she can carry on. Stories, Explore, games and the quest are longer, and the big quest comes every day.`),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayMode ? true : null, onchange: e => { S.update(x => { x.settings.holidayMode = e.target.checked; }); route('today'); } }), ' On now (school holidays)'),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayWeekends ? true : null, onchange: e => { S.update(x => { x.settings.holidayWeekends = e.target.checked; }); route('today'); } }), ' Turn on by itself every Saturday and Sunday'),
+    on ? h('div', { class: 'facts' },
+      h('div', {}, h('b', {}, 'Today: '), `${t(mins)} used${H.dayMax() ? ` of ${t(H.dayMax())}` : ''} · ${d.hBreaks || 0} move break${d.hBreaks === 1 ? '' : 's'}`),
+      H.resting() ? h('div', {}, h('b', {}, 'On a break until '), fmtTime(new Date(d.hBreakUntil).toISOString()), ' ', h('button', { class: 'btn', onclick: () => { H.endBreak(); toast('Break ended'); route('today'); } }, 'End the break now')) : null,
+      H.dayDone() ? h('div', {}, h('b', {}, 'Done for today. '), h('button', { class: 'btn', onclick: () => { H.extend(30); toast('30 more minutes'); route('today'); } }, 'Give 30 more minutes')) : null) : null,
+    H.moves().length ? null : h('p', { class: 'warn-text' }, 'No moves ticked yet, so breaks just ask her to put the iPad down and find a grown-up. ', h('a', { href: '#/parent/settings' }, 'Choose moves in Settings')));
+}
+function movesCard() {
+  const st = S.get().settings, list = st.moves || [];
+  const save = () => S.update(x => { x.settings.moves = list; });
+  return card(h('h2', {}, 'Moves for holiday-mode breaks'),
+    h('p', { class: 'muted' }, 'At each break the voice reads two ticked moves, a different pair each time. Ask her exercise physiologist or play physio which are safe, and change the words to match. Nothing is used until you tick it. A grown-up stays close.'),
+    list.map((m, i) => h('div', { class: 'move-row' },
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: m.ok ? true : null, onchange: e => { m.ok = e.target.checked; save(); } }), ' Use'),
+      h('input', { value: m.show, 'aria-label': 'Short name', onchange: e => { m.show = e.target.value.trim() || m.show; save(); } }),
+      h('textarea', { rows: 2, 'aria-label': 'What the voice says', onchange: e => { m.say = e.target.value.trim() || m.say; save(); } }, m.say),
+      h('button', { class: 'btn small danger', onclick: () => { list.splice(i, 1); save(); route('settings'); } }, 'Remove'))),
+    h('button', { class: 'btn', onclick: () => { list.push({ id: S.uid('m'), icon: 'star', show: 'New move', say: 'Describe the move in one or two short sentences.', ok: false }); save(); route('settings'); } }, 'Add a move'),
+    h('p', { class: 'muted small' }, 'Moves you write or change are read by the iPad voice, not the recorded one.'));
+}
 
 // ---------- helpers ----------
 function setupChecklist() {

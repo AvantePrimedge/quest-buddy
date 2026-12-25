@@ -31,13 +31,14 @@ The first time she opens it, she styles and names two girls: herself and her sis
 | **Chores** | Her part of the family roster. |
 | **Story** (evening) | Recap of her wins, "Show the family" on Sundays, then Audible. |
 | **More** | Appears once the day's world quest is done: the week's track activity, the stretch quest and afternoon chores. |
-| **Weekends and holidays** | The same two sittings at any time of day. On Saturday and Sunday the big quest takes the quest spot once one is approved, and a Write button opens the pages to print. In the holidays the big quest has its own button. |
+| **Weekends and holidays** | The same two sittings at any time of day. On Saturday and Sunday the big quest takes the quest spot once one is approved, and a Write button opens the pages to print. |
+| **Weekend and holiday mode** (a parent switches it on, or sets it for every weekend) | One long sitting instead of two. She plays in 30-minute blocks, with a short calm rest halfway. Then the voice asks her to get up and move (only moves a parent has ticked), and the app locks for a 15-minute break away from the screen. Closing the app doesn't skip it. Games have more rounds, two stories play back to back, and the big quest comes every day. A day limit (3 hours of use by default) ends the day; a parent can add 30 minutes. Tired days use 20-minute blocks. All times are in Settings. |
 
 **A world a week.** The week's topic is a world, with five ideas, one a day. All seven are on, each with two topics (`packs/index.json` lists what's on). A world needs a parent's approval before she can enter it. Parents choose the order in the learning plan. *My topics* shows her what she has explored, with no scores. The week's life-skill track takes every second day's quest when a quest for it is approved. It isn't announced to her.
 
 **Say it, then write it.** Three pages per topic. She answers out loud, a grown-up checks the words, and the page prints them large for her to copy. Tired days drop to tracing. There are five levels: trace, copy, copy and add (where she starts), key words, on her own. An OT can advise which fits.
 
-**Games:** Listen (guess the sound), Feed or Pack (remember an order), Create (mirror drawing in light that plays notes) and Story (spin a scene, watch it, say how it feels). Listen and Feed get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
+**Games:** Listen (guess the sound), Feed or Pack (remember an order), Create (mirror drawing in light that plays notes, following a colour pattern), Story (a 3-minute story from the world, told by the voice, with five questions along the way; a miss replays the part with the answer) and Explore (new facts, recall, and true-or-not rounds). Listen and Feed get harder after three clean wins and easier after two rounds that needed help. Nothing is marked wrong.
 
 **The app steps in.** After about 9 seconds of quiet in a game, or 45 seconds in a real task, the app offers a hint. The app is an aid: its hints are counted apart and never as prompts.
 
@@ -49,7 +50,7 @@ The first time she opens it, she styles and names two girls: herself and her sis
 
 **Experiments.** Each world can hold a science experiment, done with a grown-up. It shows as a button in that world once a parent approves it, and never replaces the day's quest.
 
-**Pearls and worlds.** A parent can open any world at any time, or preview it on a copy where nothing is saved. One pearl a day, whether she finished or tried, on tired days too. If she only did the morning, the pearl is waiting next time. A world opens in its own week, or sooner with five pearls from the world before it. An open world without an approved pack says "Nearly ready".
+**Pearls and worlds.** Each day she does her quest (finishing or trying) she opens a chest: one pearl and one find. The map shows her pearls, what five of them open, and whether today's pearl is still waiting. *My finds* shows what she has found in each world and what is still to find. A parent can open any world at any time, or preview it on a copy where nothing is saved. One pearl a day, whether she finished or tried, on tired days too. If she only did the morning, the pearl is waiting next time. A world opens in its own week, or sooner with five pearls from the world before it. An open world without an approved pack says "Nearly ready".
 
 Rules on every quest:
 

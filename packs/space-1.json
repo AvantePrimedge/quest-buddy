@@ -44,6 +44,39 @@
     {"id": "s1-black", "pic": "luna", "show": "A black sky", "say": "The Moon has no air, so its sky is black, even in the daytime.", "ask": "What colour is the sky on the Moon?", "opts": [["", "Black"], ["", "Blue"], ["", "Red"], ["", "Green"]]},
     {"id": "s1-walk", "pic": "flag", "show": "People on the Moon", "say": "People first walked on the Moon in 1969.", "ask": "Where did people first walk in 1969?", "opts": [["luna", "The Moon"], ["mars", "Mars"], ["sun", "The Sun"], ["jupiter", "Jupiter"]]},
     {"id": "s1-minutes", "pic": "sun", "show": "Light takes time", "say": "Light from the Sun takes about eight minutes to reach us.", "ask": "How long does sunlight take to reach us?", "opts": [["", "Eight minutes"], ["", "One second"], ["", "One day"], ["", "One year"]]},
-    {"id": "s1-hot", "pic": "sun", "show": "The hottest planet", "say": "Venus is the hottest planet. Its thick clouds trap the heat.", "ask": "Which planet is the hottest?", "opts": [["", "Venus"], ["", "Mars"], ["", "Jupiter"], ["", "Earth"]]}
+    {"id": "s1-hot", "pic": "sun", "show": "The hottest planet", "say": "Venus is the hottest planet. Its thick clouds trap the heat.", "ask": "Which planet is the hottest?", "opts": [["", "Venus"], ["", "Mars"], ["", "Jupiter"], ["", "Earth"]]},
+    {"id": "s1-x-spot", "pic": "jupiter", "show": "A giant storm", "say": "Jupiter has a giant storm called the Great Red Spot. It is bigger than the Earth.", "ask": "What is the Great Red Spot?", "opts": [["storm", "A giant storm"], ["mars", "A red planet"], ["fire", "A fire"], ["star", "A star"]]},
+    {"id": "s1-x-mercury", "pic": "planet", "show": "Closest to the Sun", "say": "Mercury is the closest planet to the Sun, and the smallest.", "ask": "Which planet is closest to the Sun?", "opts": [["", "Mercury"], ["", "Earth"], ["", "Jupiter"], ["", "Neptune"]]},
+    {"id": "s1-x-shooting", "pic": "comet", "show": "Shooting stars", "say": "A shooting star is not a star. It is a small space rock burning up in our air.", "ask": "What is a shooting star?", "opts": [["comet", "A space rock burning up"], ["star", "A star falling"], ["planet", "A planet"], ["luna", "The Moon"]]}
+  ],
+  "story": [
+    {"id": "st-s1", "title": "A trip to the Moon", "pic": "luna",
+     "pages": [
+      {"pic": "rocket", "show": "Blast off", "say": "Three, two, one, blast off! You and your sister are inside a rocket. The engines roar, and the rocket pushes you back into your seats as it climbs into the sky."},
+      {"pic": "earth", "show": "Our blue planet", "say": "Soon you look out the window. There is the Earth, round and blue, with white swirls of cloud. Most of the Earth is covered by ocean. That is why it looks so blue."},
+      {"pic": "astronaut", "show": "Floating", "say": "Now your pencil floats away. So do you. In space, astronauts float because they are falling around the Earth all the time. Your sister does a slow somersault in the air."},
+      {"pic": "luna", "show": "The Moon", "say": "After three days, you reach the Moon. The Moon goes around the Earth. One trip takes about a month. It is much smaller than the Earth."},
+      {"pic": "sun", "show": "Moonlight", "say": "The Moon makes no light of its own. It shines because the Sun lights it up. When we see moonlight, we are really seeing sunlight bouncing off the Moon."},
+      {"pic": "rock", "show": "Grey and dusty", "say": "You land and step outside in your space suits. The ground is grey and dusty, covered in holes called craters. Rocks from space crashed here long ago and made them."},
+      {"pic": "flag", "show": "Footprints", "say": "You make footprints in the dust. There is no wind or rain on the Moon, so footprints can stay for millions of years. The first people walked on the Moon in 1969."},
+      {"pic": "star", "show": "A black sky", "say": "The sky is black, even in the daytime, because the Moon has no air. With no air, there is no sound either. You and your sister talk by radio inside your helmets."},
+      {"pic": "planet", "show": "Jumping high", "say": "Your sister tries to jump. She floats up high and drifts down slowly. The Moon's pull is much weaker than the Earth's, so you can jump about six times higher."},
+      {"pic": "earth", "show": "Earthrise", "say": "From the Moon, you watch the Earth rise over the grey hills. It looks like a blue and white marble, floating in the black sky."},
+      {"pic": "helmet", "show": "Space suits", "say": "Your space suit gives you air to breathe. It also keeps you safe from the Sun's strong rays, and from the cold in the shade."},
+      {"pic": "mars", "show": "The next trip", "say": "Your sister asks where people will go next. Scientists are planning trips to Mars one day. It would take about seven months just to get there."},
+      {"pic": "rocket", "show": "Home again", "say": "Time to go home. The rocket lifts off, and the Earth grows bigger in the window. You splash down in the ocean, where a ship is waiting for you."}
+     ],
+     "qs": [
+      {"after": 1, "page": 1, "ask": "Why does the Earth look blue from space?", "opts": [["wave", "It is mostly ocean"], ["sun", "The Sun is blue"], ["star", "It is painted"], ["cloud", "It is cold"]]},
+      {"after": 4, "page": 4, "ask": "Why does the Moon shine?", "opts": [["sun", "The Sun lights it up"], ["idea", "It has lamps"], ["fire", "It is on fire"], ["star", "It is a star"]]},
+      {"after": 6, "page": 6, "ask": "Why can footprints stay on the Moon for so long?", "opts": [["", "No wind or rain"], ["", "The dust is sticky"], ["", "People guard them"], ["", "It is too hot"]]},
+      {"after": 8, "page": 8, "ask": "What can you do six times higher on the Moon?", "opts": [["", "Jump"], ["", "Sing"], ["", "Sleep"], ["", "Swim"]]},
+      {"after": 11, "page": 10, "ask": "What does your space suit give you?", "opts": [["helmet", "Air to breathe"], ["bread", "Food"], ["note", "Music"], ["star", "Wings"]]}
+     ]}
+  ],
+  "truths": [
+    {"id": "s1-t-star", "pic": "sun", "show": "The Sun is a star", "claim": "The Sun is a star.", "truth": true, "say": "The Sun is a star. It is the closest star to us."},
+    {"id": "s1-t-moon", "pic": "luna", "show": "Sunlight on the Moon", "claim": "The Moon makes its own light.", "truth": false, "say": "The Moon makes no light. It shines because the Sun lights it up."},
+    {"id": "s1-t-sound", "pic": "listen", "show": "Space is silent", "claim": "You can hear loud bangs in space.", "truth": false, "say": "Space is silent. There is no air to carry sound."}
   ]
 }
