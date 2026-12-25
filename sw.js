@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'qb-v3.4.0';
+const VERSION = 'qb-v3.4.1';
 // Voice clips are named after their content and never change, so they outlive app updates.
 const AUDIO = 'qb-audio';
 // Pictures are kept the same way. Change the number when a picture that already exists is redrawn.
