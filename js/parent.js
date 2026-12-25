@@ -391,7 +391,7 @@ function movesCard() {
   const st = S.get().settings, list = st.moves || [];
   const save = () => S.update(x => { x.settings.moves = list; });
   return card(h('h2', {}, 'Moves for holiday-mode breaks'),
-    h('p', { class: 'muted' }, 'At each break the voice reads two ticked moves, a different pair each time. Ask her exercise physiologist or play physio which are safe, and change the words to match. Nothing is used until you tick it. A grown-up stays close.'),
+    h('p', { class: 'muted' }, 'At each break the voice reads two ticked moves, a different pair each time. These start switched on. Ask her exercise physiologist or play physio to review them, and untick or reword any they don't agree with. A grown-up stays close.'),
     list.map((m, i) => h('div', { class: 'move-row' },
       h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: m.ok ? true : null, onchange: e => { m.ok = e.target.checked; save(); } }), ' Use'),
       h('input', { value: m.show, 'aria-label': 'Short name', onchange: e => { m.show = e.target.value.trim() || m.show; save(); } }),
