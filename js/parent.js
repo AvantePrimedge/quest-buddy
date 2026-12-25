@@ -12,12 +12,16 @@ import { videoId } from './adventure.js';
 import { h, mount, toast, fmtDate, fmtTime, deliverFile, b64e, b64d } from './ui.js';
 import { SUPPORTS, TRACKS, TOUCHPOINTS, HELP, ENERGY } from './content.js';
 import { tickChore } from './kid.js';
-import { toCSV, backupJSON } from './report.js';
+import { toCSV } from './report.js';
+import { backupCard, restoreControl, forgetKey } from './backup.js';
+import * as Lock from './lock.js';
+import * as H from './holiday.js';
 import { preview as tryWorld } from './preview.js';
 import { PLAN_VIEWS, updatesCard, summaryCard as weeklyCard } from './parentplan.js';
 
 let unlockedAt = 0;
 const UNLOCK_MS = 10 * 60 * 1000;
+export function lock() { unlockedAt = 0; } // called whenever her side opens
 
 const goalName = id => { const g = S.get().goals.find(x => x.id === id); return g ? g.text : '— no goal —'; };
 const supName = id => (SUPPORTS.find(x => x.id === id) || {}).name || '—';
@@ -44,31 +48,45 @@ export function guard(fn) {
   unlockedAt = Date.now(); fn();
 }
 
-function gate(next) {
+function gate(next, change = false) {
   const s = S.get();
-  const setting = !s.settings.pinHash;
-  let first = null;
+  const setting = change || !s.settings.pinHash;
+  let first = null, busy = false;
   const input = h('input', { type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: 8, autocomplete: 'off', class: 'pin', 'aria-label': 'PIN' });
-  const msg = h('p', { class: 'muted' }, setting ? 'Choose a 4-digit parent PIN. She won\'t see the parent view without it.' : 'Enter the parent PIN.');
+  const msg = h('p', { class: 'muted' }, change ? 'Choose a new parent PIN, 4 to 8 digits. The old one works until you confirm this one.' : setting ? 'Choose a parent PIN, 4 to 8 digits. She won\'t see the parent view without it.' : 'Enter the parent PIN.');
+  const btn = h('button', { class: 'btn primary', onclick: () => go() }, setting ? 'Next' : 'Unlock');
+  // Counts down on screen, then lets you try again.
+  const paused = () => {
+    const ms = Lock.waitMs(); input.disabled = btn.disabled = ms > 0;
+    if (!ms) return false;
+    msg.textContent = `Too many wrong PINs. Try again in ${Lock.waitText(ms)}.`;
+    setTimeout(() => { if (!msg.isConnected || paused()) return; msg.textContent = 'Enter the parent PIN.'; input.focus(); }, 1000);
+    return true;
+  };
   const go = async () => {
     const v = input.value.trim();
+    if (busy) return;
     if (!/^\d{4,8}$/.test(v)) return toast('Use 4 to 8 digits');
     if (setting) {
       if (!first) { first = v; input.value = ''; msg.textContent = 'Type it again to confirm.'; return; }
       if (first !== v) { first = null; input.value = ''; msg.textContent = 'Didn\'t match. Choose a PIN again.'; return; }
       const hash = await S.hashPin(v);
       S.update(st => { st.settings.pinHash = hash; });
-      S.requestPersist();
-      unlockedAt = Date.now(); return next();
+      S.requestPersist(); Lock.clear();
+      unlockedAt = Date.now(); if (change) toast('PIN changed'); return next();
     }
-    if ((await S.hashPin(v)) === s.settings.pinHash) { unlockedAt = Date.now(); next(); }
-    else { input.value = ''; toast('Wrong PIN'); }
+    if (Lock.waitMs()) return paused();
+    busy = true; const left = Lock.miss(), ok = (await S.hashPin(v)) === s.settings.pinHash; busy = false;
+    if (ok) { Lock.clear(); unlockedAt = Date.now(); return next(); }
+    input.value = '';
+    if (!paused()) msg.textContent = `Wrong PIN. ${left} ${left === 1 ? 'try' : 'tries'} left before a short pause.`;
   };
   input.onkeydown = e => { if (e.key === 'Enter') go(); };
   mount(h('main', { class: 'adult gate' },
-    h('h1', {}, setting ? 'Set up the parent view' : 'Parent view'), msg, input,
-    h('div', { class: 'row gap' }, h('button', { class: 'btn primary', onclick: go }, setting ? 'Next' : 'Unlock'), h('a', { class: 'btn', href: '#/' }, 'Back')),
-    !setting ? h('p', { class: 'muted small' }, 'Forgot it? Settings can\'t be reached without the PIN. Restore a backup on a fresh install, or clear Safari website data for this site (this deletes everything).') : null));
+    h('h1', {}, change ? 'Change the parent PIN' : setting ? 'Set up the parent view' : 'Parent view'), msg, input,
+    h('div', { class: 'row gap' }, btn, change ? h('button', { class: 'btn', onclick: next }, 'Cancel') : h('a', { class: 'btn', href: '#/' }, 'Back')),
+    !setting ? h('p', { class: 'muted small' }, 'Forgot it? The PIN can\'t be reset here. Delete Quest Buddy from the Home Screen, add it again, choose a new PIN, then restore your last backup from Settings. Deleting the app deletes everything since that backup, and without a backup you lose it all. If it still asks for the old PIN, clear this site under Website Data in the iPad\'s Safari settings.') : null));
+  if (!setting) paused();
   setTimeout(() => input.focus(), 50);
 }
 
@@ -99,6 +117,7 @@ const VIEWS = {
       K.waiting().length ? card(h('h2', {}, 'New activities are waiting'), h('p', {}, K.waiting().map(p => `${p.title} (${K.WORLDS.find(w => w.id === p.world).name})`).join(', '), '. She sees them once you approve them.'), h('a', { class: 'btn primary', href: '#/parent/worlds' }, 'Review')) : null,
       [5, 6, 0].includes(new Date().getDay()) ? weeklyCard() : null,
       stale ? card(h('h2', {}, '💾 Time to back up'), h('p', {}, lb ? `Last backup ${fmtDate(lb)}.` : 'No backup yet.', ' Her log lives only on this iPad. If the iPad is lost or reset, it\'s gone.'), h('a', { class: 'btn primary', href: '#/parent/log' }, 'Back up now')) : null,
+      holidayCard(),
       card(h('h2', {}, fmtDate(S.today())),
         h('div', { class: 'facts' },
           h('div', {}, h('b', {}, 'Energy: '), e ? `${e.face} ${e.label} (${e.load})` : 'Not checked in yet'),
@@ -112,7 +131,6 @@ const VIEWS = {
         field('After-school quest', select([['', `Auto: ${aft.core ? aft.core.title : 'none approved'}`], ...aftAll.map(q => [q.id, `${q.title}${q.stretch ? ' (stretch)' : ''}`])], d.pin || '', v => { S.update(() => { d.pin = v || null; }); route('today'); })),
         h('div', { class: 'muted small' }, `Life skill quest: ${aft.trackQ ? aft.trackQ.title : 'none approved for this week'} · Stretch: ${aft.stretch ? aft.stretch.title : 'none approved'} (good days; offered on okay days; skipped on tired days)`),
         field('Big quest', select([['', `Auto: ${(P.chooseBig() || {}).title || 'none approved'}`], ...bigAll.map(q => [q.id, q.title])], d.pinBig || '', v => { S.update(() => { d.pinBig = v || null; }); route('today'); })),
-        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.settings.holidayMode ? true : null, onchange: ev => { S.update(st => { st.settings.holidayMode = ev.target.checked; }); route('today'); } }), ' School holidays (show Big quest every day)'),
         field('Life skill this week', select([['', 'Auto rotation'], ...TRACKS.map(t => [t.id, t.name])], s.settings.trackOverride || '', v => { S.update(st => { st.settings.trackOverride = v || null; }); route('today'); }))),
       trialCard(),
       gaps.length ? card(h('h2', {}, 'Gaps to fill'), h('ul', {}, [...new Set(gaps)].map(g => h('li', {}, g))), h('a', { class: 'btn', href: '#/parent/quests' }, 'Go to quests')) : null,
@@ -178,7 +196,7 @@ const VIEWS = {
     const groups = TOUCHPOINTS.filter(t => t.id !== 'evening');
     return [
       card(h('div', { class: 'row between' }, h('h2', {}, 'Quests'), h('a', { class: 'btn primary', href: '#/parent/edit/new' }, '+ New quest')),
-        h('p', { class: 'muted' }, 'Only approved quests reach her. Starter quests are drafts written from the brief; check the steps with her OT first. Movement and water quests need her exercise physiologist or play physio to approve them.')),
+        h('p', { class: 'muted' }, 'Only approved quests reach her. Starter quests are drafts; check the steps with a therapist first. Movement and water quests need an exercise physiologist or physio to approve them.')),
       groups.map(t => {
         const qs = s.quests.filter(q => q.touchpoint === t.id && q.status !== 'archived');
         return card(h('h3', {}, `${t.icon} ${t.name}`),
@@ -209,22 +227,22 @@ const VIEWS = {
     s.goals.forEach(g => {
       const n = s.quests.filter(q => q.goalId === g.id && q.status !== 'archived').length;
       const text = h('textarea', { rows: 2 }, g.text);
-      const status = select([['placeholder', 'Placeholder'], ['current', 'Current goal'], ['history', '2023 goal (history)'], ['archived', 'Archived']], g.status, v => { S.update(() => { g.status = v; }); });
+      const status = select([['placeholder', 'Placeholder'], ['current', 'Current goal'], ['history', 'Past goal (history)'], ['archived', 'Archived']], g.status, v => { S.update(() => { g.status = v; }); });
       const bl = g.baseline || {};
       const blDate = h('input', { type: 'date', value: bl.date || '' });
       const blHelp = select([['', '—'], ...HELP.map(x => [x.id, x.label])], bl.help || '', () => {});
       const blNote = h('textarea', { rows: 2, placeholder: 'What help does she need today? Be specific.' }, bl.note || '');
       list.append(card(
-        h('div', { class: 'row between' }, h('h3', {}, g.status === 'placeholder' ? '⚠ Placeholder goal' : g.status === 'history' ? '2023 goal' : 'Goal'), h('span', { class: 'muted small' }, `${n} quest${n === 1 ? '' : 's'}`)),
+        h('div', { class: 'row between' }, h('h3', {}, g.status === 'placeholder' ? '⚠ Placeholder goal' : g.status === 'history' ? 'Past goal' : 'Goal'), h('span', { class: 'muted small' }, `${n} quest${n === 1 ? '' : 's'}`)),
         field('Goal (NDIS functional language)', text), field('Status', status),
-        g.status !== 'history' ? h('div', { class: 'baseline' }, h('b', {}, 'Baseline (December)'), field('Date', blDate), field('Help needed', blHelp), field('Notes', blNote)) : null,
+        g.status !== 'history' ? h('div', { class: 'baseline' }, h('b', {}, 'Baseline'), field('Date', blDate), field('Help needed', blHelp), field('Notes', blNote)) : null,
         h('button', { class: 'btn primary', onclick: () => {
           S.update(() => { g.text = text.value.trim(); g.baseline = blDate.value || blHelp.value || blNote.value.trim() ? { date: blDate.value, help: blHelp.value, note: blNote.value.trim() } : null; });
           toast('Saved'); route('goals');
         } }, 'Save')));
     });
     return [
-      card(h('h2', {}, 'Goals'), h('p', { class: 'muted' }, 'These are placeholders until you redraft them with her OT and psychologist. Every quest maps to one goal. Add the 2023 goals as "history" so the report shows how far she\'s come.'),
+      card(h('h2', {}, 'Goals'), h('p', { class: 'muted' }, 'These are placeholders until you redraft them with the care team. Every quest maps to one goal. Add goals from earlier plans as "history" so the report shows how far she\'s come.'),
         h('button', { class: 'btn primary', onclick: () => { S.update(st => st.goals.push({ id: S.uid('g'), text: 'New goal', status: 'current', baseline: null })); route('goals'); } }, '+ Add goal')),
       list,
       card(field('Morning recall answers count toward', select(s.goals.filter(g => g.status !== 'archived' && g.status !== 'history').map(g => [g.id, g.text]), s.settings.recallGoalId, v => S.update(st => { st.settings.recallGoalId = v; })))),
@@ -242,7 +260,7 @@ const VIEWS = {
     };
     return [
       card(h('div', { class: 'row between' }, h('h2', {}, 'Family chores roster'), h('a', { class: 'btn', href: '#/roster' }, '🖨 Fridge view')),
-        h('p', { class: 'muted' }, 'One roster for all four kids, same rules. Hers is read out to her. Tap to tick today.'),
+        h('p', { class: 'muted' }, 'One roster for all the kids, same rules. Hers is read out to her. Tap to tick today.'),
         h('div', { class: 'roster-grid' }, s.kids.map(k => h('div', { class: 'roster-kid' },
           h('h3', {}, kidName(k), k.focus ? ' ⭐' : ''),
           s.chores.filter(c => c.kidId === k.id).map(c => h('button', { class: `roster-chore${ticks[c.id] ? ' ticked' : ''}`, onclick: () => { tickChore(c, !ticks[c.id]); route('roster'); } }, `${ticks[c.id] ? '✓' : '○'} ${c.icon || ''} ${c.title}`)),
@@ -281,9 +299,9 @@ const VIEWS = {
       card(h('h2', {}, 'Export'),
         h('div', { class: 'row gap wrap' },
           h('a', { class: 'btn primary', href: '#/report' }, '📄 NDIS progress report'),
-          h('button', { class: 'btn', onclick: () => deliverFile(`quest-buddy-log-${S.today()}.csv`, toCSV(), 'text/csv') }, '⬇ Log as CSV'),
-          h('button', { class: 'btn', onclick: async () => { const r = await deliverFile(`quest-buddy-backup-${S.today()}.json`, backupJSON(), 'application/json'); if (r !== 'cancelled') S.update(st => { st.settings.lastBackup = S.today(); }); } }, '💾 Backup')),
-        h('p', { class: 'muted small' }, 'Back up weekly and save the file somewhere safe (Files, iCloud or email it to yourself). Data lives only on this iPad.')),
+          h('button', { class: 'btn', onclick: () => deliverFile(`quest-buddy-log-${S.today()}.csv`, toCSV(), 'text/csv') }, '⬇ Log as CSV')),
+        h('p', { class: 'muted small' }, 'The report and the CSV are made to share, so they have no password. Anyone you send them to can read them.')),
+      backupCard(),
       startCard(),
       summaryCard(),
       card(h('h2', {}, 'Recent entries'),
@@ -299,6 +317,7 @@ const VIEWS = {
     const voiceSel = select([['', 'Default (Australian if available)'], ...V.voices().map(v => [v.voiceURI, `${v.name} (${v.lang})`])], st.voice.voiceURI, v => { S.update(x => { x.settings.voice.voiceURI = v; }); V.configure(S.get().settings.voice); });
     const rate = h('input', { type: 'range', min: 0.6, max: 1.2, step: 0.05, value: st.voice.rate, onchange: e => { S.update(x => { x.settings.voice.rate = +e.target.value; }); V.configure(S.get().settings.voice); } });
     const micOut = h('div', { class: 'said' });
+    const restore = restoreControl(() => route('settings'));
     return [
       card(h('h2', {}, '2-minute input link'),
         h('p', { class: 'muted' }, 'Send this link to her support workers, teachers and therapists. They tap who they are, what happened and one line, then hit Send, which texts you. It needs no login and no app. Paste their message into the Inbox. Re-send the link if you change goals.'),
@@ -337,19 +356,50 @@ const VIEWS = {
         field('End video (optional YouTube link)', h('input', { value: st.endVideo, placeholder: 'https://youtu.be/…', onchange: e => { const v = e.target.value.trim(); if (v && !videoId(v)) return toast('Paste a link to one YouTube video'); S.update(x => { x.settings.endVideo = v; }); } }), 'Shown inside the app at the end, whether she finished or just tried. It needs the internet, loads from YouTube, and stops when the surprise time is up.'),
         field('Thinking time before ideas appear (seconds)', h('input', { type: 'number', min: 3, max: 30, value: st.thinkSeconds, onchange: e => S.update(x => { x.settings.thinkSeconds = Math.max(3, +e.target.value || 8); }) })),
         field('Break reminder every (minutes)', h('input', { type: 'number', min: 5, max: 60, value: st.breakMinutes, onchange: e => S.update(x => { x.settings.breakMinutes = Math.max(5, +e.target.value || 15); }) })),
+        h('h3', {}, 'Weekend and holiday mode'),
+        field('Play before a move break (minutes)', h('input', { type: 'number', min: 10, max: 60, value: st.holidayPlay, onchange: e => S.update(x => { x.settings.holidayPlay = Math.min(60, Math.max(10, +e.target.value || 30)); }) }), 'Tired days use two thirds of this.'),
+        field('Break away from the screen (minutes)', h('input', { type: 'number', min: 5, max: 60, value: st.holidayBreak, onchange: e => S.update(x => { x.settings.holidayBreak = Math.min(60, Math.max(5, +e.target.value || 15)); }) })),
+        field('Most in one day (minutes, 0 for no limit)', h('input', { type: 'number', min: 0, max: 600, step: 15, value: st.holidayDayMax, onchange: e => S.update(x => { x.settings.holidayDayMax = Math.min(600, Math.max(0, Math.round(+e.target.value || 0))); }) }), 'Counts only time she is using it. Breaks don\'t count.'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayHalfRest !== false ? true : null, onchange: e => S.update(x => { x.settings.holidayHalfRest = e.target.checked; }) }), ' A short calm rest halfway through each block (the brief\'s rule: no more than 15 minutes without a break)'),
         field('Track rotation week 1 starts', h('input', { type: 'date', value: st.trackStart, onchange: e => S.update(x => { x.settings.trackStart = e.target.value; }) }), 'Safety → money → body and growing up → friendships → faith and values → repeat.')),
+      movesCard(),
       card(h('h2', {}, 'Security and data'),
         h('div', { class: 'row gap wrap' },
-          h('button', { class: 'btn', onclick: () => { S.update(x => { x.settings.pinHash = null; }); unlockedAt = 0; location.hash = '#/parent'; } }, 'Change PIN'),
-          h('label', { class: 'btn' }, 'Restore backup', h('input', { type: 'file', accept: 'application/json,.json', class: 'hidden', onchange: async e => {
-            const f = e.target.files[0]; if (!f) return;
-            try { const obj = JSON.parse(await f.text()); if (!confirm('Replace everything on this iPad with this backup?')) return; S.replaceAll(obj); toast('Restored'); route('settings'); } catch (err) { toast('That file isn\'t a Quest Buddy backup'); }
-          } })),
-          h('button', { class: 'btn danger', onclick: async () => { if (confirm('Delete ALL Quest Buddy data on this iPad? Export a backup first.') && confirm('Really delete everything?')) { S.resetAll(); await S.clearAudio(); location.hash = '#/'; location.reload(); } } }, 'Delete all data')),
+          h('button', { class: 'btn', onclick: () => gate(() => route('settings'), true) }, 'Change PIN'),
+          restore.button,
+          h('button', { class: 'btn danger', onclick: async () => { if (confirm('Delete ALL Quest Buddy data on this iPad? Export a backup first.') && confirm('Really delete everything?')) { S.resetAll(); await S.clearAudio(); await forgetKey(); Lock.clear(); location.hash = '#/'; location.reload(); } } }, 'Delete all data')),
+        restore.box,
         h('p', { class: 'muted small' }, 'What\'s stored: goals, quests, chores, first names (optional), energy check-ins, help levels, her answers as text, and notes from the team. No date of birth, NDIS number, diagnosis or address. Her art and the names she chose are kept here too. Nothing about her leaves this iPad unless you export it. The weather request sends only the area you picked. If you add an end video, YouTube sees that it was played.')),
     ];
   },
 };
+
+// ---------- weekend and holiday mode ----------
+function holidayCard() {
+  const st = S.get().settings, d = S.day(), on = H.on(), mins = Math.round(d.hUsed || 0), t = n => (n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`);
+  return card(h('h2', {}, 'Weekend and holiday mode'),
+    h('p', { class: 'muted' }, `Instead of two short sittings, she plays in ${st.holidayPlay}-minute blocks. Then the app asks her to get up and move, and locks for a ${st.holidayBreak}-minute break before she can carry on. Stories, Explore, games and the quest are longer, and the big quest comes every day.`),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayMode ? true : null, onchange: e => { S.update(x => { x.settings.holidayMode = e.target.checked; }); route('today'); } }), ' On now (school holidays)'),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: st.holidayWeekends ? true : null, onchange: e => { S.update(x => { x.settings.holidayWeekends = e.target.checked; }); route('today'); } }), ' Turn on by itself every Saturday and Sunday'),
+    on ? h('div', { class: 'facts' },
+      h('div', {}, h('b', {}, 'Today: '), `${t(mins)} used${H.dayMax() ? ` of ${t(H.dayMax())}` : ''} · ${d.hBreaks || 0} move break${d.hBreaks === 1 ? '' : 's'}`),
+      H.resting() ? h('div', {}, h('b', {}, 'On a break until '), fmtTime(new Date(d.hBreakUntil).toISOString()), ' ', h('button', { class: 'btn', onclick: () => { H.endBreak(); toast('Break ended'); route('today'); } }, 'End the break now')) : null,
+      H.dayDone() ? h('div', {}, h('b', {}, 'Done for today. '), h('button', { class: 'btn', onclick: () => { H.extend(30); toast('30 more minutes'); route('today'); } }, 'Give 30 more minutes')) : null) : null,
+    H.moves().length ? null : h('p', { class: 'warn-text' }, 'No moves ticked yet, so breaks just ask her to put the iPad down and find a grown-up. ', h('a', { href: '#/parent/settings' }, 'Choose moves in Settings')));
+}
+function movesCard() {
+  const st = S.get().settings, list = st.moves || [];
+  const save = () => S.update(x => { x.settings.moves = list; });
+  return card(h('h2', {}, 'Moves for holiday-mode breaks'),
+    h('p', { class: 'muted' }, 'At each break the voice reads two ticked moves, a different pair each time. These start switched on. Ask her exercise physiologist or play physio to review them, and untick or reword any they don't agree with. A grown-up stays close.'),
+    list.map((m, i) => h('div', { class: 'move-row' },
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: m.ok ? true : null, onchange: e => { m.ok = e.target.checked; save(); } }), ' Use'),
+      h('input', { value: m.show, 'aria-label': 'Short name', onchange: e => { m.show = e.target.value.trim() || m.show; save(); } }),
+      h('textarea', { rows: 2, 'aria-label': 'What the voice says', onchange: e => { m.say = e.target.value.trim() || m.say; save(); } }, m.say),
+      h('button', { class: 'btn small danger', onclick: () => { list.splice(i, 1); save(); route('settings'); } }, 'Remove'))),
+    h('button', { class: 'btn', onclick: () => { list.push({ id: S.uid('m'), icon: 'star', show: 'New move', say: 'Describe the move in one or two short sentences.', ok: false }); save(); route('settings'); } }, 'Add a move'),
+    h('p', { class: 'muted small' }, 'Moves you write or change are read by the iPad voice, not the recorded one.'));
+}
 
 // ---------- helpers ----------
 function setupChecklist() {
@@ -358,8 +408,8 @@ function setupChecklist() {
     ['Approve at least one morning quest', P.approved('morning').length > 0, '#/parent/quests'],
     ['Approve at least one after-school quest', P.approved('afternoon').length > 0, '#/parent/quests'],
     ['Replace placeholder goals with current goals', !s.goals.some(g => g.status === 'placeholder'), '#/parent/goals'],
-    ['Record a December baseline for each goal', s.goals.filter(g => g.status === 'current').length > 0 && s.goals.filter(g => g.status === 'current').every(g => g.baseline), '#/parent/goals'],
-    ['Set her 2–3 chores (OT-approved)', !s.chores.some(c => /OT to choose/.test(c.title)), '#/parent/roster'],
+    ['Record a baseline for each goal', s.goals.filter(g => g.status === 'current').length > 0 && s.goals.filter(g => g.status === 'current').every(g => g.baseline), '#/parent/goals'],
+    ['Set her 2–3 chores', !s.chores.some(c => /\((OT )?to choose\)/.test(c.title)), '#/parent/roster'],
     ['Choose your area for the weather', !!s.settings.place, '#/parent/settings'],
     ['Set tonight\'s book', !!s.book.title, '#/parent/story'],
     ['Test the voice and microphone', !!s.settings.micTested, '#/parent/settings'],
@@ -376,7 +426,7 @@ function approve(q) {
   if (q.goalId && !S.get().goals.find(g => g.id === q.goalId)) problems.push('pick a goal');
   if (!q.steps.length) problems.push('add at least one step');
   if (problems.length) return toast('Before approving: ' + problems.join(', '));
-  if (q.safety === 'therapist' && !confirm('This quest needs her exercise physiologist or play physio to approve it. Have they approved it?')) return;
+  if (q.safety === 'therapist' && !confirm('This quest needs an exercise physiologist or physio to approve it. Have they approved it?')) return;
   if (q.safety === 'adult-kitchen' && !confirm('This quest uses the kitchen. An adult must supervise every time. Approve?')) return;
   S.update(() => { q.status = 'approved'; q.approvedOn = S.today(); });
   route('quests');

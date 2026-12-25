@@ -11,6 +11,8 @@ import { forecast } from './weather.js';
 import { stop as stopPreview } from './preview.js';
 import { report, fridge } from './report.js';
 import * as Girls from './girls.js';
+import * as H from './holiday.js';
+import * as A from './adventure.js';
 import { h } from './ui.js';
 
 S.load();
@@ -26,6 +28,7 @@ function router() {
   if (a === 'parent') return Parent.route(b || 'today', c);
   if (a === 'report') return Parent.guard(report);
   if (a === 'roster') return Parent.guard(fridge);
+  Parent.lock(); // leaving the parent view locks it straight away
   return Kid.home();
 }
 
@@ -39,7 +42,9 @@ if (S.trial()) {
 window.addEventListener('hashchange', router);
 // How long her side is in use, per sitting. Only counts while it's open and she's touched it, or it has spoken, in the last 2 minutes.
 let active = 0; addEventListener('pointerdown', () => { active = Date.now(); }, true);
-setInterval(() => { if (document.hidden || location.hash.length > 2 || !S.get().settings.pinHash) return; if (V.isSpeaking()) active = Date.now(); if (Date.now() - active > 120000) return; S.update(() => { const d = S.day(), k = P.sitting(); d.use = { ...d.use, [k]: ((d.use || {})[k] || 0) + .25 }; }); }, 15000);
+setInterval(() => { if (document.hidden || location.hash.length > 2 || !S.get().settings.pinHash) return; if (V.isSpeaking()) active = Date.now(); if (Date.now() - active > 120000) return; S.update(() => { const d = S.day(), k = P.sitting(); d.use = { ...d.use, [k]: ((d.use || {})[k] || 0) + .25 }; });
+  // Holiday mode: count the play block, warn five minutes before a move break, and start it once she is somewhere it can.
+  const warn = H.tick(.25); if (warn && !V.isSpeaking()) V.speak(warn); if ((H.moveDue() || H.dayDone()) && A.safeNow()) H.dayDone() ? A.dayOver() : A.moveNow(); }, 15000);
 // iOS loads voices asynchronously
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 forecast(); // ask early, so it's there when she gets to the weather

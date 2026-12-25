@@ -1,6 +1,6 @@
 // Local-only data store. Everything lives on this iPad.
 // Text data: localStorage (JSON). Voice recordings (fallback only): IndexedDB.
-import { starterGoals, starterQuests, starterKids, starterChores } from './content.js';
+import { starterGoals, starterQuests, starterKids, starterChores, DEFAULT_MOVES } from './content.js';
 
 const KEY = 'questbuddy.v1';
 export const SCHEMA = 1;
@@ -34,7 +34,10 @@ function fresh() {
       breakMinutes: 15,
       saveAudio: 'fallback',   // 'fallback' = only when speech-to-text is unavailable, 'never'
       audioKeepDays: 30,
-      holidayMode: false,      // big quest available on weekdays too
+      holidayMode: false,      // weekend and holiday mode (holiday.js): play in blocks, move, then a break away from the screen. The big quest every day
+      holidayWeekends: false,  // turn it on by itself every Saturday and Sunday
+      holidayPlay: 30, holidayBreak: 15, holidayDayMax: 180, holidayHalfRest: true, // minutes; day max 0 = no limit
+      moves: DEFAULT_MOVES.map(m => ({ ...m })),
       trackStart: mondayOf(),  // week 1 of the rotation
       trackOverride: null,
       fundingAsk: '',
@@ -148,7 +151,8 @@ export function addLog(entry) {
 
 export function replaceAll(obj) {
   if (!obj || typeof obj !== 'object' || !obj.settings || !Array.isArray(obj.log)) throw new Error('Not a Quest Buddy backup');
-  state = migrate(obj);
+  const pin = get().settings.pinHash; // this iPad keeps its own PIN, whatever the backup holds
+  state = migrate(obj); state.settings.pinHash = pin;
   save();
 }
 

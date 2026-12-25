@@ -8,6 +8,7 @@ import * as A from './adventure.js';
 import * as T from './topics.js';
 import * as E from './everyday.js';
 import * as Today from './today.js';
+import * as H from './holiday.js';
 import * as L from './plan.js';
 import { questScene, girlsPic, soundIcon } from './adventure.js';
 import * as Stage from './stage.js';
@@ -68,6 +69,7 @@ export function home() {
   splash(first => {
     const d = S.day();
     if (!S.get().settings.girls) return A.maker(() => home());
+    if (H.resting()) return A.breakScreen(() => home()); if (H.dayDone()) return A.dayOver(); // holiday mode
     // The day opens with the day, date and weather. Each sitting then opens with the week's topic, and her energy if she hasn't said it yet.
     A.latePearl(() => { if (!d.today) return Today.start(() => home()); const sit = P.sitting(); if (sit === 'pm' && P.justFinished()) return A.map(first); if (!(d.topic || {})[sit]) return T.start(sit, () => (S.day().energy ? A.map(true) : checkin(true))); if (E.due(sit)) return E.start(sit, () => home()); if (!d.energy) return checkin(first); A.map(first); }); // an everyday topic added after the sitting began
   });
@@ -470,7 +472,7 @@ function closeSession() {
   run = null;
 }
 
-// 2-tap grown-up log. Help level per quest is the core NDIS evidence.
+// 2-tap grown-up log. Help level per quest is the core evidence in the report.
 function adultLog() {
   A.leave(); FX.music(false); Stage.show(false);
   say('Pass me to your helper, please.');

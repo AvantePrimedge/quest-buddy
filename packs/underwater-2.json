@@ -24,6 +24,39 @@
     {"id": "u2-school", "pic": "fish", "show": "Safe together", "say": "Many fish swim in a big group, called a school. It helps to keep them safe.", "ask": "What is a group of fish called?", "opts": [["", "A school"], ["", "A pack"], ["", "A team"], ["", "A class"]]},
     {"id": "u2-light", "pic": "sunrise", "show": "Lighthouses", "say": "A lighthouse shines a bright light, so ships don't hit the rocks.", "ask": "What does a lighthouse help?", "opts": [["ship", "Ships"], ["fish", "Fish"], ["cloud", "Clouds"], ["whale", "Whales"]]},
     {"id": "u2-deep", "pic": "angler", "show": "Deeper than a mountain", "say": "The deepest part of the sea is deeper than Mount Everest is tall.", "ask": "Which one is bigger, the deepest sea or the tallest mountain?", "opts": [["wave", "The deepest sea"], ["mountain", "The tallest mountain"]]},
-    {"id": "u2-coral", "pic": "star", "show": "Coral is alive", "say": "Coral looks like rock, but it is made by tiny living animals.", "ask": "What is coral?", "opts": [["", "Tiny animals"], ["", "Rocks"], ["", "Shells"], ["", "Plants"]]}
+    {"id": "u2-coral", "pic": "star", "show": "Coral is alive", "say": "Coral looks like rock, but it is made by tiny living animals.", "ask": "What is coral?", "opts": [["", "Tiny animals"], ["", "Rocks"], ["", "Shells"], ["", "Plants"]]},
+    {"id": "u2-x-stars", "pic": "star", "show": "Finding the way", "say": "Long ago, sailors used the stars to find their way across the sea.", "ask": "What did sailors once use to find their way?", "opts": [["star", "The stars"], ["fish", "Fish"], ["cloud", "Clouds"], ["rain", "Rain"]]},
+    {"id": "u2-x-anchor", "pic": "ship", "show": "Anchors hold ships", "say": "A heavy anchor digs into the sea floor and stops a ship from drifting away.", "ask": "What stops a ship from drifting away?", "opts": [["", "An anchor"], ["", "A sail"], ["", "A flag"], ["", "A bell"]]},
+    {"id": "u2-x-reef", "pic": "fish", "show": "The Great Barrier Reef", "say": "The Great Barrier Reef is in Australia. It is so big you can see it from space.", "ask": "Where is the Great Barrier Reef?", "opts": [["", "Australia"], ["", "Egypt"], ["", "The Moon"], ["", "Antarctica"]]}
+  ],
+  "story": [
+    {"id": "st-u2", "title": "The storm at sea", "pic": "storm",
+     "pages": [
+      {"pic": "ship", "show": "A ship at sea", "say": "You and your sister are on a big ship, far out at sea. The sky is blue and the sea is calm. The captain says a storm is coming tonight."},
+      {"pic": "wind", "show": "The wind makes waves", "say": "How does a storm make waves? Wind blows across the top of the water and pushes it. The stronger the wind blows, the bigger the waves grow."},
+      {"pic": "cloud", "show": "Dark clouds", "say": "In the afternoon, dark clouds fill the sky. Sailors watch the clouds and the wind. They also check the weather on the radio, so they know what is coming."},
+      {"pic": "storm", "show": "The storm arrives", "say": "Then the storm arrives. Rain pours down and lightning flashes. The waves are taller than a house. The ship rocks up and down, up and down."},
+      {"pic": "helmet", "show": "Staying safe", "say": "Everyone puts on a life jacket. The crew close all the doors so water stays out. You and your sister hold on tight and stay inside, away from the edge."},
+      {"pic": "whale", "show": "Calm down below", "say": "Here is something amazing. Deep under the water, it is calm. The big waves are only at the top. A whale swims far below, and it hardly feels the storm."},
+      {"pic": "bell", "show": "The lighthouse", "say": "Far away, a light flashes. It is a lighthouse. It warns ships about rocks near the land. Each lighthouse flashes in its own pattern, so sailors know which one it is."},
+      {"pic": "sunrise", "show": "Morning comes", "say": "By morning, the storm has gone. The sun comes up and the sea is calm again. The crew check the ship. Everyone is safe."},
+      {"pic": "crab", "show": "A walk on the beach", "say": "Back on land, you walk along the beach. The storm has washed up shells, seaweed and driftwood. A little crab hurries sideways into its hole."},
+      {"pic": "wave", "show": "Waves carry energy", "say": "The captain explains that a wave is energy moving through the water. The water itself mostly goes up and down, while the wave travels on."},
+      {"pic": "fish", "show": "Fish in a storm", "say": "During the storm, many fish swim deeper, where the water is calm. Some sharks even swim away before a storm arrives, because they can feel the change in the water."},
+      {"pic": "boat", "show": "Back to harbour", "say": "The ship sails into the harbour. A harbour has walls that block the big waves, so boats can rest safely inside."},
+      {"pic": "rainbow", "show": "A rainbow", "say": "Your sister points at the sky. There is a rainbow over the sea. Rainbows appear when the sun shines through tiny drops of water in the air."}
+     ],
+     "qs": [
+      {"after": 1, "page": 1, "ask": "What makes the waves grow bigger?", "opts": [["wind", "Strong wind"], ["sun", "The Sun"], ["fish", "Fish"], ["moon", "The Moon"]]},
+      {"after": 4, "page": 4, "ask": "What does everyone put on to stay safe?", "opts": [["", "A life jacket"], ["", "A hat"], ["", "Sunglasses"], ["", "Gloves"]]},
+      {"after": 6, "page": 6, "ask": "What does a lighthouse warn ships about?", "opts": [["rock", "Rocks near the land"], ["fish", "Big fish"], ["cloud", "Clouds"], ["eagle", "Birds"]]},
+      {"after": 11, "page": 11, "ask": "Why do boats shelter in a harbour?", "opts": [["", "The walls block big waves"], ["", "It is sunny there"], ["", "There are no fish"], ["", "It is deeper"]]},
+      {"after": 12, "page": 12, "ask": "When do rainbows appear?", "opts": [["", "When the sun shines through water drops"], ["", "When it is dark"], ["", "When the wind blows"], ["", "When it snows"]]}
+     ]}
+  ],
+  "truths": [
+    {"id": "u2-t-calm", "pic": "whale", "show": "Calm down deep", "claim": "In a storm, the water deep down is calm.", "truth": true, "say": "Big storm waves are only near the top. Deep down, the water stays calm."},
+    {"id": "u2-t-light", "pic": "bell", "show": "Lighthouses warn ships", "claim": "Lighthouses are for helping ships find fish.", "truth": false, "say": "Lighthouses warn ships about rocks and show them where the land is."},
+    {"id": "u2-t-rainbow", "pic": "rainbow", "show": "Rainbows need sun", "claim": "You can see a rainbow when the sun shines through rain.", "truth": true, "say": "Sunlight shining through raindrops splits into colours. That is a rainbow."}
   ]
 }

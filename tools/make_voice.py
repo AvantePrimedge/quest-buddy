@@ -22,7 +22,7 @@ def lines():
             for k, v in x.items(): walk(v, k)
         elif isinstance(x, list):
             for v in x: walk(v, key)
-        elif key in ("say", "hint", "intro", "ask") and isinstance(x, str): out.append(x)
+        elif key in ("say", "hint", "intro", "ask", "claim") and isinstance(x, str): out.append(x)
     hold = json.load(open(f"{ROOT}/voice/hold.json", encoding="utf-8"))["quests"]
     for f in json.load(open(f"{ROOT}/packs/index.json"))["packs"] + ["life-skills-1.json"]:
         p = json.load(open(f"{ROOT}/packs/{f}", encoding="utf-8")); p["quests"] = [q for q in p.get("quests", []) if q["id"] not in hold]; walk(p)

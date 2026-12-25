@@ -24,7 +24,8 @@ export function toCSV() {
   return [cols, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
 }
 
-export function backupJSON() { return JSON.stringify(S.get(), null, 1); }
+// What goes inside a locked backup (js/backup.js). The parent PIN stays on the iPad.
+export function backupJSON() { const s = S.get(), { pinHash, ...settings } = s.settings; return JSON.stringify({ ...s, settings }); }
 
 // ---------- printable report ----------
 function weeksBetween(a, b) {
@@ -120,7 +121,7 @@ export function report() {
     h('p', {}, energyCounts.map(([l, n]) => `${l}: ${n} day${n === 1 ? '' : 's'}`).join(' · ')),
     startedRows.length ? [h('h2', {}, 'Did she ask to start?'), h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ['Week of', 'She asked', 'Prompted', 'Not recorded'].map(x => h('th', {}, x)))), h('tbody', {}, startedRows.map(r => h('tr', {}, h('td', {}, fmtDate(r[0])), h('td', {}, r[1]), h('td', {}, r[2]), h('td', {}, r[3])))))] : null,
     otherNotes.length ? [h('h2', {}, 'Other notes from the team'), h('ul', {}, otherNotes.map(n => h('li', {}, `${fmtDate(n.date)}, ${roleLabel(n.role)} (${n.type}): “${n.text}”`)))] : null,
-    hist.length ? [h('h2', {}, '2023 plan goals (history)'), h('ul', {}, hist.map(g => h('li', {}, g.text)))] : null,
+    hist.length ? [h('h2', {}, 'Goals from earlier plans (history)'), h('ul', {}, hist.map(g => h('li', {}, g.text)))] : null,
     h('h2', {}, 'What more funding would unlock'), fundingTa, fundingOut,
     h('p', { class: 'small muted' }, `Generated ${fmtDate(S.today())} from Quest Buddy. Raw log available as CSV.`)));
 }

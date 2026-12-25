@@ -234,7 +234,7 @@
      "hint": "You won't be in trouble for telling."
     }
    ],
-   "gap": "Show this to her psychologist first. A parent runs it, in private. Nothing she says is recorded: there is no microphone in this quest. She gets help with some daily tasks, so agree with her psychologist and support workers what 'a good reason' covers and that everyone asks first. Use your family's words for body parts, together with the correct names. If she tells you something that worries you, listen, stay calm, tell her she did the right thing, and get advice from Bravehearts on 1800 272 831, or call 000 if she is in danger.",
+   "gap": "A psychologist needs to check this one before you approve it. A parent runs it, in private. Nothing she says is recorded: there is no microphone in this quest. Agree with the psychologist and any support workers what 'a good reason' covers and that everyone asks first. Use your family's words for body parts, together with the correct names. If she tells you something that worries you, listen, stay calm, tell her she did the right thing, and get advice from Bravehearts on 1800 272 831, or call 000 if she is in danger.",
    "order": false
   },
   {
@@ -389,7 +389,7 @@
      "hint": "You can ask now, or later, or write it down."
     }
    ],
-   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Show this to her psychologist first. Bodies start at different times: if some of this has already happened, say so. Add your family's words and values as you go. A picture book from her GP or school nurse helps.",
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. A psychologist needs to check this one before you approve it. Bodies start at different times: if some of this has already happened, say so. Add your family's words and values as you go. A picture book from her GP or school nurse helps.",
    "order": false,
    "cover": "Quest with Mum"
   },
@@ -464,7 +464,7 @@
      "hint": "Somewhere you'll see it in the morning."
     }
    ],
-   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Get ready: a small bag, a deodorant or two to choose from, a hairbrush, a face cloth and clean clothes. No water in this one. Ask her OT which deodorant type suits her grip, and check for skin reactions.",
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Get ready: a small bag, a deodorant or two to choose from, a hairbrush, a face cloth and clean clothes. No water in this one. An OT can suggest which type is easiest to hold. Check for skin reactions.",
    "cover": "Quest with Mum"
   },
   {
@@ -545,7 +545,7 @@
      "hint": "Think of a teacher you like."
     }
    ],
-   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. Show this to her psychologist first. Get ready: a few pads, spare underwear, a small bag and a paper bag. Period underwear may be easier for her hands, so ask her OT and try both. Tell the school where her kit is and who she can ask. What your faith teaches about periods is yours to add; the quest leaves it out. See a GP about pain that stops normal days.",
+   "gap": "The app asks her to call Mum first, and waits. If Mum can't come, stop there and pick another day, or a woman she trusts can step in. Keep it private. There is no microphone in this quest, so nothing she says is recorded. A psychologist needs to check this one before you approve it. Get ready: a few pads, spare underwear, a small bag and a paper bag. Period underwear may be easier to manage, so ask an OT and try both. Tell the school where her kit is and who she can ask. What your faith teaches about periods is yours to add; the quest leaves it out. See a GP about pain that stops normal days.",
    "cover": "Quest with Mum"
   },
   {
@@ -616,7 +616,7 @@
      "hint": "You can add: see you tomorrow."
     }
    ],
-   "gap": "Ask her psychologist to check this one. You play someone her age, with an interest of your own. Give short answers with one detail in them, so she has something to pick up on. Looking at your face is optional: facing you is enough. Next step: try it with a cousin or a classmate her age."
+   "gap": "A psychologist needs to check this one before you approve it. You play someone her age, with an interest of your own. Give short answers with one detail in them, so she has something to pick up on. Looking at your face is optional: facing you is enough. Next step: try it with a cousin or a classmate her age."
   },
   {
    "id": "l-idea",
@@ -695,7 +695,7 @@
      "hint": "Point to it, and say: this was my idea."
     }
    ],
-   "gap": "Ask her psychologist to check this one. This practises having her own idea before she hears anyone else's, then holding on to it. Don't share yours early, and don't improve hers. Have paper and a thick dark marker ready. Either of you can draw."
+   "gap": "A psychologist needs to check this one before you approve it. This practises having her own idea before she hears anyone else's, then holding on to it. Don't share yours early, and don't improve hers. Have paper and a thick dark marker ready. Either of you can draw."
   },
   {
    "id": "l-kind",
@@ -773,7 +773,7 @@
      "hint": "Say: I'm sorry. Next time I'll wait."
     }
    ],
-   "gap": "Ask her psychologist to check this one. The stories are made up. If one is close to something real, let her talk and don't press. Tell her psychologist what came up, if she's happy for you to.",
+   "gap": "A psychologist needs to check this one before you approve it. The stories are made up. If one is close to something real, let her talk and don't press. Tell a psychologist what came up, if she's happy for you to.",
    "order": false
   },
   {
@@ -849,7 +849,7 @@
      ]
     }
    ],
-   "gap": "Ask her psychologist to check this one. She's good with younger children, so start there if she likes, then teach someone her own age another day. Choose a seated game: cards, dominoes or a board game with large, clear pieces. Let her explain it her way before you help."
+   "gap": "A psychologist needs to check this one before you approve it. Starting with a younger child is fine. Then teach someone her own age another day. Choose a seated game: cards, dominoes or a board game with large, clear pieces. Let her explain it her way before you help."
   },
   {
    "id": "l-thanks",
@@ -1001,7 +1001,7 @@
      "hint": "Wipe from one side to the other."
     }
    ],
-   "gap": "Food is halal, with no nuts and no fish, and an adult checks every label. Use food that needs no cutting or heat, like bananas, mandarins or plain crackers. Your helper carries the plate if walking with it is hard. Add your family's own table manners."
+   "gap": "Food is halal, with no nuts and no fish, and an adult checks every label. Use food that needs no cutting or heat, like bananas, mandarins or plain crackers. A helper can carry the plate. Add your family's own table manners."
   },
   {
    "id": "l-give",
@@ -1141,7 +1141,7 @@
      "hint": "Say: it's ready, come and pray."
     }
    ],
-   "gap": "This is about getting the place ready, not about how to pray: that teaching is yours. Your helper does anything on the floor, so she doesn't bend or step over mats. Tell her how many people and which way the mats face."
+   "gap": "This is about getting the place ready, not about how to pray: that teaching is yours. A helper does anything on the floor: no bending, and no stepping over mats. Tell her how many people and which way the mats face."
   }
  ]
 }

@@ -5,6 +5,7 @@
 import * as S from './store.js';
 import * as Lv from './levels.js';
 import { TRACKS } from './content.js';
+import * as H from './holiday.js';
 
 
 function dayIndex(date = S.today()) { return Math.floor(new Date(date + 'T00:00:00') / 864e5); }
@@ -33,7 +34,7 @@ export function chooseAfternoon() {
 // The week's life-skill track takes every second day's quest. It isn't named to her as a second topic.
 export function adventureQuest() {
   const d = S.day(), q = d.q, going = q && !q.done && S.get().quests.find(x => x.id === q.id && x.status === 'approved'); if (going) return going;
-  const wd = new Date().getDay(), big = (wd === 0 || wd === 6) && d.energy !== 'low' && !d.pin && chooseBig(); if (big) return big; // weekends make room for the big quest
+  const wd = new Date().getDay(), big = (wd === 0 || wd === 6 || H.on()) && d.energy !== 'low' && !d.pin && chooseBig(); if (big) return big; // weekends make room for the big quest
   const { core, trackQ } = chooseAfternoon(); return trackQ && !d.pin && d.energy !== 'low' && dayIndex() % 2 ? trackQ : core || trackQ;
 }
 // A science experiment for the world she's in, once a parent has approved it and she hasn't done it today. The one she did longest ago comes next.
@@ -45,11 +46,11 @@ export const questDone = () => !!(S.day().q && S.day().q.done);
 // Which sitting this is. School days go by the clock: about 15 minutes before school and 35 after.
 // Weekends and holidays have the same two sittings at any time, so the second one opens once the first is done.
 export function sitting(now = new Date()) {
-  const st = S.get().settings, done = !!(S.day().sit || {}).am; if (S.trial()) return S.trial().sit; if (!st.splitDay) return 'pm';
+  const st = S.get().settings, done = !!(S.day().sit || {}).am; if (S.trial()) return S.trial().sit; if (!st.splitDay || H.on()) return 'pm'; // holiday mode: one long sitting
   if (isBigDay(now)) return done ? 'pm' : 'am'; return now.getHours() < st.afternoonFrom ? 'am' : 'pm';
 }
 // On a free day, leave her on the map for an hour after the first sitting unless she taps to carry on.
-export const justFinished = () => isBigDay() && !!(S.day().sit || {}).am && !(S.day().topic || {}).pm && Date.now() - new Date(S.day().sit.am) < 36e5;
+export const justFinished = () => !H.on() && isBigDay() && !!(S.day().sit || {}).am && !(S.day().topic || {}).pm && Date.now() - new Date(S.day().sit.am) < 36e5;
 export const later = () => (isBigDay() ? 'later' : 'after school');
 const doneToday = q => !!q && S.get().log.some(e => e.kind === 'quest' && e.questId === q.id && e.date === S.today());
 export const moreAfter = () => { const c = chooseAfternoon(); return doneToday(c.core) || doneToday(c.trackQ) || (!c.core && !!(c.trackQ || c.stretch)); };
@@ -63,7 +64,7 @@ export function chooseBig() {
 
 export function isBigDay(date = new Date()) {
   const wd = date.getDay();
-  return wd === 0 || wd === 6 || S.get().settings.holidayMode;
+  return wd === 0 || wd === 6 || H.on(date);
 }
 
 const mixed = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
